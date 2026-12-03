@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { getClubShield } from '@/constants/ClubShields';
 import { OBJECT_STATUS_MARKET_PLAYER } from '@/constants/StatusPlayer';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTokens } from '@/hooks/useTokens';
@@ -51,7 +52,7 @@ export function MarketPlayerCard({
   onLongPress,
 }: MarketPlayerCardProps) {
   const { colors, radius, minTouch } = useTokens();
-  const { isMarketClose } = useMarketStatus();
+  const { isLineupLocked } = useMarketStatus();
 
   const status = OBJECT_STATUS_MARKET_PLAYER[player.status_id];
   const matchInfo = insight?.match ?? findPlayerMatch(player.clube_id, matches);
@@ -59,8 +60,8 @@ export function MarketPlayerCard({
   const position = positions?.[player.posicao_id]?.abreviacao?.toUpperCase();
   const price = `C$ ${numberToString(player.preco_num)}`;
 
-  const disabled = isMarketClose || (!isSellPlayer && isButtonDisabled);
-  const actionLabel = isMarketClose
+  const disabled = isLineupLocked || (!isSellPlayer && isButtonDisabled);
+  const actionLabel = isLineupLocked
     ? 'Fechado'
     : isSellPlayer
       ? 'Vender'
@@ -149,7 +150,10 @@ export function MarketPlayerCard({
                 {matchInfo.isHome ? 'vs' : '@'}
               </AppText>
               {opponent?.escudos?.['30x30'] ? (
-                <Image source={{ uri: opponent.escudos['30x30'] }} style={styles.shield} />
+                <Image
+                  source={getClubShield(opponent.abreviacao, opponent.escudos['30x30'])}
+                  style={styles.shield}
+                />
               ) : null}
               <AppText variant="label" color="textMuted" numberOfLines={1}>
                 {opponent?.abreviacao}

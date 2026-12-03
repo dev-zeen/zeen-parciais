@@ -13,8 +13,9 @@ export interface Match {
   partida_data: string;
   partida_id: number;
   periodo_tr?: string;
-  placar_oficial_mandante?: string;
-  placar_oficial_visitante?: string;
+  /** Número na API; null antes do jogo começar */
+  placar_oficial_mandante?: number | null;
+  placar_oficial_visitante?: number | null;
   status_cronometro_tr?: string;
   status_transmissao_tr?: 'CRIADA' | 'EM_ANDAMENTO' | 'ENCERRADA';
   timestamp: number;

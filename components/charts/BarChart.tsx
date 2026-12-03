@@ -36,7 +36,7 @@ export function BarChart({ data, labels, height = 180 }: BarChartProps) {
   };
 
   return (
-    <View onLayout={handleLayout} style={{ width: '100%', paddingHorizontal: 16 }}>
+    <View onLayout={handleLayout} style={{ width: '100%', paddingHorizontal: 16, backgroundColor: 'transparent' }}>
       {/* Selected Value Tooltip */}
       {selectedIndex !== null && (
         <View 
@@ -63,7 +63,7 @@ export function BarChart({ data, labels, height = 180 }: BarChartProps) {
       )}
 
       {/* Chart Container */}
-      <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 50 }}>
+      <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 50, backgroundColor: 'transparent' }}>
         {data.map((value, index) => {
           const isPositive = value >= 0;
           const barHeight = Math.abs((value / range) * (height - 80));

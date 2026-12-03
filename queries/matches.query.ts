@@ -4,10 +4,18 @@ import { MATCHES_ACTUAL_ROUND, MATCHES_BY_ROUND } from '@/constants/Endpoits';
 import { Matches } from '@/models/Matches';
 import api from '@/services/api';
 
-export const useGetMatchs = () =>
+/**
+ * Partidas da rodada atual. Com o mercado fechado o placar muda durante os jogos.
+ * Cada atualização das parciais (30 s) já busca estas partidas de novo
+ * (queries/stats.query.ts), o que reinicia o intervalo abaixo; ele só dispara
+ * quando as parciais não estão sendo atualizadas. Também atualiza ao voltar ao app.
+ */
+export const useGetMatchs = (isMarketClose?: boolean) =>
   useQuery<Matches>({
     queryKey: [MATCHES_ACTUAL_ROUND],
     queryFn: () => api.get<Matches>(MATCHES_ACTUAL_ROUND).then((r) => r.data),
+    refetchInterval: isMarketClose ? 1000 * 30 : false,
+    refetchOnWindowFocus: !!isMarketClose,
   });
 
 // Fora do hook: referência estável, então o resultado só muda quando os dados mudam.

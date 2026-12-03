@@ -57,11 +57,11 @@ export function TeamPlayerCard({
 
   const { data: positions } = useGetPositions();
   const { data: market } = useGetMarket();
-  const { allowRequest, marketStatus, isMarketClose } = useMarketStatus();
+  const { allowRequest, marketStatus, isLineupLocked } = useMarketStatus();
   const { data: playerHistory } = useGetPlayerHistory(player.atleta_id, !!allowRequest);
   const { getInsight } = usePlayerInsights();
 
-  const canEdit = !isViewOnly && !isMarketClose;
+  const canEdit = !isViewOnly && !isLineupLocked;
   const isCaptain = !isViewOnly && captain === player.atleta_id;
   const canBeCaptain = !isReservePlayer && player.posicao_id !== Positions.TECNICO;
   const isLuxuryReserve = !isViewOnly && isReservePlayer && luxuryReserve === player.atleta_id;

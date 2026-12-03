@@ -1,3 +1,5 @@
+import { Feather } from '@expo/vector-icons';
+import { AxiosError } from 'axios';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
@@ -29,6 +31,8 @@ import { LoadingScreen } from '@/components/structure/LoadingScreen';
 import { Login } from '@/components/structure/Login';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { Toast } from '@/components/structure/Toast';
+import { AppText } from '@/components/ui/AppText';
+import { Card } from '@/components/ui/Card';
 import { SegmentOption, SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StateView } from '@/components/ui/StateView';
 import { FORMATIONS } from '@/constants/Formations';
@@ -36,6 +40,8 @@ import { MARKET_STATUS_NAME } from '@/constants/Market';
 import { AuthContext } from '@/contexts/Auth.context';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { useTokens } from '@/hooks/useTokens';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullClubInfo } from '@/models/Club';
 import { LineupPlayer, LineupPlayers } from '@/models/Formations';
 import { FullPlayer } from '@/models/Stats';
@@ -54,6 +60,7 @@ import { useGetScoredPlayers } from '@/queries/stats.query';
 import useTeamLineupStore, { FieldStat } from '@/store/useTeamLineupStore';
 import { debugLog } from '@/utils/debugLog';
 import { haptics } from '@/utils/haptics';
+import { onGetEffectiveCaptain } from '@/utils/partials';
 import { getLuxuryReserve, onGetPayloadSaveTeam, onGetTeamPrice } from '@/utils/team';
 
 const FIELD_STAT_OPTIONS: SegmentOption<FieldStat>[] = [
@@ -66,10 +73,12 @@ const FIELD_STAT_OPTIONS: SegmentOption<FieldStat>[] = [
 export default () => {
   const playerSheetRef = useRef<PlayerSheetRef>(null);
   const tabBarSpacing = useTabBarSpacing();
+  const { colors, spacing } = useTokens();
 
   const { isAutheticated } = useContext(AuthContext);
 
-  const { marketStatus, allowRequest, isMarketClose } = useMarketStatus();
+  const { marketStatus, allowRequest, isMarketClose, isLineupLocked, onRefetchMarketStatus } =
+    useMarketStatus();
 
   const { mutate, isPending: isSaving } = useSaveTeam();
 
@@ -107,6 +116,11 @@ export default () => {
   const captain = useTeamLineupStore((state) => state.captain);
   const luxuryReserve = useTeamLineupStore((state) => state.luxuryReserve);
   const updateLuxuryReserve = useTeamLineupStore((state) => state.updateLuxuryReserve);
+  // Com a rodada em andamento, quem substituiu o capitão herda a braçadeira (como no Cartola).
+  const effectiveCaptain = useMemo(
+    () => (isMarketClose ? onGetEffectiveCaptain(captain, substitutions) : captain),
+    [captain, isMarketClose, substitutions]
+  );
   const updatePrice = useTeamLineupStore((state) => state.updatePrice);
   const price = useTeamLineupStore((state) => state.price);
   const updateFormation = useTeamLineupStore((state) => state.updateFormation);
@@ -204,7 +218,7 @@ export default () => {
 
     if (!isMarketClose) onRefetchDonation();
 
-    Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub()])
+    return Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub()])
       .then((results) => {
         const myClubResult = results[1];
         if (myClubResult.status !== 'fulfilled') return;
@@ -230,6 +244,22 @@ export default () => {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMarketClose, onRefetchMyClub, onRefetchPlayerStats, playerStats]);
+  const { refreshing: pullRefreshing, onRefresh: onPullRefresh } = usePullToRefresh(onRefresh);
+
+  // Se a escalação travar com a tela aberta (o mercado fechou), fecha o que edita o time,
+  // descarta as alterações não salvas e busca o status atualizado.
+  const wasLineupLocked = useRef(isLineupLocked);
+  const formationModalRef = formationChange.modalRef;
+  useEffect(() => {
+    const justLocked = isLineupLocked && !wasLineupLocked.current;
+    wasLineupLocked.current = isLineupLocked;
+    if (!justLocked) return;
+
+    playerSheetRef.current?.close();
+    formationModalRef.current?.close();
+    onRefetchMarketStatus();
+    onRefresh();
+  }, [isLineupLocked, formationModalRef, onRefetchMarketStatus, onRefresh]);
 
   const handlePressStarter = useCallback((player: LineupPlayer | FullPlayer) => {
     playerSheetRef.current?.open(player);
@@ -283,6 +313,11 @@ export default () => {
   ]);
 
   const handleSaveTeam = useCallback(() => {
+    if (isLineupLocked) {
+      showToast('Mercado fechado: a escalação não pode ser alterada.', 'error');
+      return;
+    }
+
     if (!formation) {
       emptyLineupFormation();
       return;
@@ -307,9 +342,15 @@ export default () => {
             onRefetchMyClub();
             showToast('Time salvo com sucesso!', 'success');
           },
-          onError: () => {
+          onError: (error) => {
             haptics.error();
-            showToast('Não foi possível salvar o time. Tente de novo.', 'error');
+            // O mercado pode ter fechado: atualiza o status para a tela bloquear a edição
+            onRefetchMarketStatus();
+            showToast(
+              (error as AxiosError<{ mensagem?: string }>).response?.data?.mensagem ??
+                'Não foi possível salvar o time. Tente de novo.',
+              'error'
+            );
           },
         }
       );
@@ -331,7 +372,7 @@ export default () => {
     }
     confirmLuxuryReserve();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [captain, formation, lineup, luxuryReserve]);
+  }, [captain, formation, lineup, luxuryReserve, isLineupLocked]);
 
   const showDonation =
     !isMarketClose &&
@@ -401,12 +442,12 @@ export default () => {
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
-        refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefetching} />}
+        refreshControl={<RefreshControl onRefresh={onPullRefresh} refreshing={pullRefreshing} />}
         contentContainerStyle={{
           padding: 8,
           gap: 8,
           // Com a barra de salvar, ela já fica entre o conteúdo e a barra de abas
-          paddingBottom: isMarketClose ? tabBarSpacing.contentBottom : 16,
+          paddingBottom: isLineupLocked ? tabBarSpacing.contentBottom : 16,
         }}>
         {showDonation && (
           <DonationCard
@@ -417,22 +458,34 @@ export default () => {
           />
         )}
 
+        {isLineupLocked && (
+          <Card
+            accessible
+            accessibilityRole="alert"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <Feather name="lock" size={16} color={colors.textMuted} />
+            <AppText variant="label" color="textMuted" style={{ flex: 1 }}>
+              Mercado fechado. A escalação não pode ser alterada até o mercado reabrir.
+            </AppText>
+          </Card>
+        )}
+
         <TeamStatsCard
           patrimonio={myClub?.patrimonio ?? 0}
           price={price ?? 0}
           balance={balance}
           onRefresh={onRefresh}
           onClearAll={handleClearAll}
-          disabled={isMarketClose}
+          disabled={isLineupLocked}
         />
 
         <FormationSelector
           formation={formation || initialLineupTeamFormation}
-          disabled={isMarketClose}
+          disabled={isLineupLocked}
           onFormationChange={formationChange.change}
         />
 
-        {!isMarketClose && (
+        {!isLineupLocked && (
           <SegmentedControl
             options={FIELD_STAT_OPTIONS}
             value={fieldStat}
@@ -445,10 +498,10 @@ export default () => {
 
         <SoccerField
           lineup={lineup}
-          captain={captain}
+          captain={effectiveCaptain}
           substitutions={substitutions}
           round={marketStatus?.rodada_atual}
-          isViewOnly={isMarketClose}
+          isViewOnly={isLineupLocked}
           fieldStat={fieldStat}
           onOpenMarket={market.open}
           onPressPlayer={handlePressStarter}
@@ -457,15 +510,16 @@ export default () => {
         <ListReservePlayers
           lineup={lineup}
           luxuryReserve={luxuryReserve}
+          captain={effectiveCaptain}
           substitutions={substitutions}
           round={marketStatus?.rodada_atual}
-          isViewOnly={isMarketClose}
+          isViewOnly={isLineupLocked}
           fieldStat={fieldStat}
           onOpenMarket={market.open}
           onPressPlayer={handlePressReserve}
         />
 
-        {!isMarketClose && (
+        {!isLineupLocked && (
           <LineupInsightsCard lineup={lineup} captain={captain} onReplace={handleReplacePlayer} />
         )}
 
@@ -481,7 +535,7 @@ export default () => {
         />
       </ScrollView>
 
-      {!isMarketClose && (
+      {!isLineupLocked && (
         <TeamSaveBar
           blocker={saveBlocker}
           isSaving={isSaving}
@@ -492,8 +546,8 @@ export default () => {
 
       <PlayerSheet
         ref={playerSheetRef}
-        isViewOnly={isMarketClose}
-        onReplace={isMarketClose ? undefined : handleReplacePlayer}
+        isViewOnly={isLineupLocked}
+        onReplace={isLineupLocked ? undefined : handleReplacePlayer}
       />
 
       <BottomSheet

@@ -12,6 +12,7 @@ import {
 
 import { FixtureTicker } from '@/components/contexts/matches/FixtureTicker';
 import { MatchCard } from '@/components/contexts/matches/MatchCard';
+import { Standings } from '@/components/contexts/matches/Standings';
 import { PlayerCard } from '@/components/contexts/players/PlayerCard/PlayerCard';
 import { ScoringGuideLink } from '@/components/contexts/scoring/ScoringGuideLink';
 import { onGetPlayersPlayed } from '@/components/contexts/players/_players.helper';
@@ -29,6 +30,7 @@ import usePlayerStats from '@/hooks/usePlayerStats';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Match } from '@/models/Matches';
 import { Appreciations } from '@/models/Player';
 import { Player, PlayerStats } from '@/models/Stats';
@@ -37,7 +39,7 @@ import { useGetMarket } from '@/queries/market.query';
 import { useGetMatchs } from '@/queries/matches.query';
 import { normalizeQuery } from '@/utils/format';
 
-type ActiveTab = 'jogadores' | 'partidas' | 'calendario';
+type ActiveTab = 'jogadores' | 'partidas' | 'tabela' | 'calendario';
 
 export interface ScorePlayersProps extends Player {
   valorization?: number;
@@ -62,15 +64,13 @@ export default function RodadaScreen() {
     onRefetchMarketStatus,
   } = useMarketStatus();
   const { data: market } = useGetMarket();
-  const { playerStats, onRefetchStats, isRefetchingPlayerStats, isLoadingPlayerStats } =
-    usePlayerStats();
+  const { playerStats, onRefetchStats, isLoadingPlayerStats } = usePlayerStats();
   const { onRefetchValorizations, valorizations } = useValorization();
   const {
     data: matches,
     isLoading: isLoadingMatches,
     refetch: onRefetchMatches,
-    isRefetching: isRefetchingMatches,
-  } = useGetMatchs();
+  } = useGetMatchs(isMarketClose);
   const { data: myClub } = useGetMyClub(allowRequest);
 
   // Mercado fechado: parciais ao vivo; aberto: pontuados da última rodada, vindos do mercado.
@@ -105,6 +105,8 @@ export default function RodadaScreen() {
   const onRefetchPlayers = useCallback(async () => {
     await Promise.all([onRefetchValorizations(), onRefetchStats()]);
   }, [onRefetchValorizations, onRefetchStats]);
+  const playersPull = usePullToRefresh(onRefetchPlayers);
+  const matchesPull = usePullToRefresh(onRefetchMatches);
 
   const renderPlayer = useCallback(
     ({ item: player }: ListRenderItemInfo<ScorePlayersProps>) => (
@@ -155,13 +157,12 @@ export default function RodadaScreen() {
         <MarketStatusCard />
         <SegmentedControl
           options={[
+            { value: 'jogadores', label: 'Jogadores' },
+            { value: 'partidas', label: 'Partidas' },
             {
-              value: 'jogadores',
-              label: players ? `Jogadores · ${players.length}` : 'Jogadores',
-            },
-            {
-              value: 'partidas',
-              label: matches?.partidas ? `Partidas · ${matches.partidas.length}` : 'Partidas',
+              value: 'tabela',
+              label: 'Tabela',
+              accessibilityLabel: 'Classificação do campeonato',
             },
             { value: 'calendario', label: 'Calendário' },
           ]}
@@ -180,6 +181,12 @@ export default function RodadaScreen() {
 
       {activeTab === 'calendario' ? (
         <FixtureTicker contentContainerStyle={listStyle} />
+      ) : activeTab === 'tabela' ? (
+        <Standings
+          current={matches}
+          isMarketClose={isMarketClose}
+          contentContainerStyle={listStyle}
+        />
       ) : isPlayers ? (
         <FlatList
           data={filteredPlayers}
@@ -192,7 +199,7 @@ export default function RodadaScreen() {
           initialNumToRender={12}
           maxToRenderPerBatch={20}
           refreshControl={
-            <RefreshControl onRefresh={onRefetchPlayers} refreshing={isRefetchingPlayerStats} />
+            <RefreshControl onRefresh={playersPull.onRefresh} refreshing={playersPull.refreshing} />
           }
           ListHeaderComponent={
             filteredPlayers?.length ? (
@@ -232,12 +239,7 @@ export default function RodadaScreen() {
           showsVerticalScrollIndicator={false}
           initialNumToRender={10}
           refreshControl={
-            <RefreshControl
-              onRefresh={() => {
-                onRefetchMatches();
-              }}
-              refreshing={isRefetchingMatches}
-            />
+            <RefreshControl onRefresh={matchesPull.onRefresh} refreshing={matchesPull.refreshing} />
           }
           ListHeaderComponent={
             !isAutheticated && matches?.partidas?.length ? (

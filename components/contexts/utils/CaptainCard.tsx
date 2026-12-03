@@ -3,6 +3,7 @@ import {  Image } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
+import { getClubShield } from '@/constants/ClubShields';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import useMyClub from '@/hooks/useMyClub';
 import { useThemeColor } from '@/hooks/useThemeColor';
@@ -183,7 +184,7 @@ export function CaptainCard() {
                 style={{ gap: 8, backgroundColor: 'transparent' }}>
                 {!!club?.escudos?.['30x30'] && (
                   <Image
-                    source={{ uri: club.escudos['30x30'] }}
+                    source={getClubShield(club.abreviacao, club.escudos['30x30'])}
                     style={{ width: 18, height: 18, borderRadius: 9 }}
                     alt={club.nome_fantasia}
                   />

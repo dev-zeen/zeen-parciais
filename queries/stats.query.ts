@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { QueryFunctionContext, useQuery } from '@tanstack/react-query';
 
-import { GET_SCORED_PLAYERS } from '@/constants/Endpoits';
+import { GET_SCORED_PLAYERS, MATCHES_ACTUAL_ROUND } from '@/constants/Endpoits';
 import { CURRENT_STATS } from '@/constants/Keys';
 import { Player, PlayerStats } from '@/models/Stats';
 import api from '@/services/api';
@@ -8,8 +8,13 @@ import { onSaveStorage } from '@/utils/asyncStorage';
 
 // Filtra e grava uma vez por resposta. No `select` (inline, um por observer) isso
 // rodava a cada render de cada um dos componentes que usam as parciais.
-const fetchScoredPlayers = async (): Promise<PlayerStats> => {
+// A cada parcial nova, busca também as partidas da rodada (placar e tabela ao vivo),
+// no mesmo ciclo da barra de atualização. Só refaz as consultas em uso na tela.
+const fetchScoredPlayers = async ({ client }: QueryFunctionContext): Promise<PlayerStats> => {
   const { data } = await api.get<PlayerStats>(GET_SCORED_PLAYERS);
+  client
+    .invalidateQueries({ queryKey: [MATCHES_ACTUAL_ROUND] }, { cancelRefetch: false })
+    .catch(() => {});
   if (!data.atletas) return data;
 
   const atletas: { [id: number]: Player } = {};
@@ -25,11 +30,14 @@ const fetchScoredPlayers = async (): Promise<PlayerStats> => {
   return filtered;
 };
 
+/** Intervalo de atualização das parciais com o mercado fechado. */
+export const SCORED_PLAYERS_REFETCH_MS = 1000 * 30;
+
 export const useGetScoredPlayers = (isMarketClose?: boolean) =>
   useQuery<PlayerStats>({
     queryKey: [GET_SCORED_PLAYERS],
     queryFn: fetchScoredPlayers,
-    refetchInterval: isMarketClose ? 1000 * 30 : false,
+    refetchInterval: isMarketClose ? SCORED_PLAYERS_REFETCH_MS : false,
     // Ao voltar para o app durante a rodada, atualiza as parciais na hora.
     refetchOnWindowFocus: !!isMarketClose,
   });

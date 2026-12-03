@@ -13,7 +13,8 @@ import { numberToString } from '@/utils/parseTo';
 export function StatsOverviewCard() {
   const colorTheme = useThemeColor();
   const { myClub, historyClub } = useMyClub();
-  const { isMarketClose } = useMarketStatus();
+  const { isMarketClose, marketStatus } = useMarketStatus();
+  const currentRound = marketStatus?.rodada_atual;
 
   const { totalPartialValorization, partialValorization, partialScore } = usePartialScore({
     teamId: myClub?.time.time_id as number,
@@ -24,6 +25,13 @@ export function StatsOverviewCard() {
     if (!historyClub) return [];
     return historyClub.filter((h) => h.pontos !== null && h.patrimonio !== null);
   }, [historyClub]);
+
+  // Com o mercado fechado a rodada atual está em andamento (a parcial aparece ao lado),
+  // então o card "Rodada" mostra a última rodada já encerrada.
+  const lastClosedRound = useMemo(() => {
+    const closed = validHistory.filter((h) => !currentRound || h.rodada_id < currentRound);
+    return closed[closed.length - 1];
+  }, [validHistory, currentRound]);
 
   // Pega últimas rodadas válidas para o gráfico
   const chartData = useMemo(() => {
@@ -44,25 +52,28 @@ export function StatsOverviewCard() {
         label: 'Patrimônio',
         value: isMarketClose ? totalPartialValorization : (myClub.patrimonio ?? 0),
         variation: isMarketClose ? (partialValorization ?? 0) : (myClub.variacao_patrimonio ?? 0),
-        icon: 'dollar-sign' as const,
-        color: '#0057FF',
       },
       {
-        label: 'Rodada',
-        value: myClub.pontos ?? 0,
+        label: isMarketClose ? 'Última rodada' : 'Rodada',
+        value: isMarketClose
+          ? (lastClosedRound?.pontos ?? myClub.pontos ?? 0)
+          : (myClub.pontos ?? 0),
         variation: myClub.variacao_pontos ?? 0,
-        icon: 'zap' as const,
-        color: '#00E094',
       },
       {
         label: isMarketClose ? 'Parcial' : 'Campeonato',
         value: isMarketClose ? (partialScore ?? 0) : (myClub.pontos_campeonato ?? 0),
         variation: 0,
-        icon: 'award' as const,
-        color: '#F59E0B',
       },
     ];
-  }, [myClub, isMarketClose, totalPartialValorization, partialValorization, partialScore]);
+  }, [
+    myClub,
+    isMarketClose,
+    lastClosedRound,
+    totalPartialValorization,
+    partialValorization,
+    partialScore,
+  ]);
 
   if (!stats) return null;
 
@@ -79,20 +90,11 @@ export function StatsOverviewCard() {
                 backgroundColor: colorTheme === 'dark' ? '#1F293730' : '#F3F4F6',
                 minHeight: 88,
               }}>
-              <View
-                className="flex-row items-center justify-between mb-2"
-                style={{ backgroundColor: 'transparent' }}>
-                <Text
-                  className="text-xs font-medium text-gray-500 dark:text-gray-400"
-                  numberOfLines={1}>
-                  {stat.label}
-                </Text>
-                <View
-                  className="w-7 h-7 rounded-full items-center justify-center"
-                  style={{ backgroundColor: `${stat.color}20` }}>
-                  <Feather name={stat.icon} size={14} color={stat.color} />
-                </View>
-              </View>
+              <Text
+                className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2"
+                numberOfLines={1}>
+                {stat.label}
+              </Text>
 
               <Text className="font-bold text-xl mb-1" numberOfLines={1}>
                 {numberToString(stat.value)}
@@ -149,7 +151,7 @@ export function StatsOverviewCard() {
             <View
               className="rounded-xl overflow-hidden"
               style={{
-                backgroundColor: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
+                backgroundColor: 'transparent',
                 marginHorizontal: -16,
               }}>
               <LineChart

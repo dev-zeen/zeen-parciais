@@ -17,6 +17,7 @@ import usePlayerStats from '@/hooks/usePlayerStats';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { Market } from '@/models/Market';
 import { Match, Matches } from '@/models/Matches';
 import { FullPlayer, IPositions, IScout, PlayerStats } from '@/models/Stats';
@@ -57,15 +58,15 @@ export default () => {
 
   const { data: market } = useGetMarket();
 
-  const { data: matches } = useGetMatchs();
+  const { data: matches } = useGetMatchs(isMarketClose);
 
   const { data: positions } = useGetPositions();
 
   const price = useTeamLineupStore((state) => state.price);
   const lineup = useTeamLineupStore((state) => state.lineup);
 
-  const { playerStats, onRefetchStats, isRefetchingPlayerStats } = usePlayerStats();
-  const { valorizations, onRefetchValorizations, isRefetchingValorizations } = useValorization();
+  const { playerStats, onRefetchStats } = usePlayerStats();
+  const { valorizations, onRefetchValorizations } = useValorization();
 
   const [tabActive, setTabActive] = useState(0);
 
@@ -74,7 +75,7 @@ export default () => {
     [lineup]
   );
 
-  const { isRefetching: isRefetchingMatches, refetch: onRefetchMatches } = useGetMatchs();
+  const { refetch: onRefetchMatches } = useGetMatchs();
 
   const currentBalancePrice = useMemo(() => {
     if (myClub && myClub.patrimonio !== undefined && price >= 0)
@@ -95,11 +96,6 @@ export default () => {
   const handleRemovePlayerFromLineup = useCallback(
     (player: FullPlayer) => removePlayerFromLineup(player),
     [removePlayerFromLineup]
-  );
-
-  const isRefetching = useMemo(
-    () => isRefetchingMatches || isRefetchingValorizations || isRefetchingPlayerStats,
-    [isRefetchingMatches, isRefetchingPlayerStats, isRefetchingValorizations]
   );
 
   const renderItemWithPartials = useCallback(
@@ -169,9 +165,11 @@ export default () => {
     },
   ];
 
-  const onRefetch = useCallback(() => {
-    Promise.all([onRefetchValorizations(), onRefetchStats(), onRefetchMatches()]);
-  }, [onRefetchMatches, onRefetchStats, onRefetchValorizations]);
+  const onRefetch = useCallback(
+    () => Promise.all([onRefetchValorizations(), onRefetchStats(), onRefetchMatches()]),
+    [onRefetchMatches, onRefetchStats, onRefetchValorizations]
+  );
+  const { refreshing, onRefresh } = usePullToRefresh(onRefetch);
 
   const isLoading = isMarketClose
     ? !market || !match || !valorizations || !playerStats || isLoadingMyClub
@@ -211,7 +209,7 @@ export default () => {
           </View>
         }
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
-        refreshControl={<RefreshControl onRefresh={onRefetch} refreshing={isRefetching} />}
+        refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         contentContainerStyle={{
           paddingHorizontal: spacing.md,
           paddingTop: spacing.xs,

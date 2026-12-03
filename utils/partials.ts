@@ -69,6 +69,26 @@ export function onGetPlayersHaveAlreadyPlayed(players: FullPlayer[], stats: Play
   return count;
 }
 
+/**
+ * Capitão efetivo da rodada. No Cartola, quem entra no lugar do capitão (reserva comum ou
+ * reserva de luxo) herda a braçadeira e o multiplicador. A API mantém o capitao_id original
+ * e informa a troca só em /time/substituicoes, então o app resolve aqui.
+ */
+export function onGetEffectiveCaptain(
+  captainId: number | null | undefined,
+  replaces?: Substitutions[]
+): number {
+  let captain = captainId ?? 0;
+  if (!captain || !replaces?.length) return captain;
+  // Encadeia por segurança, mas cada jogador sai no máximo uma vez.
+  for (let i = 0; i < replaces.length; i += 1) {
+    const replace = replaces.find((item) => item.saiu?.atleta_id === captain);
+    if (!replace?.entrou?.atleta_id || replace.entrou.atleta_id === captain) break;
+    captain = replace.entrou.atleta_id;
+  }
+  return captain;
+}
+
 export function onUpdateTeamWithSubstitutedPlayers(club: FullClubInfo, replaces?: Substitutions[]) {
   let playersUpdated = [...(club.atletas ?? [])];
   let reservesUpdated = [...(club.reservas ?? [])];

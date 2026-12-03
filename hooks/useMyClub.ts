@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 
 import useMarketStatus from '@/hooks/useMarketStatus';
-import { useGetHistoricMyClub, useGetMyClub } from '@/queries/club.query';
+import { useGetHistoricMyClub, useGetMatchSubstitutions, useGetMyClub } from '@/queries/club.query';
+import { onGetEffectiveCaptain } from '@/utils/partials';
 
 const useMyClub = () => {
-  const { allowRequest } = useMarketStatus();
+  const { allowRequest, isMarketClose } = useMarketStatus();
 
   const {
     data: historyClub,
@@ -20,10 +21,20 @@ const useMyClub = () => {
     isRefetching: isRefetchingMyClub,
   } = useGetMyClub(!!allowRequest);
 
-  const defaultCapitainClub = useMemo(
-    () => myClub && myClub.atletas?.find((item) => item.atleta_id === myClub.capitao_id),
-    [myClub]
-  );
+  const { data: substitutions } = useGetMatchSubstitutions({
+    id: isMarketClose ? myClub?.time?.time_id : undefined,
+  });
+
+  // Com a rodada em andamento, quem substituiu o capitão herda a braçadeira (como no Cartola).
+  const defaultCapitainClub = useMemo(() => {
+    if (!myClub) return undefined;
+    const captainId = isMarketClose
+      ? onGetEffectiveCaptain(myClub.capitao_id, substitutions)
+      : myClub.capitao_id;
+    return [...(myClub.atletas ?? []), ...(myClub.reservas ?? [])].find(
+      (item) => item.atleta_id === captainId
+    );
+  }, [isMarketClose, myClub, substitutions]);
 
   return {
     myClub: useMemo(() => myClub, [myClub]),

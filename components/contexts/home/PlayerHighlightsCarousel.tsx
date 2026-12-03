@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { getClubShield } from '@/constants/ClubShields';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTokens } from '@/hooks/useTokens';
 import { TopPlayer } from '@/models/Player';
@@ -96,7 +97,7 @@ function PlayerHighlightCard({ player, totalTeams }: { player: TopPlayer; totalT
 
       <View style={styles.meta}>
         <Badge label={player.posicao_abreviacao.toUpperCase()} tone="accent" />
-        <Image source={{ uri: player.escudo_clube }} style={styles.shield} />
+        <Image source={getClubShield(player.clube, player.escudo_clube)} style={styles.shield} />
       </View>
 
       <View style={styles.rate}>

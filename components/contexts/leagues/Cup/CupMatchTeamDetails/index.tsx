@@ -8,11 +8,13 @@ import { Loading } from '@/components/structure/Loading';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullClubInfo } from '@/models/Club';
 import { CupMatch } from '@/models/Leagues';
 import { PlayerStats } from '@/models/Stats';
 import { useGetMatchSubstitutions } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
+import { onGetEffectiveCaptain } from '@/utils/partials';
 
 type CupMatchTeamDetailsProps = {
   match: CupMatch;
@@ -26,14 +28,12 @@ export function CupMatchTeamDetails({ match, team, playerStats }: CupMatchTeamDe
 
   const { marketStatus, isMarketClose } = useMarketStatus();
 
-  const { refetch: onRefetchStats, isRefetching: isRefetchingPlayerStats } =
-    useGetScoredPlayers(isMarketClose);
+  const { refetch: onRefetchStats } = useGetScoredPlayers(isMarketClose);
 
   const {
     data: substitutions,
     isLoading: isInitialLoadingSubstitutions,
     refetch: onRefetchSubstitutions,
-    isRefetching: isRefetchingSubstitutions,
   } = useGetMatchSubstitutions({
     id: team?.time.time_id,
     round: match.rodada_id,
@@ -63,7 +63,7 @@ export function CupMatchTeamDetails({ match, team, playerStats }: CupMatchTeamDe
     [onRefetchStats, onRefetchSubstitutions]
   );
 
-  const isRefetching = isRefetchingPlayerStats || isRefetchingSubstitutions;
+  const { refreshing, onRefresh } = usePullToRefresh(onRefetch);
 
   if (isInitialLoadingSubstitutions || !lineup) {
     return <Loading />;
@@ -77,25 +77,20 @@ export function CupMatchTeamDetails({ match, team, playerStats }: CupMatchTeamDe
         paddingTop: spacing.xs,
         paddingBottom: tabBarSpacing.contentBottom,
       }}
-      refreshControl={
-        <RefreshControl
-          onRefresh={() => {
-            onRefetch();
-          }}
-          refreshing={isRefetching}
-        />
-      }>
+      refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}>
       <View style={{ gap: spacing.sm }}>
         <SoccerField
           lineup={lineup}
           substitutions={substitutions}
-          captain={team.capitao_id ?? 0}
+          captain={onGetEffectiveCaptain(team.capitao_id, substitutions)}
           round={match.rodada_id}
           isViewOnly
           onOpenMarket={() => {}}
         />
         <ListReservePlayers
           lineup={lineup}
+          luxuryReserve={team.reserva_luxo_id}
+          captain={onGetEffectiveCaptain(team.capitao_id, substitutions)}
           substitutions={substitutions}
           round={match.rodada_id}
           isViewOnly

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {  Dimensions,  LayoutChangeEvent, Text  } from 'react-native';
 import { LineChart as RNLineChart } from 'react-native-chart-kit';
 
-import { View } from '@/components/Themed';
+import { View, useThemeColor as useThemedColor } from '@/components/Themed';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
 type LineChartProps = {
@@ -15,6 +15,8 @@ type LineChartProps = {
 
 export function LineChart({ data, labels, height = 100, showGrid = false, width }: LineChartProps) {
   const colorTheme = useThemeColor();
+  // Mesma cor do card onde o gráfico fica, para o miolo das bolinhas e os rótulos
+  const surfaceColor = useThemedColor({}, 'background');
   const screenWidth = Dimensions.get('window').width;
   const [containerWidth, setContainerWidth] = useState(width || screenWidth - 64);
 
@@ -29,6 +31,9 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
     backgroundColor: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
     backgroundGradientFrom: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
     backgroundGradientTo: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
+    // Fundo transparente: o gráfico herda o fundo do card/tela
+    backgroundGradientFromOpacity: 0,
+    backgroundGradientToOpacity: 0,
     decimalPlaces: 1,
     color: (opacity = 1) => `rgba(255, 138, 0, ${opacity})`,
     labelColor: (opacity = 1) => (colorTheme === 'dark' ? `rgba(156, 163, 175, ${opacity})` : `rgba(107, 114, 128, ${opacity})`),
@@ -47,7 +52,7 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
       r: '4',
       strokeWidth: '2',
       stroke: '#FF8A00',
-      fill: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
+      fill: surfaceColor,
     },
     propsForBackgroundLines: {
       strokeDasharray: '', // solid background lines
@@ -82,6 +87,7 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
         withDots={data.length <= 10}
         segments={3}
         style={{
+          backgroundColor: 'transparent',
           marginVertical: 8,
           marginLeft: -8,
           marginRight: -8,
@@ -99,7 +105,7 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
               fontSize: 10,
               fontWeight: '600',
               color: colorTheme === 'dark' ? '#FFA940' : '#964B00',
-              backgroundColor: colorTheme === 'dark' ? 'rgba(17, 24, 39, 0.95)' : 'rgba(249, 250, 251, 0.95)',
+              backgroundColor: surfaceColor,
               paddingHorizontal: 6,
               paddingVertical: 2,
               borderRadius: 4,

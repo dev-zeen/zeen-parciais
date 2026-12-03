@@ -23,6 +23,8 @@ type ListReservePlayersProps = {
   lineup: LineupPlayers;
   /** atleta_id do reserva de luxo; 0 ou vazio = nenhum */
   luxuryReserve?: number | null;
+  /** atleta_id do capitão efetivo: um reserva vira capitão quando substitui o capitão */
+  captain?: number;
   substitutions?: Substitutions[];
   isViewOnly?: boolean;
   round?: number;
@@ -42,6 +44,7 @@ const CARD_PADDING = 12;
 export function ListReservePlayers({
   lineup,
   luxuryReserve,
+  captain,
   substitutions,
   isViewOnly = false,
   round,
@@ -118,8 +121,10 @@ export function ListReservePlayers({
               isViewOnly={isViewOnly}
               player={player}
               isReservePlayer
+              isCaptain={!!captain && captain === player.atleta_id}
               isLuxuryReserve={!!luxuryReserve && luxuryReserve === player.atleta_id}
               isPlayed={playerStats?.atletas?.[player.atleta_id]?.entrou_em_campo}
+              livePoints={playerStats?.atletas?.[player.atleta_id]?.pontuacao}
               isEnteredInMatch={substitutions?.some(
                 (item) => item.entrou.atleta_id === player.atleta_id
               )}

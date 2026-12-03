@@ -13,10 +13,11 @@ const useValorization = () => {
   const { data: market } = useGetMarket();
 
   const {
+    data: liveValorizations,
     isLoading: isLoadingValorizations,
     refetch: onRefetchValorizations,
     isRefetching: isRefetchingValorizations,
-  } = useGetAppreciations(!!allowRequest);
+  } = useGetAppreciations(!!allowRequest, isMarketClose);
 
   const [storedValorizations, setStoredValorizations] = useState<Appreciations | null>(null);
   const [isStorageLoading, setIsStorageLoading] = useState(true);
@@ -31,7 +32,14 @@ const useValorization = () => {
   }, [isMarketClose]);
 
   const valorizations = useMemo<Appreciations | undefined>(() => {
-    if (isMarketClose && storedValorizations) return storedValorizations;
+    // Mercado fechado: a resposta da consulta (atualizada a cada 30 s) e, até ela
+    // chegar, a última cópia salva no aparelho.
+    if (isMarketClose) {
+      if (liveValorizations?.atletas && Object.keys(liveValorizations.atletas).length > 0) {
+        return liveValorizations;
+      }
+      if (storedValorizations) return storedValorizations;
+    }
 
     return market?.atletas
       .filter((a) => a.entrou_em_campo)
@@ -48,7 +56,7 @@ const useValorization = () => {
         }),
         { atletas: {} } as Appreciations
       );
-  }, [isMarketClose, storedValorizations, market?.atletas]);
+  }, [isMarketClose, liveValorizations, storedValorizations, market?.atletas]);
 
   return {
     valorizations,

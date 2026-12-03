@@ -1,7 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { FullPlayer, PlayerStats } from '@/models/Stats';
-import { onCalculatePartialScore, onUpdateTeamWithSubstitutedPlayers } from '@/utils/partials';
+import {
+  onCalculatePartialScore,
+  onGetEffectiveCaptain,
+  onUpdateTeamWithSubstitutedPlayers,
+} from '@/utils/partials';
 
 const fp = (atleta_id: number) => ({ atleta_id }) as FullPlayer;
 const stats = (points: Record<number, number>) =>
@@ -29,5 +33,17 @@ describe('onUpdateTeamWithSubstitutedPlayers', () => {
     ]);
     expect(result.playersUpdated.map((p) => p.atleta_id)).toEqual([1, 9]);
     expect(result.reservesUpdated.map((p) => p.atleta_id)).toEqual([2]);
+  });
+});
+
+describe('onGetEffectiveCaptain', () => {
+  it('passa a braçadeira para quem substituiu o capitão (ex.: reserva de luxo)', () => {
+    expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(2), posicao_id: 5 }])).toBe(9);
+  });
+
+  it('mantém o capitão quando ele não foi substituído', () => {
+    expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(3), posicao_id: 5 }])).toBe(2);
+    expect(onGetEffectiveCaptain(2, undefined)).toBe(2);
+    expect(onGetEffectiveCaptain(undefined, [])).toBe(0);
   });
 });

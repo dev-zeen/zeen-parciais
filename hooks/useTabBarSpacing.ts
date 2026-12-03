@@ -1,6 +1,12 @@
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  LIVE_PARTIAL_FLOATING_HEIGHT,
+  USES_NATIVE_BOTTOM_ACCESSORY,
+  useRoundLive,
+} from '@/hooks/useRoundLive';
+
 /**
  * Altura da barra de abas flutuante do iOS 26+ (Liquid Glass) acima da área segura.
  * Medido no simulador (iPhone 18 Pro, iOS 27): o topo da barra fica a 84pt do fim da
@@ -30,8 +36,14 @@ const CONTENT_END_SPACING = 10;
  */
 export function useTabBarSpacing() {
   const { bottom } = useSafeAreaInsets();
+  const { isRoundLive } = useRoundLive();
 
-  const overlap =
+  // Com a rodada em andamento, o cartão flutuante de parciais (Android / iOS < 26) cobre
+  // o fim do conteúdo. No iOS 26+ o acessório nativo já entra na área segura.
+  const livePartial =
+    isRoundLive && !USES_NATIVE_BOTTOM_ACCESSORY ? LIVE_PARTIAL_FLOATING_HEIGHT + 8 : 0;
+
+  const tabBarOverlap =
     Platform.OS !== 'ios'
       ? 0
       : Platform.isPad
@@ -40,6 +52,7 @@ export function useTabBarSpacing() {
         : bottom >= INSET_INCLUDES_TAB_BAR
           ? bottom
           : bottom + IOS_TAB_BAR_HEIGHT;
+  const overlap = tabBarOverlap + livePartial;
 
   return {
     /** Quanto a barra de abas cobre do fim da tela */

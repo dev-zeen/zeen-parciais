@@ -4,7 +4,10 @@ import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import footballField from '@/assets/images/field.png';
 import { AddPlayerButton } from '@/components/contexts/team/AddPlayerButton';
 import { PlayerSheet, PlayerSheetRef } from '@/components/contexts/team/PlayerSheet';
-import { PLAYER_SLOT_MAX_WIDTH, TeamPlayer } from '@/components/contexts/team/TeamPlayer/TeamPlayer';
+import {
+  PLAYER_SLOT_MAX_WIDTH,
+  TeamPlayer,
+} from '@/components/contexts/team/TeamPlayer/TeamPlayer';
 import { Positions, Zone } from '@/constants/Formations';
 import { usePlayerInsights } from '@/hooks/usePlayerInsights';
 import usePlayerStats from '@/hooks/usePlayerStats';
@@ -100,6 +103,7 @@ export function SoccerField({
           player={player}
           isCaptain={captain === player.atleta_id}
           isPlayed={playerStats?.atletas?.[player.atleta_id]?.entrou_em_campo}
+          livePoints={playerStats?.atletas?.[player.atleta_id]?.pontuacao}
           isReplaced={substitutions?.some((item) => item.saiu.atleta_id === player.atleta_id)}
           isEnteredInMatch={substitutions?.some(
             (item) => item.entrou.atleta_id === player.atleta_id

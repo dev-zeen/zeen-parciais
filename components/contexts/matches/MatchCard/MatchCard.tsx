@@ -6,6 +6,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
+import { getClubShield } from '@/constants/ClubShields';
 import { useTokens } from '@/hooks/useTokens';
 import { Club } from '@/models/Club';
 import { Match } from '@/models/Matches';
@@ -148,7 +149,7 @@ function Team({
     <View style={[styles.team, { alignItems }]}>
       <View style={[styles.teamName, { flexDirection: align === 'left' ? 'row' : 'row-reverse' }]}>
         <Image
-          source={{ uri: club?.escudos?.['60x60'] }}
+          source={getClubShield(club?.abreviacao, club?.escudos?.['60x60'])}
           style={styles.shield}
           accessibilityIgnoresInvertColors
         />

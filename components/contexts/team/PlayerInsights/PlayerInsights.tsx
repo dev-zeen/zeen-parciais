@@ -4,6 +4,7 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
+import { getClubShield } from '@/constants/ClubShields';
 import { SCOUTS } from '@/constants/Scouts';
 import { useTokens } from '@/hooks/useTokens';
 import type { PlayerInsight } from '@/utils/insights';
@@ -61,7 +62,10 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
             <View style={styles.matchRow}>
               {match.opponent?.escudos?.['60x60'] ? (
                 <Image
-                  source={{ uri: match.opponent.escudos['60x60'] }}
+                  source={getClubShield(
+                    match.opponent.abreviacao,
+                    match.opponent.escudos['60x60'],
+                  )}
                   style={styles.shield}
                   accessible={false}
                 />

@@ -6,6 +6,7 @@ import { useGetClub, useGetMatchSubstitutions } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import {
   onCalculatePartialScore,
+  onGetEffectiveCaptain,
   onGetPlayersHaveAlreadyPlayed,
   onUpdateTeamWithSubstitutedPlayers,
 } from '@/utils/partials';
@@ -29,12 +30,18 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
     return { playersUpdated: null };
   }, [team, isMarketClose, substitutions]);
 
+  // Quem substituiu o capitão herda a braçadeira (1,5x).
+  const captainId = useMemo(
+    () => onGetEffectiveCaptain(team?.capitao_id, substitutions),
+    [team?.capitao_id, substitutions]
+  );
+
   const newPartialScore = useMemo(() => {
     if (playersUpdated && playerStats) {
-      return onCalculatePartialScore(playersUpdated, team?.capitao_id as number, playerStats);
+      return onCalculatePartialScore(playersUpdated, captainId, playerStats);
     }
     return 0;
-  }, [playersUpdated, team?.capitao_id, playerStats]);
+  }, [playersUpdated, captainId, playerStats]);
 
   const onGetPartialValorization = useCallback(() => {
     const currentValorization = playersUpdated?.reduce((acc, current) => {
@@ -73,6 +80,7 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
       partialValorization: 0,
       totalPartialValorization: 0,
       playersHaveAlreadyPlayed: 0,
+      captainId,
     };
   }
 
@@ -82,6 +90,7 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
     partialValorization,
     totalPartialValorization,
     playersHaveAlreadyPlayed,
+    captainId,
   };
 };
 

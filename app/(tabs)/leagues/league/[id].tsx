@@ -44,6 +44,7 @@ import useLeague from '@/hooks/useLeague';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { ClubByLeague } from '@/models/Leagues';
 import { useGetMyClub } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
@@ -99,10 +100,11 @@ export default function LeagueScreen() {
   const { allowRequest, isMarketClose, marketStatus } = useMarketStatus();
 
   const { data: myClub } = useGetMyClub(allowRequest);
-  const { league, clubsByLeague, isLoadingLeague, onRefetchLeague, isRefetchingLeague } = useLeague(
-    { slug: slug ?? '' }
-  );
+  const { league, clubsByLeague, isLoadingLeague, onRefetchLeague } = useLeague({
+    slug: slug ?? '',
+  });
   const { data: playerStats } = useGetScoredPlayers(isMarketClose);
+  const leaguePull = usePullToRefresh(onRefetchLeague);
 
   // Bola rolando: a rodada é o que importa; mercado aberto: a classificação geral.
   const [period, setPeriod] = useState<OrderByOptions>(
@@ -501,12 +503,7 @@ export default function LeagueScreen() {
           setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.5 }), 250);
         }}
         refreshControl={
-          <RefreshControl
-            onRefresh={() => {
-              onRefetchLeague();
-            }}
-            refreshing={isRefetchingLeague}
-          />
+          <RefreshControl onRefresh={leaguePull.onRefresh} refreshing={leaguePull.refreshing} />
         }
       />
       {adminSheet}

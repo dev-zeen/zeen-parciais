@@ -24,10 +24,12 @@ import useTeam from '@/hooks/useTeam';
 import { useTeamSeason } from '@/hooks/useTeamSeason';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullPlayer } from '@/models/Stats';
 import { useGetHistoricMyClub, useGetMatchSubstitutions, useGetMyClub } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { Palette } from '@/styles/tokens';
+import { onGetEffectiveCaptain, onUpdateTeamWithSubstitutedPlayers } from '@/utils/partials';
 import { compareLineups } from '@/utils/rivals';
 
 export interface PlayerClub extends FullPlayer {
@@ -57,7 +59,6 @@ export default function ClubScreen() {
   const {
     data: playerStats,
     isLoading: isLoadingPlayerStats,
-    isRefetching: isRefetchingPlayerStats,
     refetch: onRefetchStats,
   } = useGetScoredPlayers(isMarketClose);
   const { onRefetchValorizations } = useValorization();
@@ -77,6 +78,11 @@ export default function ClubScreen() {
     round,
   });
   const partial = usePartialScore({ teamId });
+  // Quem substituiu o capitão herda a braçadeira (como no Cartola).
+  const captain = useMemo(
+    () => onGetEffectiveCaptain(team?.capitao_id, substitutions),
+    [substitutions, team?.capitao_id]
+  );
   const season = useTeamSeason(teamId, marketRound - 1);
 
   const lineup = useMemo(() => {
@@ -120,6 +126,10 @@ export default function ClubScreen() {
     teamId: isMine ? 0 : (myTeamId ?? 0),
     round: marketStatus ? round : 0,
   });
+  const { data: mySubstitutions } = useGetMatchSubstitutions({
+    id: isMine ? undefined : myTeamId,
+    round,
+  });
   const comparison = useMemo(() => {
     if (isMine || !team?.atletas?.length || !myTeamInRound?.atletas?.length) return undefined;
     // Ao vivo a pontuação vem das parciais; em rodada encerrada, do próprio time.
@@ -127,18 +137,23 @@ export default function ClubScreen() {
       isLiveRound
         ? (playerStats?.atletas[player.atleta_id]?.pontuacao ?? 0)
         : (player.pontos_num ?? 0);
+    // Compara quem de fato jogou: reservas que entraram no lugar dos titulares e,
+    // se alguém substituiu o capitão, ele herda a braçadeira (como no Cartola).
     return compareLineups(
-      myTeamInRound.atletas,
-      team.atletas,
-      myTeamInRound.capitao_id,
-      team.capitao_id,
+      onUpdateTeamWithSubstitutedPlayers(myTeamInRound, mySubstitutions).playersUpdated,
+      onUpdateTeamWithSubstitutedPlayers(team, substitutions).playersUpdated,
+      onGetEffectiveCaptain(myTeamInRound.capitao_id, mySubstitutions),
+      onGetEffectiveCaptain(team.capitao_id, substitutions),
       pointsOf
     );
-  }, [isLiveRound, isMine, myTeamInRound, playerStats, team]);
+  }, [isLiveRound, isMine, myTeamInRound, mySubstitutions, playerStats, substitutions, team]);
 
-  const onRefetch = useCallback(() => {
-    Promise.allSettled([onRefetchStats(), onRefetchValorizations(), onRefetchSubstitutions()]);
-  }, [onRefetchStats, onRefetchSubstitutions, onRefetchValorizations]);
+  const onRefetch = useCallback(
+    () =>
+      Promise.allSettled([onRefetchStats(), onRefetchValorizations(), onRefetchSubstitutions()]),
+    [onRefetchStats, onRefetchSubstitutions, onRefetchValorizations]
+  );
+  const { refreshing, onRefresh } = usePullToRefresh(onRefetch);
 
   if (!isAutheticated) return <Redirect href="/(tabs)/leagues" />;
 
@@ -178,9 +193,7 @@ export default function ClubScreen() {
       />
 
       <ScrollView
-        refreshControl={
-          <RefreshControl onRefresh={onRefetch} refreshing={isRefetchingPlayerStats} />
-        }
+        refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           gap: spacing.sm,
@@ -391,7 +404,7 @@ export default function ClubScreen() {
             <SoccerField
               lineup={lineup}
               substitutions={substitutions}
-              captain={team.capitao_id ?? 0}
+              captain={captain}
               round={round}
               isViewOnly
               onOpenMarket={() => {}}
@@ -399,6 +412,7 @@ export default function ClubScreen() {
             <ListReservePlayers
               lineup={lineup}
               luxuryReserve={team?.reserva_luxo_id}
+              captain={captain}
               substitutions={substitutions}
               round={round}
               isViewOnly

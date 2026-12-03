@@ -21,6 +21,7 @@ import { AuthContext } from '@/contexts/Auth.context';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useGetMyClub } from '@/queries/club.query';
 import { useGetPositions, useGetTopPlayers } from '@/queries/players.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
@@ -44,7 +45,6 @@ export default () => {
     data: myClub,
     isLoading: isLoadingMyClub,
     refetch: onRefetchMyClub,
-    isRefetching: isRefetchingMyClub,
   } = useGetMyClub(allowRequest);
 
   const { refetch: onRefetchStats } = useGetScoredPlayers(isMarketClose);
@@ -69,6 +69,7 @@ export default () => {
     onRefetchStats,
     onRefetchTopPlayers,
   ]);
+  const { refreshing: pullRefreshing, onRefresh: onPullRefresh } = usePullToRefresh(onRefetch);
 
   const isLoading = allowRequest
     ? isLoadingMarketStatus || isLoadingPositions || isLoadingMyClub
@@ -100,7 +101,7 @@ export default () => {
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl onRefresh={onRefetch} refreshing={isRefetchingMyClub} />}
+        refreshControl={<RefreshControl onRefresh={onPullRefresh} refreshing={pullRefreshing} />}
         contentContainerStyle={{ paddingBottom: tabBarSpacing.contentBottom }}
         className={`rounded-lg ${colorTheme === 'dark' ? 'bg-dark' : 'bg-light'}`}>
         <View

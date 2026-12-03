@@ -19,6 +19,7 @@ import useLeague from '@/hooks/useLeague';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { CupMatch, League, TeamLeague } from '@/models/Leagues';
 import { useGetMyClub } from '@/queries/club.query';
 import { useGetAppreciations } from '@/queries/players.query';
@@ -49,7 +50,7 @@ export function Cup({ league: cup, shareRef }: CupProps) {
   const { data: myClub } = useGetMyClub(allowRequest);
   const { data: playerStats, refetch: onRefetchStats } = useGetScoredPlayers(isMarketClose);
   const { refetch: onRefetchValorizations } = useGetAppreciations(isMarketClose);
-  const { clubsByLeague, onRefetchLeague, isRefetchingLeague } = useLeague({
+  const { clubsByLeague, onRefetchLeague } = useLeague({
     slug: cup.liga.slug,
   });
 
@@ -107,9 +108,11 @@ export function Cup({ league: cup, shareRef }: CupProps) {
     return [...list].sort((a, b) => Number(involves(b)) - Number(involves(a)));
   }, [brackets, myTeamId, round]);
 
-  const onRefetch = useCallback(() => {
-    Promise.allSettled([onRefetchLeague(), onRefetchStats(), onRefetchValorizations()]);
-  }, [onRefetchLeague, onRefetchStats, onRefetchValorizations]);
+  const onRefetch = useCallback(
+    () => Promise.allSettled([onRefetchLeague(), onRefetchStats(), onRefetchValorizations()]),
+    [onRefetchLeague, onRefetchStats, onRefetchValorizations]
+  );
+  const { refreshing, onRefresh } = usePullToRefresh(onRefetch);
 
   // Imagem para compartilhar: inscritos antes do sorteio; depois, a fase escolhida.
   const toShareTeam = (id: number): ShareTeam => {
@@ -189,8 +192,8 @@ export function Cup({ league: cup, shareRef }: CupProps) {
         <CupTeamsList
           cup={cup}
           myTeamId={myTeamId}
-          isRefetching={isRefetchingLeague}
-          onRefetch={onRefetch}
+          isRefetching={refreshing}
+          onRefetch={onRefresh}
         />
         {shareCard}
       </>
@@ -317,7 +320,7 @@ export function Cup({ league: cup, shareRef }: CupProps) {
           paddingBottom: tabBarSpacing.contentBottom,
         }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl onRefresh={onRefetch} refreshing={isRefetchingLeague} />}
+        refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
       />
       {shareCard}
     </>

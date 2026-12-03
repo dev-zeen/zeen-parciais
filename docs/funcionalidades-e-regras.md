@@ -26,6 +26,7 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 
 - **Parcial do time** = soma da pontuação de quem entrou em campo + **50% do capitão** (capitão vale ×1,5). Ver `utils/partials.ts`.
 - **Ligas `sem_capitao`** não somam o bônus do capitão.
+- **Capitão substituído**: quem entra no lugar do capitão (reserva comum ou de luxo) herda a braçadeira e o ×1,5, como no cartola.com. A API mantém o `capitao_id` original; o app resolve com `/time/substituicoes` em `onGetEffectiveCaptain` (`utils/partials.ts`), usado na parcial, no campo, nos reservas, na barra ao vivo e nos Diferenciais (que também comparam os reservas que entraram).
 - **Valor de cada scout** em `constants/Scouts.ts` (temporada 2026). Os valores 2026 corrigidos foram FF +0,8, DE +1,3 e DS +1,5, e entraram GC −3, PP −4 e DP +7. A parcial vem pronta da API; a tabela só serve para exibição.
 - **Tela "Como funciona a pontuação"** (`app/pontuacao.tsx`, `components/contexts/scoring/`, `utils/scoring.ts`): replay animado de lances, demonstração do capitão ×1,5, tabela de scouts e regras do time. Abre pela aba Rodada (aba Jogadores, acima da lista) e pelo Perfil. Respeita "reduzir movimento" do sistema.
 - **Substituições automáticas** vêm da API (`/time/substituicoes`): o reserva que entrou ocupa o lugar do titular nas parciais.
@@ -109,7 +110,7 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 ### Dados e atualização
 
 - **React Query** é a única fonte de dados remotos. Os padrões globais estão em `app/_providers.tsx`: `retry: 1`, sem refetch ao montar, refetch ao reconectar.
-- **Polling:** parciais a cada 30 s com o mercado fechado; status do mercado a cada 60 s. Tudo pausa em segundo plano (`focusManager` + `AppState`) e atualiza ao voltar ao app.
+- **Polling:** ciclo de 30 s para parciais, partidas da rodada (e a tabela, que usa os placares ao vivo) e status do mercado. Cada busca de parciais também busca as partidas. Com o mercado aberto, o status é buscado no horário de fechamento e a cada 5 s depois dele até a API virar. A barra de progresso no card de status mostra o ciclo (mercado aberto, ou fechado com bola rolando). Atualização automática não mostra o spinner do puxar para atualizar (`usePullToRefresh`). Tudo pausa em segundo plano (`focusManager` + `AppState`) e atualiza ao voltar ao app.
 - **Última parcial** fica gravada em `@current_stats` para abrir o app com dados (gravada no `queryFn`, uma vez por resposta).
 
 ### Autenticação — `lib/core/auth.ts`, `services/api.ts`, `utils/globoid.ts`

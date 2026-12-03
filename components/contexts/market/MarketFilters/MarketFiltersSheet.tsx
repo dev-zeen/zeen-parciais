@@ -13,6 +13,7 @@ import {
 
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
+import { getClubShield } from '@/constants/ClubShields';
 import { useTokens } from '@/hooks/useTokens';
 import { IClub } from '@/models/Club';
 import { Matches } from '@/models/Matches';
@@ -196,7 +197,10 @@ export function MarketFiltersSheet({
                         },
                       ]}>
                       {club?.escudos?.['60x60'] ? (
-                        <Image source={{ uri: club.escudos['60x60'] }} style={styles.shield} />
+                        <Image
+                          source={getClubShield(club.abreviacao, club.escudos['60x60'])}
+                          style={styles.shield}
+                        />
                       ) : null}
                       <AppText
                         variant="body"

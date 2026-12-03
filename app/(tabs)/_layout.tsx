@@ -1,8 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
+import {
+  LivePartialFloating,
+  renderLivePartialAccessory,
+} from '@/components/contexts/live/LivePartialBar';
 import { useMarketCloseReminders } from '@/hooks/useMarketCloseReminders';
+import { useRoundLive } from '@/hooks/useRoundLive';
 import { useTabBadges } from '@/hooks/useTabBadges';
 import { useTokens } from '@/hooks/useTokens';
 
@@ -35,71 +40,81 @@ function androidIcon(outline: IconName, filled: IconName) {
 export default function TabLayout() {
   const { colors } = useTokens();
   const { hasUnsavedLineup, invitesCount, isBallRolling } = useTabBadges();
+  const { isRoundLive } = useRoundLive();
   useMarketCloseReminders();
 
   return (
-    <NativeTabs
-      tintColor={colors.brandText}
-      // Sempre visível: não retrai ao rolar (iOS 26+)
-      minimizeBehavior="never"
-      badgeBackgroundColor={colors.negativeFill}
-      badgeTextColor={colors.onNegativeFill}
-      // Só Android: no iOS 26+ o fundo é do sistema e estas props não têm efeito.
-      backgroundColor={Platform.OS === 'android' ? colors.surface : undefined}
-      indicatorColor={colors.brandContainer}
-      rippleColor={colors.brandContainer}
-      labelVisibilityMode="labeled"
-      iconColor={
-        Platform.OS === 'android' ? { default: colors.textMuted, selected: colors.text } : undefined
-      }
-      labelStyle={
-        Platform.OS === 'android'
-          ? { default: { color: colors.textMuted }, selected: { color: colors.text } }
-          : undefined
-      }>
-      <Trigger name="index" disableAutomaticContentInsets={manualInsets}>
-        <Icon
-          sf={{ default: 'house', selected: 'house.fill' }}
-          src={androidIcon('home-outline', 'home')}
-        />
-        <Label>Início</Label>
-      </Trigger>
+    // Rodada em andamento: parciais em destaque em todas as abas (acessório nativo no
+    // iOS 26+, cartão flutuante acima da barra nos demais).
+    <View style={{ flex: 1 }}>
+      <NativeTabs
+        tintColor={colors.brandText}
+        // Sempre visível: não retrai ao rolar (iOS 26+)
+        minimizeBehavior="never"
+        badgeBackgroundColor={colors.negativeFill}
+        badgeTextColor={colors.onNegativeFill}
+        // Só Android: no iOS 26+ o fundo é do sistema e estas props não têm efeito.
+        backgroundColor={Platform.OS === 'android' ? colors.surface : undefined}
+        indicatorColor={colors.brandContainer}
+        rippleColor={colors.brandContainer}
+        labelVisibilityMode="labeled"
+        iconColor={
+          Platform.OS === 'android'
+            ? { default: colors.textMuted, selected: colors.text }
+            : undefined
+        }
+        labelStyle={
+          Platform.OS === 'android'
+            ? { default: { color: colors.textMuted }, selected: { color: colors.text } }
+            : undefined
+        }>
+        {renderLivePartialAccessory(isRoundLive)}
 
-      <Trigger name="team" disableAutomaticContentInsets={manualInsets}>
-        <Icon
-          sf={{ default: 'shield', selected: 'shield.fill' }}
-          src={androidIcon('shield-outline', 'shield')}
-        />
-        <Label>Time</Label>
-        {/* Alterações na escalação ainda não salvas */}
-        {hasUnsavedLineup ? <Badge>1</Badge> : null}
-      </Trigger>
+        <Trigger name="index" disableAutomaticContentInsets={manualInsets}>
+          <Icon
+            sf={{ default: 'house', selected: 'house.fill' }}
+            src={androidIcon('home-outline', 'home')}
+          />
+          <Label>Início</Label>
+        </Trigger>
 
-      <Trigger name="rodada" disableAutomaticContentInsets={manualInsets}>
-        <Icon
-          sf={{ default: 'bolt', selected: 'bolt.fill' }}
-          src={androidIcon('lightning-bolt-outline', 'lightning-bolt')}
-        />
-        <Label>Rodada</Label>
-        {isBallRolling ? <Badge>{Platform.OS === 'ios' ? 'AO VIVO' : '•'}</Badge> : null}
-      </Trigger>
+        <Trigger name="team" disableAutomaticContentInsets={manualInsets}>
+          <Icon
+            sf={{ default: 'shield', selected: 'shield.fill' }}
+            src={androidIcon('shield-outline', 'shield')}
+          />
+          <Label>Time</Label>
+          {/* Alterações na escalação ainda não salvas */}
+          {hasUnsavedLineup ? <Badge>1</Badge> : null}
+        </Trigger>
 
-      <Trigger name="leagues" disableAutomaticContentInsets={manualInsets}>
-        <Icon
-          sf={{ default: 'trophy', selected: 'trophy.fill' }}
-          src={androidIcon('trophy-outline', 'trophy')}
-        />
-        <Label>Ligas</Label>
-        {invitesCount > 0 ? <Badge>{String(invitesCount)}</Badge> : null}
-      </Trigger>
+        <Trigger name="rodada" disableAutomaticContentInsets={manualInsets}>
+          <Icon
+            sf={{ default: 'bolt', selected: 'bolt.fill' }}
+            src={androidIcon('lightning-bolt-outline', 'lightning-bolt')}
+          />
+          <Label>Rodada</Label>
+          {isBallRolling ? <Badge>{Platform.OS === 'ios' ? 'AO VIVO' : '•'}</Badge> : null}
+        </Trigger>
 
-      <Trigger name="profile/index" disableAutomaticContentInsets={manualInsets}>
-        <Icon
-          sf={{ default: 'person', selected: 'person.fill' }}
-          src={androidIcon('account-outline', 'account')}
-        />
-        <Label>Perfil</Label>
-      </Trigger>
-    </NativeTabs>
+        <Trigger name="leagues" disableAutomaticContentInsets={manualInsets}>
+          <Icon
+            sf={{ default: 'trophy', selected: 'trophy.fill' }}
+            src={androidIcon('trophy-outline', 'trophy')}
+          />
+          <Label>Ligas</Label>
+          {invitesCount > 0 ? <Badge>{String(invitesCount)}</Badge> : null}
+        </Trigger>
+
+        <Trigger name="profile/index" disableAutomaticContentInsets={manualInsets}>
+          <Icon
+            sf={{ default: 'person', selected: 'person.fill' }}
+            src={androidIcon('account-outline', 'account')}
+          />
+          <Label>Perfil</Label>
+        </Trigger>
+      </NativeTabs>
+      <LivePartialFloating />
+    </View>
   );
 }

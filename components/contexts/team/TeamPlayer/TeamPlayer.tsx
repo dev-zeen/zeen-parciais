@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { getClubShield } from '@/constants/ClubShields';
 import { ENUM_STATUS_MARKET_PLAYER, OBJECT_STATUS_MARKET_PLAYER } from '@/constants/StatusPlayer';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { MIN_TOUCH, useTokens } from '@/hooks/useTokens';
@@ -21,6 +22,11 @@ type TeamPlayerProps = {
   player?: LineupPlayer | FullPlayer;
   isCaptain?: boolean;
   isPlayed?: boolean;
+  /**
+   * Pontuação ao vivo vinda da consulta de parciais. A escalação guarda uma cópia do
+   * jogador feita ao montar o time, então sem isto o número ficaria parado até atualizar.
+   */
+  livePoints?: number;
   isReplaced?: boolean;
   isEnteredInMatch?: boolean;
   isReservePlayer?: boolean;
@@ -39,6 +45,7 @@ export function TeamPlayer({
   player,
   isCaptain,
   isPlayed,
+  livePoints,
   isReplaced,
   isEnteredInMatch,
   isReservePlayer = false,
@@ -62,14 +69,24 @@ export function TeamPlayer({
 
     if (round === marketStatus?.rodada_atual) {
       if (!isMarketClose || !isPlayed) return '-';
-      return numberToString(((player as LineupPlayer)?.pontuacao ?? 0) * multiplier);
+      const points = livePoints ?? (player as LineupPlayer)?.pontuacao ?? 0;
+      return numberToString(points * multiplier);
     }
 
     const points = player?.pontos_num;
     if (points === null) return '-';
     const score = (points ?? 0) * multiplier;
     return isNaN(score) ? '-' : numberToString(score);
-  }, [isCaptain, isMarketClose, isPlayed, isReplaced, marketStatus?.rodada_atual, player, round]);
+  }, [
+    isCaptain,
+    isMarketClose,
+    isPlayed,
+    isReplaced,
+    livePoints,
+    marketStatus?.rodada_atual,
+    player,
+    round,
+  ]);
 
   const statLabel = useMemo(() => {
     switch (fieldStat) {
@@ -91,8 +108,8 @@ export function TeamPlayer({
   const isUnlikely = player.status_id !== ENUM_STATUS_MARKET_PLAYER.PROVAVEL;
   const isDimmed = isReplaced || (isReservePlayer && !isEnteredInMatch && isMarketClose);
   const label = showScore ? scoreLabel : statLabel;
-  const opponentShield =
-    !showScore && fieldStat === 'match' ? insight?.match?.opponent?.escudos?.['30x30'] : undefined;
+  const opponent = !showScore && fieldStat === 'match' ? insight?.match?.opponent : undefined;
+  const opponentShield = getClubShield(opponent?.abreviacao, opponent?.escudos?.['30x30']);
 
   const accessibilityLabel = [
     player.apelido,
@@ -123,7 +140,7 @@ export function TeamPlayer({
           { backgroundColor: field.chipBg, borderColor: field.chipBorder, maxWidth: width - 2 },
         ]}>
         {opponentShield ? (
-          <Image source={{ uri: opponentShield }} style={styles.shield} accessible={false} />
+          <Image source={opponentShield} style={styles.shield} accessible={false} />
         ) : null}
         <AppText
           variant="caption"

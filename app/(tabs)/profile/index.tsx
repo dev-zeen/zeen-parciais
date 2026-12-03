@@ -309,7 +309,7 @@ export default () => {
                 <View
                   className="rounded-xl overflow-hidden"
                   style={{
-                    backgroundColor: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
+                    backgroundColor: 'transparent',
                     marginHorizontal: -16,
                   }}>
                   <LineChart

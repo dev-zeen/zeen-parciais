@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
 import { Loading } from '@/components/structure/Loading';
+import { LiveRefreshBar } from '@/components/contexts/utils/LiveRefreshBar';
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
 import { MARKET_STATUS_NAME } from '@/constants/Market';
@@ -53,7 +54,11 @@ export function MarketStatusCard() {
       ? colors.negativeFill
       : colors.warningFill;
 
-  const countdownTone = countdown.isLastHour ? 'negative' : countdown.isLastDay ? 'warning' : 'text';
+  const countdownTone = countdown.isLastHour
+    ? 'negative'
+    : countdown.isLastDay
+      ? 'warning'
+      : 'text';
 
   return (
     <AnimatedCard delay={100} variant="flat">
@@ -94,6 +99,12 @@ export function MarketStatusCard() {
           <AppText variant="label" color="textMuted">
             Parciais atualizadas em tempo real
           </AppText>
+        ) : null}
+
+        {/* Progresso até a próxima atualização (parciais, partidas e tabela): com o mercado
+            aberto ou com o mercado fechado e jogos em andamento */}
+        {isOpen || (marketStatus.status_mercado === MARKET_STATUS_NAME.FECHADO && isBallRolling) ? (
+          <LiveRefreshBar />
         ) : null}
 
         {marketStatus.times_escalados > 0 ? (

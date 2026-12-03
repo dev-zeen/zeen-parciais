@@ -3,6 +3,7 @@ import { memo, useContext } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { getClubShield } from '@/constants/ClubShields';
 import { SCOUTS } from '@/constants/Scouts';
 import { AuthContext } from '@/contexts/Auth.context';
 import { useTokens } from '@/hooks/useTokens';
@@ -60,7 +61,10 @@ export const PlayerCard = memo(
           </AppText>
           <View style={styles.meta}>
             {club?.escudos?.['30x30'] ? (
-              <Image source={{ uri: club.escudos['30x30'] }} style={styles.shield} />
+              <Image
+                source={getClubShield(club.abreviacao, club.escudos['30x30'])}
+                style={styles.shield}
+              />
             ) : null}
             <AppText variant="label" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
               {[position?.abreviacao?.toUpperCase(), club?.abreviacao].filter(Boolean).join(' · ')}

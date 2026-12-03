@@ -2,7 +2,9 @@ import { useContext, useMemo } from 'react';
 
 import { MARKET_STATUS_NAME } from '@/constants/Market';
 import { AuthContext } from '@/contexts/Auth.context';
+import { useNowAfterDeadline } from '@/hooks/useNowAfterDeadline';
 import { useGetMarketStatus } from '@/queries/market.query';
+import { isLineupLocked as getIsLineupLocked } from '@/utils/market';
 
 const useMarketStatus = () => {
   const { isAutheticated } = useContext(AuthContext);
@@ -19,6 +21,20 @@ const useMarketStatus = () => {
     () => marketStatus?.status_mercado !== MARKET_STATUS_NAME.ABERTO,
     [marketStatus?.status_mercado]
   );
+
+  // Prazo só importa com o mercado aberto; fora disso a escalação já está bloqueada.
+  const closingTimestamp =
+    marketStatus?.status_mercado === MARKET_STATUS_NAME.ABERTO
+      ? marketStatus.fechamento?.timestamp
+      : undefined;
+  const now = useNowAfterDeadline(closingTimestamp);
+
+  /** Escalação não pode ser alterada: mercado não aberto ou prazo de fechamento já passou */
+  const isLineupLocked = getIsLineupLocked({
+    status: marketStatus?.status_mercado,
+    closingTimestamp,
+    nowMs: now,
+  });
 
   const allowRequest = useMemo(
     () =>
@@ -88,6 +104,7 @@ const useMarketStatus = () => {
     onRefetchMarketStatus,
     isRefetchingMarketStatus,
     isMarketClose,
+    isLineupLocked,
     allowRequest,
     isBallRolling,
     currentRoundInfo,

@@ -12,6 +12,7 @@ import {
 import { APPRECIATIONS } from '@/constants/Keys';
 import { Appreciations, PlayerHistoryStats, TopPlayer } from '@/models/Player';
 import { GatoMestreAtletas, IPositions } from '@/models/Stats';
+import { SCORED_PLAYERS_REFETCH_MS } from '@/queries/stats.query';
 import api from '@/services/api';
 import { onSaveStorage } from '@/utils/asyncStorage';
 
@@ -65,15 +66,26 @@ export const useGetPositions = () =>
     queryFn: () => api.get<IPositions>(GET_POSITIONS).then((r) => r.data),
   });
 
-export const useGetAppreciations = (allowRequest: boolean) =>
+// Grava uma vez por resposta (no `select` rodava a cada render de cada observer).
+const fetchAppreciations = async (): Promise<Appreciations> => {
+  const { data } = await api.get<Appreciations>(GET_APPRECIATIONS);
+  if (data.atletas && Object.keys(data.atletas).length > 0) {
+    onSaveStorage(APPRECIATIONS, data).catch(() => {});
+  }
+  return data;
+};
+
+/**
+ * Valorização dos atletas na rodada. Com o mercado fechado, atualiza no mesmo ciclo
+ * das parciais (30 s), em segundo plano, para o patrimônio parcial acompanhar os pontos.
+ */
+export const useGetAppreciations = (allowRequest: boolean, isMarketClose?: boolean) =>
   useQuery<Appreciations>({
     queryKey: [GET_APPRECIATIONS],
-    queryFn: () => api.get<Appreciations>(GET_APPRECIATIONS).then((r) => r.data),
+    queryFn: fetchAppreciations,
     enabled: !!allowRequest,
-    select: (data) => {
-      if (data.atletas && Object.keys(data.atletas).length > 0) onSaveStorage(APPRECIATIONS, data);
-      return data;
-    },
+    refetchInterval: isMarketClose ? SCORED_PLAYERS_REFETCH_MS : false,
+    refetchOnWindowFocus: !!isMarketClose,
   });
 
 /**
