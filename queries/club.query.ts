@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
 import {
@@ -21,6 +21,7 @@ import {
   Substitutions,
   TeamHistoryRound,
 } from '@/models/Club';
+import { SCORED_PLAYERS_REFETCH_MS } from '@/queries/stats.query';
 import api from '@/services/api';
 import { SaveTeamPayload } from '@/utils/team';
 
@@ -28,6 +29,8 @@ interface SubstitutionsParams {
   id?: number | string;
   round?: number;
   requestWithRound?: boolean;
+  /** Rodada em andamento: atualiza no mesmo ciclo das parciais (30 s). */
+  live?: boolean;
 }
 
 export const useGetMyClub = (allowRequest?: boolean) =>
@@ -99,7 +102,7 @@ export const useGetHistoricMyClub = (allowRequest: boolean) =>
     enabled: !!allowRequest,
   });
 
-export const useGetMatchSubstitutions = ({ id, round }: SubstitutionsParams) => {
+export const useGetMatchSubstitutions = ({ id, round, live }: SubstitutionsParams) => {
   const url = GET_MATCH_SUBSTITUTIONS.replace(':clubId', String(id));
   const urlWithRound = GET_MATCH_SUBSTITUTIONS_BY_ROUND.replace(':clubId', String(id)).replace(
     ':round',
@@ -111,8 +114,37 @@ export const useGetMatchSubstitutions = ({ id, round }: SubstitutionsParams) => 
     queryKey: [resolvedUrl],
     queryFn: () => api.get<Substitutions[]>(resolvedUrl).then((r) => r.data),
     enabled: round ? !!id && !!round : !!id,
+    refetchInterval: live ? SCORED_PLAYERS_REFETCH_MS : false,
   });
 };
+
+/**
+ * Substituições da rodada em andamento de vários times (ex.: confrontos da Copa).
+ * Usa a mesma chave de cache de useGetMatchSubstitutions, então um time já buscado em
+ * outra tela não é buscado de novo. Só busca com `live` e só os ids passados.
+ */
+export const useGetTeamsSubstitutions = (ids: number[], live: boolean) =>
+  useQueries({
+    queries: ids.map((id) => {
+      const url = GET_MATCH_SUBSTITUTIONS.replace(':clubId', String(id));
+      return {
+        queryKey: [url],
+        queryFn: () => api.get<Substitutions[]>(url).then((r) => r.data),
+        enabled: live && !!id,
+        staleTime: SCORED_PLAYERS_REFETCH_MS,
+        refetchInterval: live ? SCORED_PLAYERS_REFETCH_MS : (false as const),
+        retry: 0,
+      };
+    }),
+    // combine com structural sharing: o objeto só muda quando algum dado muda.
+    combine: (results) => {
+      const byTeamId: Record<number, Substitutions[] | undefined> = {};
+      ids.forEach((id, i) => {
+        byTeamId[id] = results[i]?.data;
+      });
+      return byTeamId;
+    },
+  });
 
 interface SaveTeamCallbacks {
   onSuccess?: () => void;
@@ -163,9 +195,7 @@ export const useGetLineupHistory = (round: number | undefined, enabled: boolean)
   return useQuery<LineupHistoryEntry[]>({
     queryKey: [url],
     queryFn: () =>
-      api
-        .get<LineupHistoryEntry[] | null>(url)
-        .then((r) => (Array.isArray(r.data) ? r.data : [])),
+      api.get<LineupHistoryEntry[] | null>(url).then((r) => (Array.isArray(r.data) ? r.data : [])),
     enabled: enabled && !!round,
   });
 };

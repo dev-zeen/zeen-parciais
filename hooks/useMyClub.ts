@@ -23,6 +23,7 @@ const useMyClub = () => {
 
   const { data: substitutions } = useGetMatchSubstitutions({
     id: isMarketClose ? myClub?.time?.time_id : undefined,
+    live: !!isMarketClose,
   });
 
   // Com a rodada em andamento, quem substituiu o capitão herda a braçadeira (como no Cartola).

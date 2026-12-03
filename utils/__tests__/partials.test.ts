@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { FullPlayer, PlayerStats } from '@/models/Stats';
 import {
+  onApplySubstitutionsToIds,
   onCalculatePartialScore,
   onGetEffectiveCaptain,
   onUpdateTeamWithSubstitutedPlayers,
@@ -45,5 +46,21 @@ describe('onGetEffectiveCaptain', () => {
     expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(3), posicao_id: 5 }])).toBe(2);
     expect(onGetEffectiveCaptain(2, undefined)).toBe(2);
     expect(onGetEffectiveCaptain(undefined, [])).toBe(0);
+  });
+});
+
+describe('onApplySubstitutionsToIds', () => {
+  it('troca quem saiu por quem entrou e passa a braçadeira', () => {
+    const result = onApplySubstitutionsToIds([1, 2, 3], 2, [
+      { entrou: fp(9), saiu: fp(2), posicao_id: 5 },
+    ]);
+    expect(result).toEqual({ athletes: [1, 9, 3], captain: 9 });
+  });
+
+  it('sem substituições mantém tudo', () => {
+    expect(onApplySubstitutionsToIds([1, 2], 1, undefined)).toEqual({
+      athletes: [1, 2],
+      captain: 1,
+    });
   });
 });

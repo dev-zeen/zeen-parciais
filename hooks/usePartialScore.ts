@@ -19,7 +19,10 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
   const { data: team } = useGetClub(teamId);
   const { isMarketClose } = useMarketStatus();
   const { data: playerStats } = useGetScoredPlayers(isMarketClose);
-  const { data: substitutions } = useGetMatchSubstitutions({ id: teamId });
+  const { data: substitutions } = useGetMatchSubstitutions({
+    id: teamId,
+    live: !!isMarketClose,
+  });
 
   const { valorizations } = useValorization();
 

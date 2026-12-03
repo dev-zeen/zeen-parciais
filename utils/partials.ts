@@ -89,6 +89,24 @@ export function onGetEffectiveCaptain(
   return captain;
 }
 
+/**
+ * Escalação por ids (ligas e Copa) com as substituições aplicadas: quem saiu dá lugar a quem
+ * entrou, e o capitão passa a ser quem o substituiu.
+ */
+export function onApplySubstitutionsToIds(
+  athletes: number[],
+  captainId: number | null | undefined,
+  replaces?: Substitutions[]
+): { athletes: number[]; captain: number } {
+  const swap = new Map(
+    (replaces ?? []).map((item) => [item.saiu?.atleta_id, item.entrou?.atleta_id] as const)
+  );
+  return {
+    athletes: athletes.map((id) => swap.get(id) ?? id),
+    captain: onGetEffectiveCaptain(captainId, replaces),
+  };
+}
+
 export function onUpdateTeamWithSubstitutedPlayers(club: FullClubInfo, replaces?: Substitutions[]) {
   let playersUpdated = [...(club.atletas ?? [])];
   let reservesUpdated = [...(club.reservas ?? [])];

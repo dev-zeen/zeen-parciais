@@ -21,9 +21,10 @@ import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { CupMatch, League, TeamLeague } from '@/models/Leagues';
-import { useGetMyClub } from '@/queries/club.query';
+import { useGetMyClub, useGetTeamsSubstitutions } from '@/queries/club.query';
 import { useGetAppreciations } from '@/queries/players.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
+import { onApplySubstitutionsToIds } from '@/utils/partials';
 
 type CupProps = {
   league: League;
@@ -71,15 +72,31 @@ export function Cup({ league: cup, shareRef }: CupProps) {
     return map;
   }, [cup.times]);
 
-  // Parcial ao vivo de cada time (capitão vale 1,5x quando a liga usa capitão).
+  // Substituições só dos times nos confrontos da rodada em andamento.
+  const liveTeamIds = useMemo(() => {
+    if (!isMarketClose || currentRound == null) return [];
+    const ids = (brackets?.[String(currentRound)] ?? []).flatMap((match) => [
+      match.time_mandante_id,
+      match.time_visitante_id,
+    ]);
+    return [...new Set(ids.filter(Boolean))].sort((a, b) => a - b);
+  }, [brackets, currentRound, isMarketClose]);
+  const substitutionsByTeamId = useGetTeamsSubstitutions(liveTeamIds, !!isMarketClose);
+
+  // Parcial ao vivo de cada time (capitão vale 1,5x quando a liga usa capitão). Quem entrou
+  // no lugar de um titular conta no lugar dele, e quem substituiu o capitão herda a braçadeira.
   const partialsByTeamId = useMemo(() => {
     const result: CupPartials = {};
     if (!isMarketClose || !playerStats?.atletas || !clubsByLeague) return result;
     const useCaptain = !cup.liga.sem_capitao;
 
     Object.entries(clubsByLeague).forEach(([teamId, data]) => {
-      const athletes = data?.atletas ?? [];
-      const captain = playerStats.atletas[String(data?.capitao ?? 0)]?.pontuacao ?? 0;
+      const { athletes, captain: captainId } = onApplySubstitutionsToIds(
+        data?.atletas ?? [],
+        Number(data?.capitao ?? 0),
+        substitutionsByTeamId[Number(teamId)]
+      );
+      const captain = playerStats.atletas[String(captainId)]?.pontuacao ?? 0;
       const points = athletes.reduce(
         (sum, id) => sum + (playerStats.atletas[String(id)]?.pontuacao ?? 0),
         0
@@ -90,7 +107,7 @@ export function Cup({ league: cup, shareRef }: CupProps) {
       };
     });
     return result;
-  }, [clubsByLeague, cup.liga.sem_capitao, isMarketClose, playerStats]);
+  }, [clubsByLeague, cup.liga.sem_capitao, isMarketClose, playerStats, substitutionsByTeamId]);
 
   // Fase aberta por padrão: a da rodada atual, ou a última já disputada.
   const defaultRound = useMemo(() => {
