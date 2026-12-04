@@ -122,13 +122,14 @@ export function AppAlertHost() {
                   key={button.text}
                   onPress={() => press(button)}
                   accessibilityRole="button"
-                  android_ripple={{ color: colors.border }}
+                  android_ripple={{ color: colors.border, foreground: true }}
                   style={({ pressed }) => [
                     styles.button,
                     {
                       flex: stacked ? undefined : 1,
                       minHeight: minTouch,
                       borderRadius: radius.full,
+                      overflow: 'hidden',
                       backgroundColor: tone.bg,
                       opacity: pressed ? 0.8 : 1,
                     },

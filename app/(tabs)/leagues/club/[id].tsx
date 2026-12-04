@@ -55,7 +55,8 @@ export default function ClubScreen() {
   const params = useLocalSearchParams<{ id: string; posicao?: string; liga?: string }>();
   const teamId = Number(params.id);
 
-  const { marketStatus, isLoadingMarketStatus, isMarketClose, allowRequest } = useMarketStatus();
+  const { marketStatus, isLoadingMarketStatus, isMarketClose, isSeasonOver, allowRequest } =
+    useMarketStatus();
   const {
     data: playerStats,
     isLoading: isLoadingPlayerStats,
@@ -67,7 +68,8 @@ export default function ClubScreen() {
 
   const marketRound = marketStatus?.rodada_atual ?? 0;
   // Rodada em andamento (bola rolando) ou, com mercado aberto, a última encerrada.
-  const latestRound = Math.max(1, isMarketClose ? marketRound : marketRound - 1);
+  // Com a temporada encerrada, a rodada atual é a última e já terminou.
+  const latestRound = Math.max(1, isMarketClose || isSeasonOver ? marketRound : marketRound - 1);
   const [selectedRound, setSelectedRound] = useState<number | undefined>();
   const round = selectedRound ?? latestRound;
   const isLiveRound = isMarketClose && round === marketRound;

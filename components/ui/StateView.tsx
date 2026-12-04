@@ -31,7 +31,7 @@ export function StateView({ icon = 'inbox', title, message, actionLabel, onActio
         <Pressable
           onPress={onAction}
           accessibilityRole="button"
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => ({
             marginTop: spacing.xs,
             minHeight: minTouch,

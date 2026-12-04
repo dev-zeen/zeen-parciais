@@ -116,13 +116,14 @@ export default function InviteTeamsScreen() {
         accessibilityRole="checkbox"
         accessibilityState={{ checked: isSelected }}
         accessibilityLabel={`${item.nome}, de ${item.nome_cartola}`}
-        android_ripple={{ color: colors.border }}
+        android_ripple={{ color: colors.border, foreground: true }}
         style={({ pressed }) => [
           styles.row,
           {
             gap: spacing.sm,
             padding: spacing.sm,
             borderRadius: radius.md,
+            overflow: 'hidden',
             backgroundColor: isSelected ? colors.accentContainer : colors.surface,
             opacity: pressed ? 0.85 : 1,
           },
@@ -235,12 +236,13 @@ export default function InviteTeamsScreen() {
           disabled={selected.size === 0 || isSubmitting}
           accessibilityRole="button"
           accessibilityState={{ disabled: selected.size === 0 || isSubmitting, busy: isSubmitting }}
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.submit,
             {
               minHeight: minTouch,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: selected.size ? colors.accentFill : colors.disabledFill,
               opacity: pressed ? 0.85 : 1,
             },

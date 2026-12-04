@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import {  Platform, StatusBar, StyleSheet } from 'react-native';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
@@ -9,22 +8,19 @@ type SafeAreaViewContainerProps = {
   edges?: Edge[];
 };
 
+/**
+ * Área segura das telas. Com o edge-to-edge (obrigatório no Android desde o SDK 54), o
+ * inset de topo já inclui a barra de status nas duas plataformas; somar
+ * `StatusBar.currentHeight` no Android dobrava a margem do topo.
+ */
 export function SafeAreaViewContainer({ children, edges }: SafeAreaViewContainerProps) {
   const colorTheme = useThemeColor();
 
   return (
     <SafeAreaView
       className={`flex-1 ${colorTheme === 'dark' ? 'bg-dark' : 'bg-light'}`}
-      style={styles.container}
       edges={edges}>
       {children}
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingTop:
-      Platform.OS === 'android' ? StatusBar.currentHeight && StatusBar.currentHeight + 8 : 0,
-  },
-});

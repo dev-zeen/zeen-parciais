@@ -54,13 +54,14 @@ export const LeagueListCard = memo(({ item, onPress }: LeagueListCardProps) => {
       accessibilityLabel={`${item.name}, ${kind.label}, ${item.meta}${
         hasPosition ? `, você está em ${item.position}º` : ''
       }`}
-      android_ripple={{ color: colors.border }}
+      android_ripple={{ color: colors.border, foreground: true }}
       style={({ pressed }) => [
         styles.card,
         {
           gap: spacing.sm,
           padding: spacing.sm,
           borderRadius: radius.md,
+          overflow: 'hidden',
           backgroundColor: colors.surface,
           opacity: pressed ? 0.85 : 1,
         },

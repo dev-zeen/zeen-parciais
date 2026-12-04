@@ -58,6 +58,7 @@ export default function RodadaScreen() {
 
   const {
     isMarketClose,
+    isSeasonOver,
     allowRequest,
     isLoadingMarketStatus,
     isErrorMarketStatus,
@@ -222,9 +223,13 @@ export default function RodadaScreen() {
               />
             ) : (
               <StateView
-                icon="clock"
-                title="Ainda sem pontuações"
-                message="Os jogadores aparecem aqui assim que pontuarem durante os jogos."
+                icon={isSeasonOver ? 'flag' : 'clock'}
+                title={isSeasonOver ? 'Temporada encerrada' : 'Ainda sem pontuações'}
+                message={
+                  isSeasonOver
+                    ? 'Não há mais rodadas nesta temporada. As pontuações voltam quando a próxima começar.'
+                    : 'Os jogadores aparecem aqui assim que pontuarem durante os jogos.'
+                }
               />
             )
           }

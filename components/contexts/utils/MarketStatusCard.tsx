@@ -16,16 +16,17 @@ import { useTokens } from '@/hooks/useTokens';
 
 const numberFormat = new Intl.NumberFormat('pt-BR');
 
-const MARKET_STATUS_NAMED = {
+const MARKET_STATUS_NAMED: Record<number, string> = {
   1: 'Mercado aberto',
   2: 'Mercado fechado',
   3: 'Mercado em atualização',
   4: 'Mercado em manutenção',
-} as const;
+  6: 'Temporada encerrada',
+};
 
 export function MarketStatusCard() {
   const { colors, spacing } = useTokens();
-  const { marketStatus, isBallRolling, currentRoundInfo } = useMarketStatus();
+  const { marketStatus, isBallRolling, isSeasonOver, currentRoundInfo } = useMarketStatus();
 
   const isOpen = marketStatus?.status_mercado === MARKET_STATUS_NAME.ABERTO;
   const countdown = useCountdown(isOpen ? currentRoundInfo?.fechamento.timestamp : undefined);
@@ -43,16 +44,20 @@ export function MarketStatusCard() {
   const isFinalRound = currentRoundInfo?.numero === currentRoundInfo?.rodadaFinal;
   const roundName = currentRoundInfo?.nome || `Rodada ${marketStatus.rodada_atual}`;
 
-  const statusLabel =
-    marketStatus.status_mercado === MARKET_STATUS_NAME.FECHADO && isBallRolling
+  // Status desconhecido (a API pode criar outros) cai em "Mercado fechado".
+  const statusLabel = isSeasonOver
+    ? MARKET_STATUS_NAMED[MARKET_STATUS_NAME.FIM_DE_TEMPORADA]
+    : marketStatus.status_mercado === MARKET_STATUS_NAME.FECHADO && isBallRolling
       ? 'Bola rolando'
-      : MARKET_STATUS_NAMED[marketStatus.status_mercado];
+      : (MARKET_STATUS_NAMED[marketStatus.status_mercado] ?? MARKET_STATUS_NAMED[2]);
 
-  const dotColor = isOpen
-    ? colors.positiveFill
-    : isBallRolling
-      ? colors.negativeFill
-      : colors.warningFill;
+  const dotColor = isSeasonOver
+    ? colors.textMuted
+    : isOpen
+      ? colors.positiveFill
+      : isBallRolling
+        ? colors.negativeFill
+        : colors.warningFill;
 
   const countdownTone = countdown.isLastHour
     ? 'negative'
@@ -71,12 +76,23 @@ export function MarketStatusCard() {
             </AppText>
           </View>
           <View style={styles.status}>
-            {isFinalRound ? <Badge label="Rodada final" tone="brand" /> : null}
+            {isFinalRound && !isSeasonOver ? <Badge label="Rodada final" tone="brand" /> : null}
             <AppText variant="label" weight="medium" color="textMuted">
-              {roundName}
+              {isSeasonOver ? `Temporada ${marketStatus.temporada}` : roundName}
             </AppText>
           </View>
         </View>
+
+        {isSeasonOver ? (
+          <View accessible accessibilityRole="alert" style={styles.status}>
+            <Feather name="flag" size={16} color={colors.textMuted} />
+            <AppText variant="label" color="textMuted" style={styles.flex}>
+              A temporada {marketStatus.temporada} do Cartola terminou após a{' '}
+              {roundName.toLowerCase()}. Pontos, escalações e ligas mostram o resultado final; as
+              parciais voltam quando o mercado da próxima temporada abrir.
+            </AppText>
+          </View>
+        ) : null}
 
         {isOpen && countdown.label ? (
           <View
@@ -107,7 +123,7 @@ export function MarketStatusCard() {
           <LiveRefreshBar />
         ) : null}
 
-        {marketStatus.times_escalados > 0 ? (
+        {marketStatus.times_escalados > 0 && !isSeasonOver ? (
           <AppText variant="label" color="textMuted">
             {numberFormat.format(marketStatus.times_escalados)} times escalados nesta rodada
           </AppText>
@@ -129,6 +145,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  flex: {
+    flex: 1,
   },
   dot: {
     width: 10,

@@ -111,7 +111,7 @@ export const FormationChangeModal = ({
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isSelected }}
                     accessibilityLabel={`Remover ${player.apelido}, C$ ${numberToString(player.preco_num)}`}
-                    android_ripple={{ color: colors.border }}
+                    android_ripple={{ color: colors.border, foreground: true }}
                     style={({ pressed }) => [
                       styles.row,
                       {
@@ -175,12 +175,13 @@ export const FormationChangeModal = ({
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.button,
             {
               minHeight: minTouch,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: colors.surfaceAlt,
               opacity: pressed ? 0.75 : 1,
             },
@@ -200,13 +201,14 @@ export const FormationChangeModal = ({
           accessibilityLabel={
             isReady ? 'Confirmar troca de formação' : `Selecione ${required} jogadores para remover`
           }
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.button,
             {
               flex: 1.4,
               minHeight: minTouch,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: isReady ? colors.accentFill : colors.disabledFill,
               opacity: pressed ? 0.85 : 1,
             },

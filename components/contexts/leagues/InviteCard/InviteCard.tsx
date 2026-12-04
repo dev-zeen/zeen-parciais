@@ -90,12 +90,13 @@ export function InviteCard({
           accessibilityRole="button"
           accessibilityLabel={`Recusar ${title}`}
           accessibilityState={{ disabled: busy, busy: pending === 'decline' }}
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.button,
             {
               minHeight: minTouch,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: colors.surfaceAlt,
               opacity: busy && pending !== 'decline' ? 0.5 : pressed ? 0.75 : 1,
             },
@@ -114,12 +115,13 @@ export function InviteCard({
           accessibilityRole="button"
           accessibilityLabel={`Aceitar ${title}`}
           accessibilityState={{ disabled: busy, busy: pending === 'accept' }}
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.button,
             {
               minHeight: minTouch,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: colors.accentFill,
               opacity: busy && pending !== 'accept' ? 0.5 : pressed ? 0.8 : 1,
             },

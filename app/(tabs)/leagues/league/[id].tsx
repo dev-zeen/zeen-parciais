@@ -97,7 +97,7 @@ export default function LeagueScreen() {
   const tabBarSpacing = useTabBarSpacing();
   const { isAutheticated } = useContext(AuthContext);
   const { id: slug } = useLocalSearchParams<{ id: string }>();
-  const { allowRequest, isMarketClose, marketStatus } = useMarketStatus();
+  const { allowRequest, isMarketClose, isSeasonOver, marketStatus } = useMarketStatus();
 
   const { data: myClub } = useGetMyClub(allowRequest);
   const { league, clubsByLeague, isLoadingLeague, onRefetchLeague } = useLeague({
@@ -222,10 +222,12 @@ export default function LeagueScreen() {
   const isOwner = !!liga.time_dono_id && myTeamId === liga.time_dono_id;
   const requestsCount = league.pedidos?.length ?? 0;
   const pendingInvites = league.convites_enviados ?? [];
-  // Liga encerrada (campeão definido ou passou da última rodada) ou mata-mata já sorteado
-  // não recebe mais times.
+  // Liga encerrada (campeão definido, passou da última rodada ou a temporada acabou) ou
+  // mata-mata já sorteado não recebe mais times.
   const isFinished =
-    !!liga.vencedor || (!!liga.fim_rodada && (marketStatus?.rodada_atual ?? 0) > liga.fim_rodada);
+    !!liga.vencedor ||
+    isSeasonOver ||
+    (!!liga.fim_rodada && (marketStatus?.rodada_atual ?? 0) > liga.fim_rodada);
   const canInvite = isOwner && !isFinished && !(isCup && liga.sorteada);
   const canManage = canInvite || requestsCount > 0 || (isOwner && pendingInvites.length > 0);
   const kind = LEAGUE_KIND[isCup ? 'cup' : 'classic'];

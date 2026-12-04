@@ -284,7 +284,7 @@ export function Login({ reason }: LoginProps) {
             accessibilityRole="button"
             accessibilityLabel="Entrar com a conta Globo"
             accessibilityState={{ disabled: isAuthenticating, busy: isAuthenticating }}
-            android_ripple={{ color: colors.brandContainer }}
+            android_ripple={{ color: colors.brandContainer, foreground: true }}
             style={({ pressed }) => [
               styles.primary,
               {
@@ -336,6 +336,8 @@ export function Login({ reason }: LoginProps) {
               style={[
                 styles.modalHeader,
                 {
+                  // No Android o Modal já começa abaixo da barra de status; somar o inset
+                  // deixava o cabeçalho alto demais.
                   paddingTop: (Platform.OS === 'ios' ? insets.top : 0) + spacing.xs,
                   paddingHorizontal: spacing.md,
                   paddingBottom: spacing.xs,
@@ -374,8 +376,10 @@ export function Login({ reason }: LoginProps) {
               </Pressable>
             </View>
 
-            {/* A sobreposição cobre só a página, para o botão de fechar continuar acessível */}
-            <View style={{ flex: 1 }}>
+            {/* A sobreposição cobre só a página, para o botão de fechar continuar acessível.
+                Android: afasta a página da barra de navegação (no iOS já estava correto). */}
+            <View
+              style={{ flex: 1, paddingBottom: Platform.OS === 'android' ? insets.bottom : 0 }}>
               <WebView
                 style={{ flex: 1, backgroundColor: colors.bg }}
                 source={{ uri: EXPO_PUBLIC_AUTH_URL }}

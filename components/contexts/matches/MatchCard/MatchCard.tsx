@@ -81,13 +81,14 @@ export function MatchCard({
         awayClub?.nome ?? ''
       }, ${date}${match.valida ? '' : ', não vale pontos'}`}
       accessibilityHint={isDisabled ? undefined : 'Abre os jogadores da partida'}
-      android_ripple={{ color: colors.border }}
+      android_ripple={{ color: colors.border, foreground: true }}
       style={({ pressed }) => [
         styles.card,
         {
           gap: spacing.sm,
           padding: spacing.md,
           borderRadius: radius.md,
+          overflow: 'hidden',
           backgroundColor: colors.surface,
           borderColor: match.valida ? 'transparent' : colors.negative,
           opacity: pressed ? 0.8 : 1,

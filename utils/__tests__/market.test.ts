@@ -4,7 +4,9 @@ import { MARKET_STATUS_NAME } from '@/constants/Market';
 import {
   AFTER_CLOSING_RETRY_MS,
   MARKET_STATUS_REFETCH_MS,
+  SEASON_OVER_REFETCH_MS,
   isLineupLocked,
+  isSeasonOver,
   marketStatusRefetchInterval,
 } from '@/utils/market';
 
@@ -82,5 +84,29 @@ describe('marketStatusRefetchInterval', () => {
         nowMs: CLOSING * 1000 + 1,
       })
     ).toBe(MARKET_STATUS_REFETCH_MS);
+  });
+});
+
+describe('isSeasonOver', () => {
+  it('fim de temporada pelo status 6', () => {
+    expect(isSeasonOver({ status: MARKET_STATUS_NAME.FIM_DE_TEMPORADA })).toBe(true);
+  });
+
+  it('fim de temporada pelo game_over, mesmo com outro status', () => {
+    expect(isSeasonOver({ status: MARKET_STATUS_NAME.FECHADO, gameOver: true })).toBe(true);
+  });
+
+  it('temporada em andamento', () => {
+    expect(isSeasonOver({ status: MARKET_STATUS_NAME.ABERTO, gameOver: false })).toBe(false);
+    expect(isSeasonOver({ status: MARKET_STATUS_NAME.FECHADO })).toBe(false);
+    expect(isSeasonOver({})).toBe(false);
+  });
+
+  it('com a temporada encerrada, a escalação fica bloqueada e o status é buscado raramente', () => {
+    const status = MARKET_STATUS_NAME.FIM_DE_TEMPORADA;
+    expect(isLineupLocked({ status, closingTimestamp: CLOSING, nowMs: 0 })).toBe(true);
+    expect(marketStatusRefetchInterval({ status, closingTimestamp: CLOSING, nowMs: 0 })).toBe(
+      SEASON_OVER_REFETCH_MS
+    );
   });
 });

@@ -26,7 +26,7 @@ export function CupMatchTeamDetails({ match, team, playerStats }: CupMatchTeamDe
   const { spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
 
-  const { marketStatus, isMarketClose } = useMarketStatus();
+  const { marketStatus, isMarketClose, isSeasonOver } = useMarketStatus();
 
   const { refetch: onRefetchStats } = useGetScoredPlayers(isMarketClose);
 
@@ -41,8 +41,10 @@ export function CupMatchTeamDetails({ match, team, playerStats }: CupMatchTeamDe
 
   const currentRound = useMemo(() => {
     if (!marketStatus) return 0;
-    return isMarketClose ? marketStatus.rodada_atual : marketStatus.rodada_atual - 1;
-  }, [isMarketClose, marketStatus]);
+    return isMarketClose || isSeasonOver
+      ? marketStatus.rodada_atual
+      : marketStatus.rodada_atual - 1;
+  }, [isMarketClose, isSeasonOver, marketStatus]);
 
   const lineup = useMemo(() => {
     if (team && team.atletas && team.reservas)

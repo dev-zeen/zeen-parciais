@@ -58,7 +58,7 @@ export function TeamPlayer({
   onPress,
 }: TeamPlayerProps) {
   const { colors, field } = useTokens();
-  const { isMarketClose, marketStatus } = useMarketStatus();
+  const { isMarketClose, isSeasonOver, marketStatus } = useMarketStatus();
 
   const showScore = isMarketClose || isViewOnly;
 
@@ -67,7 +67,8 @@ export function TeamPlayer({
 
     const multiplier = isCaptain ? 1.5 : 1;
 
-    if (round === marketStatus?.rodada_atual) {
+    // Com a temporada encerrada, a rodada atual já terminou: mostra a pontuação final.
+    if (round === marketStatus?.rodada_atual && !isSeasonOver) {
       if (!isMarketClose || !isPlayed) return '-';
       const points = livePoints ?? (player as LineupPlayer)?.pontuacao ?? 0;
       return numberToString(points * multiplier);
@@ -82,6 +83,7 @@ export function TeamPlayer({
     isMarketClose,
     isPlayed,
     isReplaced,
+    isSeasonOver,
     livePoints,
     marketStatus?.rodada_atual,
     player,

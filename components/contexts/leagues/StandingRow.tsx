@@ -59,7 +59,7 @@ export const StandingRow = memo(
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-        android_ripple={{ color: colors.border }}
+        android_ripple={{ color: colors.border, foreground: true }}
         style={({ pressed }) => [
           {
             borderRadius: radius.md,

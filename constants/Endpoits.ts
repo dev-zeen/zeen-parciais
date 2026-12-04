@@ -25,6 +25,18 @@ export const MATCHES_ACTUAL_ROUND = '/partidas'; // @Controller('/api/v1/matches
 export const MATCHES_BY_ROUND = '/partidas/:round'; // @Controller('/api/v1/matches/:round')
 
 export const GET_MARKET_STATUS = '/mercado/status';
+
+// Fim de temporada (`game_over`): resumo do ano, como no cartola.com
+/** Média geral de pontos e patrimônio de todos os times, por rodada */
+export const GET_SEASON_AVERAGES = '/logged/gameover/medias/pontos-patrimonio';
+/** Nível do cartoleiro em cada mês da temporada */
+export const GET_SEASON_RANKING = '/auth/gameover/ranking';
+/** Total e melhor substituição dos reservas na temporada */
+export const GET_SEASON_SUBSTITUTIONS = '/auth/time/substituicoes/temporada';
+/** Destaques de jogadores na temporada (acumulado e por rodada) */
+export const GET_SEASON_PLAYER_STATS = '/logged/stats/atletas';
+/** Campeões das ligas do Cartola (Nacional, PRO, Patrimônio…) */
+export const GET_NATIONAL_CHAMPIONS = '/logged/ligas/campeoes-nacionais';
 export const GET_MARKET = '/atletas/mercado';
 
 export const GET_APPRECIATIONS = '/auth/atletas/valorizacao'; //

@@ -35,7 +35,7 @@ export function Chip({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected, disabled }}
-      android_ripple={{ color: colors.border }}
+      android_ripple={{ color: colors.border, foreground: true }}
       style={({ pressed }) => ({
         flex: fill ? 1 : undefined,
         minHeight: minTouch,

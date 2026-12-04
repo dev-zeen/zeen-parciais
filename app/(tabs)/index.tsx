@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView } from 'react-native';
 import { View } from '@/components/Themed';
 import { AlertsCard } from '@/components/contexts/home/AlertsCard';
 import { PlayerHighlightsCarousel } from '@/components/contexts/home/PlayerHighlightsCarousel';
+import { SeasonRecap } from '@/components/contexts/home/SeasonRecap';
 import { StatsOverviewCard } from '@/components/contexts/home/StatsOverviewCard';
 import { TeamSummaryCard } from '@/components/contexts/home/TeamSummaryCard';
 import { CaptainCard } from '@/components/contexts/utils/CaptainCard';
@@ -38,6 +39,7 @@ export default () => {
     isErrorMarketStatus,
     onRefetchMarketStatus,
     isMarketClose,
+    isSeasonOver,
     allowRequest,
   } = useMarketStatus();
 
@@ -118,7 +120,16 @@ export default () => {
           {/* Invites Alert */}
           <InvitesAlert />
 
-          {myClub ? (
+          {/* Temporada encerrada: resumo do ano no lugar dos cards da rodada */}
+          {myClub && marketStatus && isSeasonOver ? (
+            <SeasonRecap
+              team={myClub}
+              season={marketStatus.temporada}
+              initialPatrimony={marketStatus.cartoleta_inicial ?? 100}
+            />
+          ) : null}
+
+          {myClub && !isSeasonOver ? (
             <>
               {/* Team Summary */}
               <TeamSummaryCard team={myClub} />

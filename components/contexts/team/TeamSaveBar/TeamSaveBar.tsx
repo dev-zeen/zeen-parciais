@@ -99,12 +99,13 @@ export function TeamSaveBar({
         accessibilityLabel="Salvar escalação"
         accessibilityHint={blocker?.message}
         accessibilityState={{ disabled, busy: isSaving }}
-        android_ripple={{ color: colors.border }}
+        android_ripple={{ color: colors.border, foreground: true }}
         style={({ pressed }) => [
           styles.button,
           {
             minHeight: minTouch,
             borderRadius: radius.full,
+            overflow: 'hidden',
             backgroundColor: blocker ? colors.disabledFill : colors.positiveFill,
             opacity: pressed ? 0.8 : 1,
           },

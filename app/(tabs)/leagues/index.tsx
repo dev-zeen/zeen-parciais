@@ -335,13 +335,14 @@ export default function LeaguesScreen() {
           accessibilityLabel={`Você tem ${invitesCount} ${
             invitesCount === 1 ? 'convite' : 'convites'
           } para ligas. Abrir convites`}
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           style={({ pressed }) => [
             styles.banner,
             {
               gap: spacing.sm,
               padding: spacing.sm,
               borderRadius: radius.md,
+              overflow: 'hidden',
               backgroundColor: colors.accentContainer,
               opacity: pressed ? 0.85 : 1,
             },

@@ -27,7 +27,8 @@ const usePlayerStats = () => {
   } = useGetScoredPlayers(isMarketClose);
 
   return {
-    playerStats: liveStats ?? cachedStats,
+    // Sem pontuados a API responde 204 (corpo vazio), como no fim da temporada: usa o cache.
+    playerStats: liveStats || cachedStats,
     isLoadingPlayerStats: isLoadingQuery && isCacheLoading,
     onRefetchStats,
     isRefetchingPlayerStats,

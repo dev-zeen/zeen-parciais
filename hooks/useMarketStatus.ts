@@ -4,7 +4,10 @@ import { MARKET_STATUS_NAME } from '@/constants/Market';
 import { AuthContext } from '@/contexts/Auth.context';
 import { useNowAfterDeadline } from '@/hooks/useNowAfterDeadline';
 import { useGetMarketStatus } from '@/queries/market.query';
-import { isLineupLocked as getIsLineupLocked } from '@/utils/market';
+import {
+  isLineupLocked as getIsLineupLocked,
+  isSeasonOver as getIsSeasonOver,
+} from '@/utils/market';
 
 const useMarketStatus = () => {
   const { isAutheticated } = useContext(AuthContext);
@@ -17,10 +20,15 @@ const useMarketStatus = () => {
     isRefetching: isRefetchingMarketStatus,
   } = useGetMarketStatus();
 
-  const isMarketClose = useMemo(
-    () => marketStatus?.status_mercado !== MARKET_STATUS_NAME.ABERTO,
-    [marketStatus?.status_mercado]
-  );
+  /** Temporada encerrada: sem rodada em andamento até o mercado da próxima temporada abrir */
+  const isSeasonOver = getIsSeasonOver({
+    status: marketStatus?.status_mercado,
+    gameOver: marketStatus?.game_over,
+  });
+
+  // Mercado fechado = rodada em andamento (parciais ao vivo). Com a temporada encerrada não
+  // há rodada rolando: as telas mostram o resultado final, como entre rodadas.
+  const isMarketClose = marketStatus?.status_mercado !== MARKET_STATUS_NAME.ABERTO && !isSeasonOver;
 
   // Prazo só importa com o mercado aberto; fora disso a escalação já está bloqueada.
   const closingTimestamp =
@@ -51,7 +59,7 @@ const useMarketStatus = () => {
 
   const currentRoundInfo = useMemo(() => {
     if (!marketStatus) return null;
-    
+
     return {
       nome: marketStatus.nome_rodada,
       numero: marketStatus.rodada_atual,
@@ -90,7 +98,7 @@ const useMarketStatus = () => {
 
   const favoriteLimits = useMemo(() => {
     if (!marketStatus) return null;
-    
+
     return {
       free: marketStatus.max_atletas_favoritos_free,
       pro: marketStatus.max_atletas_favoritos_pro,
@@ -104,6 +112,7 @@ const useMarketStatus = () => {
     onRefetchMarketStatus,
     isRefetchingMarketStatus,
     isMarketClose,
+    isSeasonOver,
     isLineupLocked,
     allowRequest,
     isBallRolling,

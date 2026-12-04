@@ -84,7 +84,7 @@ export const CupMatchCard = memo(
         }
         accessibilityRole={canOpen ? 'button' : undefined}
         accessibilityHint={canOpen ? 'Abre as escalações do confronto' : undefined}
-        android_ripple={{ color: colors.border }}
+        android_ripple={{ color: colors.border, foreground: true }}
         style={({ pressed }) => [
           {
             gap: spacing.xs,

@@ -95,13 +95,14 @@ export function CupTeamsList({ cup, myTeamId, isRefetching, onRefetch }: CupTeam
             accessibilityLabel={`${item.team.nome}${isMine ? ', seu time' : ''}${
               item.pending ? ', aguardando aceitar o convite' : ''
             }`}
-            android_ripple={{ color: colors.border }}
+            android_ripple={{ color: colors.border, foreground: true }}
             style={({ pressed }) => [
               styles.row,
               {
                 gap: spacing.sm,
                 padding: spacing.sm,
                 borderRadius: radius.md,
+                overflow: 'hidden',
                 backgroundColor: isMine ? colors.accentContainer : colors.surface,
                 opacity: pressed ? 0.85 : item.pending ? 0.75 : 1,
               },

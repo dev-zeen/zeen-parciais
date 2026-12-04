@@ -13,8 +13,11 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 | 2 | Fechado | Rodada em andamento: parciais ao vivo, escalação só leitura |
 | 3 | Em atualização | Tratado como fechado |
 | 4 | Em manutenção | Telas protegidas mostram `MaintenanceMarket`; nenhuma consulta autenticada |
+| 6 | Fim de temporada | Vem com `game_over: true` e `rodada_atual` = última rodada. Aviso "Temporada encerrada" no card de status e na aba Time; telas mostram o resultado final (como entre rodadas), sem polling de parciais nem doação; ligas aparecem encerradas |
 
-- `isMarketClose` = status ≠ 1.
+- `isSeasonOver` = status 6 **ou** `game_over` (`utils/market.ts`). Nesse estado `/atletas/pontuados` responde 204 (vazio) e o status é buscado a cada 10 min.
+- `isMarketClose` = status ≠ 1 **e** temporada não encerrada (rodada em andamento).
+- Com a temporada encerrada, a "última rodada" é a própria `rodada_atual` (não `rodada_atual − 1`).
 - `allowRequest` = autenticado **e** status ≠ 4. Toda consulta autenticada depende dele.
 - `bola_rolando` controla o selo de "ao vivo" na barra de abas.
 
@@ -98,7 +101,7 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 
 | Aba | O que tem |
 | --- | --- |
-| **Início** | Status do mercado, convites, resumo do time, estatísticas, capitão, alertas (fechamento em menos de 24h, sem capitão, titular sem jogo, jogador com problema) e destaques da rodada; no fim, atalho discreto para **Dicas e notícias** (`app/noticias.tsx`) |
+| **Início** | Status do mercado, convites, resumo do time, estatísticas, capitão, alertas (fechamento em menos de 24h, sem capitão, titular sem jogo, jogador com problema) e destaques da rodada; no fim, atalho discreto para **Dicas e notícias** (`app/noticias.tsx`); com a **temporada encerrada**, troca os cards da rodada pelo resumo do ano (`SeasonRecap`): pontos no campeonato, você x média geral por rodada, melhor/pior rodada, turno x returno, patrimônio, nível mês a mês, reservas, craques e campeões do Cartola (endpoints `gameover`/`logged` em `queries/season.query.ts`) |
 | **Time** | Campinho editável, formação, banco, Raio-X (projeção, mando, valorização, capitão sugerido, jogadores em risco com "Trocar"), salvar e compartilhar a escalação |
 | **Mercado** (modal da aba Time) | Filtros, ordenação, mínimo para valorizar, % de escalação, comparar 2 jogadores (segurar o card) |
 | **Rodada** | Jogadores pontuados (ao vivo ou da última rodada), partidas e calendário de dificuldade |

@@ -184,7 +184,7 @@ function AdminAction({
       accessibilityRole="button"
       accessibilityLabel={count ? `${title}, ${count} pendentes` : title}
       accessibilityHint={description}
-      android_ripple={{ color: colors.border }}
+      android_ripple={{ color: colors.border, foreground: true }}
       style={({ pressed }) => [
         styles.row,
         {

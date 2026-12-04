@@ -192,13 +192,14 @@ export function MarketPlayerCard({
           accessibilityRole="button"
           accessibilityLabel={`${actionLabel} ${player.apelido}, ${price}`}
           accessibilityState={{ disabled }}
-          android_ripple={{ color: colors.border }}
+          android_ripple={{ color: colors.border, foreground: true }}
           hitSlop={{ top: 4, bottom: 4 }}
           style={({ pressed }) => [
             styles.button,
             {
               minHeight: minTouch - 8,
               borderRadius: radius.full,
+              overflow: 'hidden',
               backgroundColor: button.bg,
               opacity: pressed ? 0.8 : 1,
             },

@@ -12,7 +12,7 @@ import useTeamLineupStore from '@/store/useTeamLineupStore';
  * então não gera requisições novas além das que o Início dispara.
  */
 export function useTabBadges() {
-  const { allowRequest, isMarketClose, isBallRolling } = useMarketStatus();
+  const { allowRequest, isMarketClose, isSeasonOver, isBallRolling } = useMarketStatus();
 
   const { data: myClub } = useGetMyClub(allowRequest);
   const { data: invites } = useGetInvites(allowRequest);
@@ -23,9 +23,9 @@ export function useTabBadges() {
 
   // Só existe escalação em edição depois que a aba Time foi aberta.
   const hasUnsavedLineup = useMemo(() => {
-    if (!lineup || !myClub || isMarketClose) return false;
+    if (!lineup || !myClub || isMarketClose || isSeasonOver) return false;
     return myClub.capitao_id !== captain || !onGetEqualLineups(lineup, myClub);
-  }, [lineup, myClub, captain, isMarketClose]);
+  }, [lineup, myClub, captain, isMarketClose, isSeasonOver]);
 
   const invitesCount = (invites?.convites?.length ?? 0) + (pointsInvites?.length ?? 0);
 

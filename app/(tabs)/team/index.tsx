@@ -77,8 +77,14 @@ export default () => {
 
   const { isAutheticated } = useContext(AuthContext);
 
-  const { marketStatus, allowRequest, isMarketClose, isLineupLocked, onRefetchMarketStatus } =
-    useMarketStatus();
+  const {
+    marketStatus,
+    allowRequest,
+    isMarketClose,
+    isSeasonOver,
+    isLineupLocked,
+    onRefetchMarketStatus,
+  } = useMarketStatus();
 
   const { mutate, isPending: isSaving } = useSaveTeam();
 
@@ -98,7 +104,7 @@ export default () => {
 
   // Doação de cartoletas: só faz sentido com o mercado aberto
   const { data: donation, refetch: onRefetchDonation } = useGetCartoletasDonation(
-    !!allowRequest && !isMarketClose
+    !!allowRequest && !isMarketClose && !isSeasonOver
   );
   const { mutate: receiveDonation, isPending: isReceivingDonation } =
     useReceiveCartoletasDonation();
@@ -216,7 +222,7 @@ export default () => {
     // Force remount of BottomSheet to reset SafeAreaView
     setBottomSheetKey((prev) => prev + 1);
 
-    if (!isMarketClose) onRefetchDonation();
+    if (!isMarketClose && !isSeasonOver) onRefetchDonation();
 
     return Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub()])
       .then((results) => {
@@ -243,7 +249,7 @@ export default () => {
         console.log('⚠️ Falha inesperada no refresh:', err);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMarketClose, onRefetchMyClub, onRefetchPlayerStats, playerStats]);
+  }, [isMarketClose, isSeasonOver, onRefetchMyClub, onRefetchPlayerStats, playerStats]);
   const { refreshing: pullRefreshing, onRefresh: onPullRefresh } = usePullToRefresh(onRefresh);
 
   // Se a escalação travar com a tela aberta (o mercado fechou), fecha o que edita o time,
@@ -376,6 +382,7 @@ export default () => {
 
   const showDonation =
     !isMarketClose &&
+    !isSeasonOver &&
     shouldOfferDonation({
       allowed: donation?.reset_permitido,
       patrimony: myClub?.patrimonio,
@@ -463,9 +470,11 @@ export default () => {
             accessible
             accessibilityRole="alert"
             style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-            <Feather name="lock" size={16} color={colors.textMuted} />
+            <Feather name={isSeasonOver ? 'flag' : 'lock'} size={16} color={colors.textMuted} />
             <AppText variant="label" color="textMuted" style={{ flex: 1 }}>
-              Mercado fechado. A escalação não pode ser alterada até o mercado reabrir.
+              {isSeasonOver
+                ? `Temporada ${marketStatus.temporada} encerrada. Esta é sua escalação final; o mercado só reabre na próxima temporada.`
+                : 'Mercado fechado. A escalação não pode ser alterada até o mercado reabrir.'}
             </AppText>
           </Card>
         )}
