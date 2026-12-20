@@ -97,11 +97,17 @@ export function ListReservePlayers({
     <Card padding={CARD_PADDING} style={styles.card}>
       <SectionHeader
         title="Reservas"
-        subtitle={isViewOnly ? undefined : 'Entram se o titular da posição não jogar.'}
+        subtitle={
+          isViewOnly
+            ? undefined
+            : luxuryReserve
+              ? 'Entram se o titular da posição não jogar. A estrela marca o reserva de luxo.'
+              : 'Entram se o titular da posição não jogar. Toque em um reserva para escolher o de luxo.'
+        }
         right={
           <Badge
             label={`${reservesCount}/${totalReserves}`}
-            tone={reservesCount === totalReserves ? 'positive' : 'warning'}
+            tone={reservesCount === totalReserves ? 'success' : 'warning'}
           />
         }
       />

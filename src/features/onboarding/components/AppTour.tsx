@@ -74,23 +74,23 @@ export function AppTour({ ready }: AppTourProps) {
             <View
               style={[
                 styles.icon,
-                { backgroundColor: colors.brandContainer, borderRadius: radius.full },
+                { backgroundColor: colors.primarySubtle, borderRadius: radius.full },
               ]}>
-              <Feather name={current.icon} size={18} color={colors.brandText} />
+              <Feather name={current.icon} size={18} color={colors.primaryText} />
             </View>
-            <AppText variant="label" weight="bold" color="brandText" style={styles.flex}>
+            <AppText variant="label" weight="medium" color="primaryText" style={styles.flex}>
               {current.area}
             </AppText>
-            <AppText variant="label" color="textMuted">
+            <AppText variant="label" color="textSecondary">
               {step + 1} de {TOUR_STEPS.length}
             </AppText>
           </View>
 
           <View style={{ gap: spacing.xs }}>
-            <AppText variant="title" weight="bold" accessibilityRole="header">
+            <AppText variant="title" weight="medium" accessibilityRole="header">
               {current.title}
             </AppText>
-            <AppText variant="body" color="textMuted">
+            <AppText variant="body" color="textSecondary">
               {current.body}
             </AppText>
           </View>
@@ -105,7 +105,7 @@ export function AppTour({ ready }: AppTourProps) {
                   styles.dot,
                   {
                     width: index === step ? 18 : 6,
-                    backgroundColor: index === step ? colors.brand : colors.border,
+                    backgroundColor: index === step ? colors.primary : colors.border,
                   },
                 ]}
               />
@@ -120,7 +120,7 @@ export function AppTour({ ready }: AppTourProps) {
                 styles.secondary,
                 { minHeight: minTouch, paddingHorizontal: spacing.sm, opacity: pressed ? 0.6 : 1 },
               ]}>
-              <AppText variant="body" weight="bold" color="textMuted">
+              <AppText variant="body" weight="medium" color="textSecondary">
                 {step > 0 ? 'Voltar' : 'Pular'}
               </AppText>
             </Pressable>
@@ -141,7 +141,7 @@ export function AppTour({ ready }: AppTourProps) {
                 styles.skip,
                 { minHeight: minTouch, opacity: pressed ? 0.6 : 1 },
               ]}>
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 Pular tutorial
               </AppText>
             </Pressable>

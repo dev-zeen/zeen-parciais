@@ -1,3 +1,8 @@
+import { palette } from '@/styles/tokens';
+
+/** Selo de status sobre o campinho e nos cards: igual nos dois temas (fica sobre foto/gramado). */
+const tone = palette.light;
+
 interface IStatusMarketPlayer {
   name: string;
   id: number;
@@ -15,36 +20,36 @@ export const OBJECT_STATUS_MARKET_PLAYER: STATUS_MARKET_PLAYER = {
     name: 'Dúvida',
     id: 2,
     icon: 'help-circle',
-    color: 'white',
-    background: '#fb923c',
+    color: tone.warningForeground,
+    background: tone.warning,
   },
   3: {
     name: 'Suspenso',
     id: 3,
     icon: 'clipboard',
-    color: '#f87171',
-    background: 'white',
+    color: tone.dangerText,
+    background: tone.surface,
   },
   5: {
     name: 'Contundido',
     id: 5,
     icon: 'x',
-    color: 'white',
-    background: '#f87171',
+    color: tone.dangerForeground,
+    background: tone.danger,
   },
   6: {
     name: 'Nulo',
     id: 6,
     icon: 'minus',
-    color: 'white',
-    background: '#f87171',
+    color: tone.surface,
+    background: tone.textSecondary,
   },
   7: {
     name: 'Provável',
     id: 7,
     icon: 'check',
-    color: 'white',
-    background: '#22c55e',
+    color: tone.successForeground,
+    background: tone.success,
   },
 };
 

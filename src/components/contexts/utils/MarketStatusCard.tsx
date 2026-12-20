@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
 import { Loading } from '@/components/structure/Loading';
@@ -11,6 +12,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
 import { MARKET_STATUS_NAME } from '@/constants/Market';
 import { useCountdown } from '@/hooks/useCountdown';
+import { useHasLiveMatches } from '@/hooks/useHasLiveMatches';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTokens } from '@/hooks/useTokens';
 
@@ -27,6 +29,7 @@ const MARKET_STATUS_NAMED: Record<number, string> = {
 export function MarketStatusCard() {
   const { colors, spacing } = useTokens();
   const { marketStatus, isBallRolling, isSeasonOver, currentRoundInfo } = useMarketStatus();
+  const hasLiveMatches = useHasLiveMatches();
 
   const isOpen = marketStatus?.status_mercado === MARKET_STATUS_NAME.ABERTO;
   const countdown = useCountdown(isOpen ? currentRoundInfo?.fechamento.timestamp : undefined);
@@ -52,18 +55,18 @@ export function MarketStatusCard() {
       : (MARKET_STATUS_NAMED[marketStatus.status_mercado] ?? MARKET_STATUS_NAMED[2]);
 
   const dotColor = isSeasonOver
-    ? colors.textMuted
+    ? colors.textSecondary
     : isOpen
-      ? colors.positiveFill
+      ? colors.success
       : isBallRolling
-        ? colors.negativeFill
-        : colors.warningFill;
+        ? colors.danger
+        : colors.warning;
 
   const countdownTone = countdown.isLastHour
-    ? 'negative'
+    ? 'dangerText'
     : countdown.isLastDay
-      ? 'warning'
-      : 'text';
+      ? 'warningText'
+      : 'textPrimary';
 
   return (
     <AnimatedCard delay={100} variant="flat">
@@ -71,13 +74,13 @@ export function MarketStatusCard() {
         <View style={styles.row}>
           <View style={styles.status}>
             <View style={[styles.dot, { backgroundColor: dotColor }]} />
-            <AppText variant="body" weight="bold">
+            <AppText variant="body" weight="medium">
               {statusLabel}
             </AppText>
           </View>
           <View style={styles.status}>
-            {isFinalRound && !isSeasonOver ? <Badge label="Rodada final" tone="brand" /> : null}
-            <AppText variant="label" weight="medium" color="textMuted">
+            {isFinalRound && !isSeasonOver ? <Badge label="Rodada final" tone="primary" /> : null}
+            <AppText variant="label" weight="medium" color="textSecondary">
               {isSeasonOver ? `Temporada ${marketStatus.temporada}` : roundName}
             </AppText>
           </View>
@@ -85,8 +88,8 @@ export function MarketStatusCard() {
 
         {isSeasonOver ? (
           <View accessible accessibilityRole="alert" style={styles.status}>
-            <Feather name="flag" size={16} color={colors.textMuted} />
-            <AppText variant="label" color="textMuted" style={styles.flex}>
+            <Feather name="flag" size={16} color={colors.textSecondary} />
+            <AppText variant="label" color="textSecondary" style={styles.flex}>
               A temporada {marketStatus.temporada} do Fantasy BR terminou após a{' '}
               {roundName.toLowerCase()}. Pontos, escalações e ligas mostram o resultado final; as
               parciais voltam quando o mercado da próxima temporada abrir.
@@ -101,30 +104,32 @@ export function MarketStatusCard() {
             style={styles.row}>
             <View style={styles.status}>
               <Feather name="clock" size={16} color={colors[countdownTone]} />
-              <AppText variant="title" weight="bold" color={countdownTone}>
+              <AppText variant="title" weight="medium" color={countdownTone}>
                 Fecha em {countdown.label}
               </AppText>
             </View>
-            <AppText variant="label" color="textMuted">
+            <AppText variant="label" color="textSecondary">
               {closingDate}
             </AppText>
           </View>
         ) : null}
 
         {isBallRolling ? (
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             Parciais atualizadas em tempo real
           </AppText>
         ) : null}
 
-        {/* Progresso até a próxima atualização (parciais, partidas e tabela): com o mercado
-            aberto ou com o mercado fechado e jogos em andamento */}
-        {isOpen || (marketStatus.status_mercado === MARKET_STATUS_NAME.FECHADO && isBallRolling) ? (
-          <LiveRefreshBar />
+        {/* Atualização ao vivo (parciais, partidas e tabela): só enquanto alguma partida da
+            rodada está em andamento, pelo status real de cada partida. Oculta, não ocupa espaço. */}
+        {hasLiveMatches ? (
+          <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(250)}>
+            <LiveRefreshBar />
+          </Animated.View>
         ) : null}
 
         {marketStatus.times_escalados > 0 && !isSeasonOver ? (
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             {numberFormat.format(marketStatus.times_escalados)} times escalados nesta rodada
           </AppText>
         ) : null}

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { ScreenHeader } from '@/components/structure/ScreenHeader';
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { FormError } from '@/components/ui/FormError';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
+import { Pressable } from '@/components/ui/Pressable';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StateView } from '@/components/ui/StateView';
@@ -26,6 +27,8 @@ import {
 } from '../hooks/useLeagues';
 import type { BracketEntrant, League } from '../types';
 import { FORMAT_LABEL, formatPoints, leagueErrorMessage, stageLabel } from '../utils/leagueErrors';
+import { LeagueFinishedCard } from './LeagueFinishedCard';
+import { StartLeagueCard } from './StartLeagueCard';
 
 type Tab = 'table' | 'fixtures' | 'bracket' | 'members';
 
@@ -75,16 +78,16 @@ function Classification({ league }: { league: League }) {
             onPress={() => openTeam(row.teamId)}
             left={
               <>
-                <AppText weight="bold">
+                <AppText weight="medium">
                   {row.position}º {row.teamName}
                 </AppText>
-                <AppText variant="label" color="textMuted">
+                <AppText variant="label" color="textSecondary">
                   {row.wins}V {row.draws}E {row.losses}D · {formatPoints(row.pointsFor)} pts feitos
                 </AppText>
               </>
             }
             right={
-              <AppText variant="title" weight="bold">
+              <AppText variant="title" weight="medium">
                 {row.points}
               </AppText>
             }
@@ -110,17 +113,17 @@ function Classification({ league }: { league: League }) {
           onPress={() => openTeam(row.teamId)}
           left={
             <>
-              <AppText weight="bold">
+              <AppText weight="medium">
                 {row.position}º {row.teamName}
               </AppText>
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 @{row.owner.handle}
                 {row.blocked ? ' · Bloqueado' : ''}
               </AppText>
             </>
           }
           right={
-            <AppText variant="title" weight="bold">
+            <AppText variant="title" weight="medium">
               {formatPoints(row.points)}
             </AppText>
           }
@@ -148,16 +151,16 @@ function Fixtures({ league }: { league: League }) {
           key={fixture.id}
           left={
             <>
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 Rodada {fixture.roundNumber}
               </AppText>
-              <AppText weight="bold">
+              <AppText weight="medium">
                 {fixture.home.teamName} x {fixture.away.teamName}
               </AppText>
             </>
           }
           right={
-            <AppText weight="bold">
+            <AppText weight="medium">
               {fixture.processed
                 ? `${formatPoints(fixture.home.points)} x ${formatPoints(fixture.away.points)}`
                 : '-'}
@@ -188,7 +191,7 @@ function BracketTab({ league }: { league: League }) {
   }
   if (!bracket.data) {
     return (
-      <AppText color="textMuted">
+      <AppText color="textSecondary">
         {bracket.error ? leagueErrorMessage(bracket.error) : 'Carregando…'}
       </AppText>
     );
@@ -197,8 +200,8 @@ function BracketTab({ league }: { league: League }) {
     <View style={{ gap: spacing.md }}>
       {bracket.data.champion ? (
         <Card style={{ gap: spacing.xxs }}>
-          <Badge label="Campeão" tone="accent" />
-          <AppText variant="title" weight="bold">
+          <Badge label="Campeão" tone="primary" />
+          <AppText variant="title" weight="medium">
             {bracket.data.champion.teamName}
           </AppText>
         </Card>
@@ -225,7 +228,7 @@ function BracketTab({ league }: { league: League }) {
                     </AppText>
                     <AppText
                       weight={awayWins ? 'bold' : 'regular'}
-                      color={match.bye ? 'textMuted' : undefined}>
+                      color={match.bye ? 'textSecondary' : undefined}>
                       {match.bye ? 'Folga: avança direto' : entrantName(match.away)}
                     </AppText>
                   </>
@@ -247,7 +250,7 @@ function BracketTab({ league }: { league: League }) {
           })}
         </View>
       ))}
-      <AppText variant="label" color="textMuted">
+      <AppText variant="label" color="textSecondary">
         Avança quem fizer mais pontos na rodada da fase. No empate, avança o melhor cabeça de chave
         (menor #).
       </AppText>
@@ -272,14 +275,14 @@ function Members({ league }: { league: League }) {
         return (
           <Card key={member.handle} style={{ gap: spacing.xs }}>
             <Pressable onPress={() => openTeam(member.teamId)}>
-              <AppText weight="bold">{member.teamName ?? member.fullName}</AppText>
-              <AppText variant="label" color="textMuted">
+              <AppText weight="medium">{member.teamName ?? member.fullName}</AppText>
+              <AppText variant="label" color="textSecondary">
                 @{member.handle}
               </AppText>
             </Pressable>
             {president ? (
               <View style={{ flexDirection: 'row' }}>
-                <Badge label="Presidente" tone="accent" />
+                <Badge label="Presidente" tone="primary" />
               </View>
             ) : league.viewerIsOwner ? (
               <View style={{ flexDirection: 'row', gap: spacing.xs }}>
@@ -360,23 +363,7 @@ function PresidentPanel({ league }: { league: League }) {
         </Card>
       ))}
       {league.format !== 'CLASSIC' && !league.startedAt ? (
-        <PrimaryAction
-          title="Começar a liga"
-          icon="play"
-          busy={actions.start.isPending}
-          onPress={() =>
-            appAlert(
-              'Começar a liga?',
-              league.format === 'KNOCKOUT'
-                ? 'O chaveamento é sorteado agora e ninguém mais entra.'
-                : 'Os confrontos são sorteados agora e ninguém mais entra.',
-              [
-                { text: 'Cancelar', style: 'cancel' },
-                { text: 'Começar', onPress: () => actions.start.mutate() },
-              ]
-            )
-          }
-        />
+        <StartLeagueCard league={league} />
       ) : null}
       <PrimaryAction
         title="Apagar liga"
@@ -411,7 +398,7 @@ export function LeagueScreen({ id }: { id: number }) {
     return (
       <SafeAreaViewContainer edges={['top']}>
         <ScreenHeader title="Liga" />
-        <AppText color="textMuted" style={{ padding: spacing.sm }}>
+        <AppText color="textSecondary" style={{ padding: spacing.sm }}>
           Carregando…
         </AppText>
       </SafeAreaViewContainer>
@@ -458,7 +445,8 @@ export function LeagueScreen({ id }: { id: number }) {
             }}
           />
         }>
-        {data.description ? <AppText color="textMuted">{data.description}</AppText> : null}
+        {data.finished ? <LeagueFinishedCard league={data} /> : null}
+        {data.description ? <AppText color="textSecondary">{data.description}</AppText> : null}
         <SegmentedControl options={options} value={tab} onChange={setTab} />
         {tab === 'table' ? <Classification league={data} /> : null}
         {tab === 'fixtures' ? <Fixtures league={data} /> : null}

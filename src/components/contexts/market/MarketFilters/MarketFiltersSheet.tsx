@@ -85,11 +85,11 @@ export function MarketFiltersSheet({
               width: minTouch,
               height: minTouch,
               borderRadius: minTouch / 2,
-              backgroundColor: colors.surfaceAlt,
+              backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <Feather name="x" size={20} color={colors.text} />
+          <Feather name="x" size={20} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -109,7 +109,7 @@ export function MarketFiltersSheet({
             ))}
           </View>
           {draft.statuses.length === 0 ? (
-            <AppText variant="label" color="textMuted">
+            <AppText variant="label" color="textSecondary">
               Nenhum status marcado: todos aparecem.
             </AppText>
           ) : null}
@@ -166,7 +166,7 @@ export function MarketFiltersSheet({
                 onPress={() => update({ clubs: [] })}
                 accessibilityRole="button"
                 hitSlop={12}>
-                <AppText variant="body" weight="bold" color="accent">
+                <AppText variant="body" weight="medium" color="primaryText">
                   Limpar ({draft.clubs.length})
                 </AppText>
               </Pressable>
@@ -190,8 +190,10 @@ export function MarketFiltersSheet({
                         {
                           minHeight: minTouch,
                           borderRadius: radius.md,
-                          backgroundColor: selected ? colors.accentContainer : colors.surfaceAlt,
-                          borderColor: selected ? colors.accentFill : 'transparent',
+                          backgroundColor: selected
+                            ? colors.primarySubtle
+                            : colors.surfaceSecondary,
+                          borderColor: selected ? colors.primary : 'transparent',
                           flexDirection: index === 0 ? 'row' : 'row-reverse',
                           opacity: pressed ? 0.75 : 1,
                         },
@@ -205,7 +207,7 @@ export function MarketFiltersSheet({
                       <AppText
                         variant="body"
                         weight={selected ? 'bold' : 'medium'}
-                        color={selected ? 'accent' : 'text'}
+                        color={selected ? 'primaryText' : 'textPrimary'}
                         numberOfLines={1}
                         style={{ flex: 1, textAlign: index === 0 ? 'left' : 'right' }}>
                         {club?.abreviacao ?? clubId}
@@ -227,7 +229,7 @@ export function MarketFiltersSheet({
             paddingBottom: spacing.md + bottomInset,
             gap: spacing.sm,
             borderTopColor: colors.border,
-            backgroundColor: colors.bg,
+            backgroundColor: colors.background,
           },
         ]}>
         <Pressable
@@ -238,11 +240,11 @@ export function MarketFiltersSheet({
             {
               minHeight: minTouch,
               borderRadius: radius.full,
-              backgroundColor: colors.surfaceAlt,
+              backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.75 : 1,
             },
           ]}>
-          <AppText variant="body" weight="bold">
+          <AppText variant="body" weight="medium">
             Limpar filtros
           </AppText>
         </Pressable>
@@ -256,11 +258,11 @@ export function MarketFiltersSheet({
               flex: 1.4,
               minHeight: minTouch,
               borderRadius: radius.full,
-              backgroundColor: colors.accentFill,
+              backgroundColor: colors.primary,
               opacity: pressed ? 0.8 : 1,
             },
           ]}>
-          <AppText variant="body" weight="bold" color="onAccentFill">
+          <AppText variant="body" weight="medium" color="primaryForeground">
             {results === 0 ? 'Nenhum resultado' : `Mostrar ${results} jogadores`}
           </AppText>
         </Pressable>
@@ -281,7 +283,7 @@ function Section({
   return (
     <View style={{ gap: 10 }}>
       <View style={styles.sectionHeader}>
-        <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+        <AppText variant="label" weight="medium" color="textSecondary" accessibilityRole="header">
           {title.toUpperCase()}
         </AppText>
         {action}

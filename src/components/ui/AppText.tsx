@@ -13,10 +13,9 @@ export type AppTextProps = TextProps & {
   align?: 'left' | 'center' | 'right';
 };
 
-
 export function AppText({
   variant = 'body',
-  color = 'text',
+  color = 'textPrimary',
   weight = 'regular',
   align,
   style,

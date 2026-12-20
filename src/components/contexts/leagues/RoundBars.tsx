@@ -51,7 +51,7 @@ export function RoundBars({
           {averageTop != null ? (
             <View
               pointerEvents="none"
-              style={[styles.average, { top: averageTop, borderColor: colors.textMuted }]}
+              style={[styles.average, { top: averageTop, borderColor: colors.textSecondary }]}
             />
           ) : null}
           {bars.map((bar) => {
@@ -62,11 +62,11 @@ export function RoundBars({
             const height =
               points != null && points > 0 ? Math.max(4, (points / max) * CHART_HEIGHT) : 4;
             const fill = isSelected
-              ? colors.accentFill
+              ? colors.primary
               : isBest
-                ? colors.positiveFill
+                ? colors.success
                 : points == null
-                  ? colors.surfaceAlt
+                  ? colors.surfaceSecondary
                   : colors.border;
             return (
               <Pressable
@@ -88,7 +88,7 @@ export function RoundBars({
                     backgroundColor: isLive && !isSelected ? 'transparent' : fill,
                     borderWidth: isLive ? 1.5 : 0,
                     borderStyle: 'dashed',
-                    borderColor: colors.accentFill,
+                    borderColor: colors.primary,
                   }}
                 />
               </Pressable>
@@ -101,7 +101,7 @@ export function RoundBars({
               key={bar.round}
               variant="caption"
               weight={bar.round === selected ? 'bold' : 'regular'}
-              color={bar.round === selected ? 'accent' : 'textMuted'}
+              color={bar.round === selected ? 'primaryText' : 'textSecondary'}
               align="center"
               style={{ width: BAR_WIDTH }}>
               {bar.round}

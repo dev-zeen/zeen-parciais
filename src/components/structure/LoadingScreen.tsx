@@ -1,33 +1,27 @@
-import {  ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTokens } from '@/hooks/useTokens';
 
 type LoadingScreenProps = {
   title?: string;
 };
 
 export function LoadingScreen({ title }: LoadingScreenProps) {
-  const colorTheme = useThemeColor();
+  const { colors } = useTokens();
 
   return (
     <SafeAreaViewContainer edges={['top']}>
       <View
-        className={`flex-1 items-center justify-center ${
-          colorTheme === 'dark' ? 'bg-dark' : 'bg-light'
-        }`}
+        className="flex-1 items-center justify-center"
         style={{
+          backgroundColor: colors.background,
           gap: 8,
         }}>
-        <ActivityIndicator
-          size="large"
-          color="#FF8A00"
-        />
+        <ActivityIndicator size="large" color={colors.primary} />
         {title && (
-          <Text 
-            className="font-medium text-sm"
-            style={{ color: colorTheme === 'dark' ? '#d1d5db' : '#374151' }}>
+          <Text className="text-sm" style={{ color: colors.textSecondary }}>
             {title}
           </Text>
         )}

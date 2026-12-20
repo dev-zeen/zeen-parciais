@@ -37,8 +37,8 @@ export function LiveRefreshBar() {
     <View
       accessibilityRole="progressbar"
       accessibilityLabel="Tempo até a próxima atualização das parciais"
-      style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
-      <Animated.View style={[styles.fill, { width, backgroundColor: colors.negativeFill }]} />
+      style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
+      <Animated.View style={[styles.fill, { width, backgroundColor: colors.danger }]} />
     </View>
   );
 }

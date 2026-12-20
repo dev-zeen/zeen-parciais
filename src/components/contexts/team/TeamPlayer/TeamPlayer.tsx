@@ -152,7 +152,7 @@ export function TeamPlayer({
         ) : null}
         <AppText
           variant="caption"
-          weight="bold"
+          weight="medium"
           color={field.chipText}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}>
@@ -166,18 +166,26 @@ export function TeamPlayer({
           style={[
             styles.avatar,
             {
-              borderColor: isUnlikely && !isViewOnly ? colors.negativeFill : field.slotBorder,
+              borderColor: isUnlikely && !isViewOnly ? colors.danger : field.slotBorder,
               backgroundColor: field.chipBg,
             },
           ]}
           accessible={false}
         />
 
-        {isCaptain || isViceCaptain || isLuxuryReserve ? (
-          <View style={[styles.badge, styles.badgeTopLeft, { backgroundColor: colors.brand }]}>
-            <AppText variant="caption" weight="bold" color="onBrand" maxFontSizeMultiplier={1}>
-              {isCaptain ? 'C' : isViceCaptain ? 'V' : 'L'}
+        {isCaptain || isViceCaptain ? (
+          <View style={[styles.badge, styles.badgeTopLeft, { backgroundColor: colors.primary }]}>
+            <AppText
+              variant="caption"
+              weight="bold"
+              color="primaryForeground"
+              maxFontSizeMultiplier={1}>
+              {isCaptain ? 'C' : 'V'}
             </AppText>
+          </View>
+        ) : isLuxuryReserve ? (
+          <View style={[styles.badge, styles.badgeTopLeft, { backgroundColor: colors.secondary }]}>
+            <Feather name="star" size={11} color={colors.secondaryForeground} />
           </View>
         ) : null}
 
@@ -197,11 +205,11 @@ export function TeamPlayer({
             style={[
               styles.badge,
               styles.badgeBottomLeft,
-              { backgroundColor: isReplaced ? colors.negativeFill : colors.positiveFill },
+              { backgroundColor: isReplaced ? colors.danger : colors.success },
             ]}>
             <Feather
               name={isReplaced ? 'arrow-down' : 'arrow-up'}
-              color={isReplaced ? colors.onNegativeFill : colors.onPositiveFill}
+              color={isReplaced ? colors.dangerForeground : colors.successForeground}
               size={12}
             />
           </View>
@@ -211,7 +219,7 @@ export function TeamPlayer({
       <View style={[styles.name, { backgroundColor: field.chipBg, maxWidth: width - 2 }]}>
         <AppText
           variant="caption"
-          weight="bold"
+          weight="medium"
           color={field.chipText}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}>

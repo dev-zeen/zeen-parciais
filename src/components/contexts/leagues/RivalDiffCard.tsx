@@ -21,7 +21,7 @@ export function RivalDiffCard({ round, comparison }: RivalDiffCardProps) {
 
   return (
     <Card padding={spacing.md} style={{ gap: spacing.sm }}>
-      <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+      <AppText variant="label" weight="medium" color="textSecondary" accessibilityRole="header">
         DIFERENCIAIS · RODADA {round}
       </AppText>
 
@@ -31,13 +31,16 @@ export function RivalDiffCard({ round, comparison }: RivalDiffCardProps) {
         ) : (
           <>
             Seus diferenciais e capitão dão{' '}
-            <AppText variant="body" weight="bold" color={balance > 0 ? 'positive' : 'negative'}>
+            <AppText
+              variant="body"
+              weight="medium"
+              color={balance > 0 ? 'successText' : 'dangerText'}>
               {formatPoints(Math.abs(balance))} {balance > 0 ? 'a mais' : 'a menos'}
             </AppText>
             .
           </>
         )}{' '}
-        <AppText variant="body" color="textMuted">
+        <AppText variant="body" color="textSecondary">
           {common.length === 1 ? '1 jogador em comum.' : `${common.length} jogadores em comum.`}
         </AppText>
       </AppText>
@@ -49,7 +52,7 @@ export function RivalDiffCard({ round, comparison }: RivalDiffCardProps) {
       </View>
 
       {comparison.myCaptain || comparison.theirCaptain ? (
-        <AppText variant="caption" color="textMuted">
+        <AppText variant="caption" color="textSecondary">
           {sameCaptain
             ? `Mesmo capitão: ${comparison.myCaptain!.apelido}.`
             : `Capitães: ${comparison.myCaptain?.apelido ?? 'nenhum'} (+${formatPoints(
@@ -66,11 +69,11 @@ export function RivalDiffCard({ round, comparison }: RivalDiffCardProps) {
 function Column({ title, players }: { title: string; players: ScoredPlayer<FullPlayer>[] }) {
   return (
     <View style={styles.column}>
-      <AppText variant="label" weight="bold" color="textMuted">
+      <AppText variant="label" weight="medium" color="textSecondary">
         {title} ({players.length})
       </AppText>
       {players.length === 0 ? (
-        <AppText variant="label" color="textMuted">
+        <AppText variant="label" color="textSecondary">
           Nenhum
         </AppText>
       ) : (
@@ -81,8 +84,8 @@ function Column({ title, players }: { title: string; players: ScoredPlayer<FullP
             </AppText>
             <AppText
               variant="label"
-              weight="bold"
-              color={points > 0 ? 'positive' : points < 0 ? 'negative' : 'textMuted'}>
+              weight="medium"
+              color={points > 0 ? 'successText' : points < 0 ? 'dangerText' : 'textSecondary'}>
               {formatPoints(points)}
             </AppText>
           </View>

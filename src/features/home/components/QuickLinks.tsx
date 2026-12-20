@@ -40,8 +40,8 @@ export function QuickLinks() {
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <Feather name={link.icon} size={18} color={colors.brandText} />
-          <AppText variant="body" weight="bold" numberOfLines={1}>
+          <Feather name={link.icon} size={18} color={colors.primaryText} />
+          <AppText variant="body" weight="medium" numberOfLines={1}>
             {link.title}
           </AppText>
         </Pressable>

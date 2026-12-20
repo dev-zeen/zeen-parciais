@@ -137,15 +137,15 @@ export default function RodadaScreen() {
           gap: spacing.xs,
           padding: spacing.sm,
           borderRadius: radius.md,
-          backgroundColor: colors.accentContainer,
+          backgroundColor: colors.primarySubtle,
           opacity: pressed ? 0.8 : 1,
         },
       ]}>
-      <Feather name="lock" size={16} color={colors.accent} />
-      <AppText variant="label" weight="medium" color="accent" style={{ flex: 1 }}>
+      <Feather name="lock" size={16} color={colors.primaryText} />
+      <AppText variant="label" weight="medium" color="primaryText" style={{ flex: 1 }}>
         Entre para ver os jogadores de cada partida e quantos são do seu time.
       </AppText>
-      <Feather name="chevron-right" size={16} color={colors.accent} />
+      <Feather name="chevron-right" size={16} color={colors.primaryText} />
     </Pressable>
   ) : undefined;
 
@@ -188,11 +188,11 @@ export default function RodadaScreen() {
                   width: minTouch,
                   height: minTouch,
                   borderRadius: radius.md,
-                  backgroundColor: colors.surfaceAlt,
+                  backgroundColor: colors.surfaceSecondary,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}>
-              <Feather name="help-circle" size={20} color={colors.textMuted} />
+              <Feather name="help-circle" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
         ) : null}
@@ -232,7 +232,7 @@ export default function RodadaScreen() {
             ListHeaderComponent={
               filteredPlayers?.length ? (
                 <View style={{ gap: spacing.xs, marginBottom: spacing.xs }}>
-                  <AppText variant="label" weight="bold" color="textMuted">
+                  <AppText variant="label" weight="medium" color="textSecondary">
                     {isMarketClose ? 'PARCIAIS AO VIVO' : 'PONTUAÇÃO DA ÚLTIMA RODADA'}
                   </AppText>
                 </View>

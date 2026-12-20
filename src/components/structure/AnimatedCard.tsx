@@ -51,18 +51,17 @@ export function AnimatedCard({
 
   const variantStyle = useMemo<ViewStyle>(() => {
     const styles: Record<NonNullable<AnimatedCardProps['variant']>, ViewStyle> = {
+      // Claro: sombra suave sem contorno. Escuro: contorno sutil (sombra some no fundo escuro).
       elevated: {
         backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
         ...(isDark
-          ? {}
+          ? { borderWidth: 1, borderColor: colors.border }
           : {
-              shadowColor: '#000',
+              shadowColor: colors.shadow,
               shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.08,
-              shadowRadius: 6,
-              elevation: 3,
+              shadowOpacity: 0.06,
+              shadowRadius: 8,
+              elevation: 2,
             }),
       },
       flat: { backgroundColor: colors.surface },

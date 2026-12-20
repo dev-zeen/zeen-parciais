@@ -6,13 +6,11 @@ import { TouchableOpacity } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
 import useMarketStatus from '@/hooks/useMarketStatus';
-import { useThemeColor } from '@/hooks/useThemeColor';
 import { useMyInvitations } from '@/features/leagues';
 import { useTokens } from '@/hooks/useTokens';
 
 export function InvitesAlert() {
   const { colors: tk } = useTokens();
-  const colorTheme = useThemeColor();
   const { allowRequest } = useMarketStatus();
 
   const { data: invites } = useMyInvitations(!!allowRequest);
@@ -41,16 +39,16 @@ export function InvitesAlert() {
               style={{
                 width: 40,
                 height: 40,
-                backgroundColor: tk.accentContainer,
+                backgroundColor: tk.primarySubtle,
               }}>
-              <Feather name="mail" size={20} color={tk.accent} />
+              <Feather name="mail" size={20} color={tk.primaryText} />
             </View>
 
             <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-              <Text className="font-bold text-base" numberOfLines={1}>
+              <Text className="font-medium text-base" numberOfLines={1}>
                 {invitesCount === 1 ? 'Novo convite' : 'Novos convites'}
               </Text>
-              <Text className="text-xs text-gray-500" numberOfLines={1}>
+              <Text className="text-xs" style={{ color: tk.textSecondary }} numberOfLines={1}>
                 {invitesCount} {invitesCount === 1 ? 'convite pendente' : 'convites pendentes'}
               </Text>
             </View>
@@ -62,16 +60,14 @@ export function InvitesAlert() {
             style={{ gap: 8, backgroundColor: 'transparent', flexShrink: 0 }}>
             <View
               className="px-3 py-1 rounded-full"
-              style={{ backgroundColor: tk.accentFill, minWidth: 32 }}>
-              <Text className="text-sm font-bold text-center" style={{ color: tk.onAccentFill }}>
+              style={{ backgroundColor: tk.primary, minWidth: 32 }}>
+              <Text
+                className="text-sm font-medium text-center"
+                style={{ color: tk.primaryForeground }}>
                 {invitesCount}
               </Text>
             </View>
-            <Feather
-              name="chevron-right"
-              size={20}
-              color={colorTheme === 'dark' ? '#9ca3af' : '#6b7280'}
-            />
+            <Feather name="chevron-right" size={20} color={tk.textSecondary} />
           </View>
         </View>
       </TouchableOpacity>

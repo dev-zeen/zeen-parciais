@@ -24,14 +24,14 @@ function Row({
   title,
   subtitle,
   right,
-  tone = 'text',
+  tone = 'textPrimary',
   onPress,
 }: {
   icon: keyof typeof Feather.glyphMap;
   title: string;
   subtitle?: string;
   right?: ReactNode;
-  tone?: 'text' | 'negative';
+  tone?: 'textPrimary' | 'dangerText';
   onPress?: () => void;
 }) {
   const { colors, radius, spacing, minTouch } = useTokens();
@@ -41,15 +41,19 @@ function Row({
         styles.row,
         { gap: spacing.sm, minHeight: minTouch + spacing.sm, paddingVertical: spacing.xs },
       ]}>
-      <View style={[styles.icon, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md }]}>
+      <View
+        style={[
+          styles.icon,
+          { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md },
+        ]}>
         <Feather name={icon} size={18} color={colors[tone]} />
       </View>
       <View style={styles.flex}>
-        <AppText variant="body" weight="bold" color={tone}>
+        <AppText variant="body" weight="medium" color={tone}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="caption" color="textMuted" numberOfLines={1}>
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
             {subtitle}
           </AppText>
         ) : null}
@@ -75,8 +79,8 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
     <View style={{ gap: spacing.xs }}>
       <AppText
         variant="caption"
-        weight="bold"
-        color="textMuted"
+        weight="medium"
+        color="textSecondary"
         accessibilityRole="header"
         style={{ paddingHorizontal: spacing.xxs, letterSpacing: 0.6 }}>
         {title.toUpperCase()}
@@ -133,7 +137,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
       style={[styles.divider, { backgroundColor: colors.border, marginLeft: 36 + spacing.sm }]}
     />
   );
-  const chevron = <Feather name="chevron-right" size={20} color={colors.textMuted} />;
+  const chevron = <Feather name="chevron-right" size={20} color={colors.textSecondary} />;
   const totalLeagues = leagues.classic + leagues.knockout;
 
   return (
@@ -146,7 +150,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
           right={
             <Badge
               label={emailVerified ? 'Confirmado' : 'Não confirmado'}
-              tone={emailVerified ? 'positive' : 'warning'}
+              tone={emailVerified ? 'success' : 'warning'}
             />
           }
         />
@@ -192,7 +196,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
 
       <Group title="Preferências">
         <View style={{ paddingVertical: spacing.sm, gap: spacing.xs }}>
-          <AppText variant="body" weight="bold">
+          <AppText variant="body" weight="medium">
             Tema
           </AppText>
           <View
@@ -200,7 +204,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
             style={[
               styles.segment,
               {
-                backgroundColor: colors.surfaceAlt,
+                backgroundColor: colors.surfaceSecondary,
                 borderRadius: radius.full,
                 padding: spacing.xxs,
               },
@@ -226,12 +230,12 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
                   <Feather
                     name={option.icon}
                     size={16}
-                    color={selected ? colors.brandText : colors.textMuted}
+                    color={selected ? colors.primaryText : colors.textSecondary}
                   />
                   <AppText
                     variant="label"
                     weight={selected ? 'bold' : 'medium'}
-                    color={selected ? 'brandText' : 'textMuted'}>
+                    color={selected ? 'primaryText' : 'textSecondary'}>
                     {option.label}
                   </AppText>
                 </Pressable>
@@ -248,7 +252,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
             <Switch
               value={!!marketReminders}
               onValueChange={onToggleReminders}
-              trackColor={{ true: colors.accentFill }}
+              trackColor={{ true: colors.primary }}
               accessibilityLabel="Lembrete de fechamento do mercado"
             />
           }
@@ -262,7 +266,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
           icon="trash-2"
           title="Excluir conta"
           subtitle="Apaga seus dados e o seu time"
-          tone="negative"
+          tone="dangerText"
           right={chevron}
           onPress={() => router.push('/(tabs)/profile/delete-account')}
         />

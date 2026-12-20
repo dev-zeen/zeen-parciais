@@ -48,7 +48,7 @@ export function ProfileScreen({
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
-        style={{ backgroundColor: colors.bg }}
+        style={{ backgroundColor: colors.background }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         contentContainerStyle={{

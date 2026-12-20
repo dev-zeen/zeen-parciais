@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   reserve_coach: 'O técnico não fica no banco.',
   reserve_count: 'O banco tem no máximo um reserva por posição.',
   reserve_position_taken: 'Já existe um reserva nessa posição.',
+  luxury_reserve_not_on_bench: 'O reserva de luxo precisa ser um dos seus reservas.',
   reserve_too_expensive:
     'O reserva precisa custar no máximo o mesmo que o titular mais barato da posição.',
 };

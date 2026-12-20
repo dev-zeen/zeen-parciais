@@ -116,11 +116,11 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
     const { colors } = tokens;
     switch (type) {
       case 'error':
-        return { bg: colors.negativeContainer, accent: colors.negative };
+        return { bg: colors.dangerSubtle, accent: colors.dangerText };
       case 'warning':
-        return { bg: colors.warningContainer, accent: colors.warning };
+        return { bg: colors.warningSubtle, accent: colors.warningText };
       default:
-        return { bg: colors.accentContainer, accent: colors.accent };
+        return { bg: colors.primarySubtle, accent: colors.primaryText };
     }
   };
 
@@ -150,10 +150,10 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
               })}>
               <Feather name={alert.icon} size={18} color={colors.accent} />
               <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-                <Text style={{ fontWeight: '700', fontSize: 14, color: tokens.colors.text }}>
+                <Text style={{ fontWeight: '500', fontSize: 14, color: tokens.colors.textPrimary }}>
                   {alert.title}
                 </Text>
-                <Text style={{ fontSize: 12, marginTop: 2, color: tokens.colors.textMuted }}>
+                <Text style={{ fontSize: 12, marginTop: 2, color: tokens.colors.textSecondary }}>
                   {alert.message}
                 </Text>
               </View>
@@ -162,7 +162,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
                 hitSlop={14}
                 accessibilityRole="button"
                 accessibilityLabel={`Dispensar alerta: ${alert.title}`}>
-                <Feather name="x" size={18} color={tokens.colors.textMuted} />
+                <Feather name="x" size={18} color={tokens.colors.textSecondary} />
               </Pressable>
             </Pressable>
           </AnimatedCard>

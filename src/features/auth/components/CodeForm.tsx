@@ -67,7 +67,7 @@ export function CodeForm({ challengeId, onSession }: CodeFormProps) {
         placeholder="000000"
         style={{ letterSpacing: 12, textAlign: 'center' }}
       />
-      <AppText variant="label" color="textMuted" align="center" accessibilityLiveRegion="none">
+      <AppText variant="label" color="textSecondary" align="center" accessibilityLiveRegion="none">
         O código do app muda a cada 30 segundos. Este vale por mais {left} s.
       </AppText>
       <FormError message={error} />

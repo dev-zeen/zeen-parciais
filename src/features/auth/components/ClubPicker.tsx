@@ -50,7 +50,7 @@ export function ClubPicker({ value, onChange, error }: ClubPickerProps) {
 
   return (
     <View style={{ gap: spacing.xxs }}>
-      <AppText variant="label" weight="bold" color="textMuted">
+      <AppText variant="label" weight="medium" color="textSecondary">
         Time do coração (opcional)
       </AppText>
       <Pressable
@@ -64,20 +64,23 @@ export function ClubPicker({ value, onChange, error }: ClubPickerProps) {
           {
             minHeight: minTouch + 4,
             borderRadius: radius.md,
-            backgroundColor: colors.surfaceAlt,
-            borderColor: error ? colors.negativeFill : colors.outline,
+            backgroundColor: colors.surfaceSecondary,
+            borderColor: error ? colors.danger : colors.borderStrong,
             paddingHorizontal: spacing.sm,
             gap: spacing.xs,
           },
         ]}>
         {selected ? <ClubShield club={selected} /> : null}
-        <AppText variant="title" color={selected ? 'text' : 'textMuted'} style={{ flex: 1 }}>
+        <AppText
+          variant="title"
+          color={selected ? 'textPrimary' : 'textSecondary'}
+          style={{ flex: 1 }}>
           {selected?.name ?? 'Nenhum clube'}
         </AppText>
-        <Feather name="chevron-down" size={18} color={colors.textMuted} />
+        <Feather name="chevron-down" size={18} color={colors.textSecondary} />
       </Pressable>
       {error ? (
-        <AppText variant="label" color="negative">
+        <AppText variant="label" color="dangerText">
           {error}
         </AppText>
       ) : null}
@@ -96,8 +99,8 @@ export function ClubPicker({ value, onChange, error }: ClubPickerProps) {
                 styles.row,
                 { minHeight: minTouch, gap: spacing.sm, opacity: pressed ? 0.6 : 1 },
               ]}>
-              <Feather name="x-circle" size={20} color={colors.textMuted} />
-              <AppText variant="title" color="textMuted" style={{ flex: 1 }}>
+              <Feather name="x-circle" size={20} color={colors.textSecondary} />
+              <AppText variant="title" color="textSecondary" style={{ flex: 1 }}>
                 Não torço para nenhum clube
               </AppText>
             </Pressable>
@@ -108,15 +111,15 @@ export function ClubPicker({ value, onChange, error }: ClubPickerProps) {
             keyboardShouldPersistTaps="handled"
             stickySectionHeadersEnabled={false}
             ListEmptyComponent={
-              <AppText variant="body" color="textMuted" style={{ paddingVertical: spacing.md }}>
+              <AppText variant="body" color="textSecondary" style={{ paddingVertical: spacing.md }}>
                 Nenhum clube encontrado.
               </AppText>
             }
             renderSectionHeader={({ section }) => (
               <AppText
                 variant="label"
-                weight="bold"
-                color="textMuted"
+                weight="medium"
+                color="textSecondary"
                 accessibilityRole="header"
                 style={{ paddingTop: spacing.md, paddingBottom: spacing.xxs }}>
                 {section.title.toUpperCase()}
@@ -135,7 +138,9 @@ export function ClubPicker({ value, onChange, error }: ClubPickerProps) {
                 <AppText variant="title" style={{ flex: 1 }}>
                   {item.name}
                 </AppText>
-                {item.id === value ? <Feather name="check" size={18} color={colors.brand} /> : null}
+                {item.id === value ? (
+                  <Feather name="check" size={18} color={colors.primary} />
+                ) : null}
               </Pressable>
             )}
           />

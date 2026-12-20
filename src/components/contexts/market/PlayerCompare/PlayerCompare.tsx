@@ -115,10 +115,10 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
     <View style={{ gap: spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.lg }}>
       <View style={styles.header}>
         <View style={styles.flex}>
-          <AppText variant="title" weight="bold" accessibilityRole="header">
+          <AppText variant="title" weight="medium" accessibilityRole="header">
             Comparar jogadores
           </AppText>
-          <AppText variant="caption" color="textMuted">
+          <AppText variant="caption" color="textSecondary">
             O melhor valor de cada item aparece em verde.
           </AppText>
         </View>
@@ -127,7 +127,7 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
           accessibilityRole="button"
           accessibilityLabel="Fechar comparação"
           style={[styles.center, { width: minTouch, height: minTouch }]}>
-          <Feather name="x" size={20} color={colors.textMuted} />
+          <Feather name="x" size={20} color={colors.textSecondary} />
         </Pressable>
       </View>
 
@@ -145,17 +145,17 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
                   borderRadius: radius.lg,
                   padding: spacing.sm,
                   gap: spacing.xxs,
-                  borderColor: isLeader ? colors.positive : colors.border,
+                  borderColor: isLeader ? colors.successText : colors.border,
                 },
               ]}>
               <Image
                 source={{ uri: player.foto?.replace('FORMATO', '140x140') }}
-                style={[styles.photo, { backgroundColor: colors.surfaceAlt }]}
+                style={[styles.photo, { backgroundColor: colors.surfaceSecondary }]}
               />
-              <AppText variant="body" weight="bold" numberOfLines={1} align="center">
+              <AppText variant="body" weight="medium" numberOfLines={1} align="center">
                 {player.apelido_abreviado}
               </AppText>
-              <AppText variant="caption" color="textMuted" numberOfLines={1} align="center">
+              <AppText variant="caption" color="textSecondary" numberOfLines={1} align="center">
                 {clubs?.[player.clube_id]?.abreviacao ?? ''}
                 {insight.match
                   ? ` ${insight.match.isHome ? 'vs' : '@'} ${opponent?.abreviacao ?? ''}`
@@ -165,15 +165,15 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
                 style={[
                   styles.score,
                   {
-                    backgroundColor: isLeader ? colors.positiveContainer : colors.surfaceAlt,
+                    backgroundColor: isLeader ? colors.successSubtle : colors.surfaceSecondary,
                     borderRadius: radius.full,
                     paddingHorizontal: spacing.xs,
                   },
                 ]}>
                 <AppText
                   variant="caption"
-                  weight="bold"
-                  color={isLeader ? 'positive' : 'textMuted'}>
+                  weight="medium"
+                  color={isLeader ? 'successText' : 'textSecondary'}>
                   {wins[side]} {wins[side] === 1 ? 'vitória' : 'vitórias'}
                 </AppText>
               </View>
@@ -181,10 +181,10 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
           );
         })}
         <View
-          style={[styles.vs, { backgroundColor: colors.brand, borderColor: colors.bg }]}
+          style={[styles.vs, { backgroundColor: colors.primary, borderColor: colors.background }]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants">
-          <AppText variant="caption" weight="bold" color="onBrand">
+          <AppText variant="caption" weight="medium" color="primaryForeground">
             VS
           </AppText>
         </View>
@@ -197,7 +197,7 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
       <ScrollView style={{ maxHeight: 440 }} contentContainerStyle={{ gap: spacing.md }}>
         {groups.map((group) => (
           <View key={group.title} style={{ gap: spacing.xs }}>
-            <AppText variant="caption" weight="bold" color="textMuted">
+            <AppText variant="caption" weight="medium" color="textSecondary">
               {group.title.toUpperCase()}
             </AppText>
             <View
@@ -226,13 +226,17 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
                     ]}>
                     <ValueCell row={row} side={0} won={winner === 0} />
                     <View style={styles.label}>
-                      <AppText variant="caption" color="textMuted" align="center" numberOfLines={2}>
+                      <AppText
+                        variant="caption"
+                        color="textSecondary"
+                        align="center"
+                        numberOfLines={2}>
                         {row.label}
                       </AppText>
                       {row.hint ? (
                         <AppText
                           variant="caption"
-                          color="textMuted"
+                          color="textSecondary"
                           align="center"
                           style={styles.hint}>
                           {row.hint}
@@ -254,21 +258,24 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
 function ValueCell({ row, side, won }: { row: Row; side: 0 | 1; won: boolean }) {
   const { colors, radius, spacing } = useTokens();
   const value = row.values[side];
-  const check = won ? <Feather name="check" size={12} color={colors.positive} /> : null;
+  const check = won ? <Feather name="check" size={12} color={colors.successText} /> : null;
   return (
     <View style={[styles.side, side === 0 ? styles.sideLeft : styles.sideRight]}>
       <View
         style={[
           styles.value,
           {
-            backgroundColor: won ? colors.positiveContainer : 'transparent',
+            backgroundColor: won ? colors.successSubtle : 'transparent',
             borderRadius: radius.full,
             paddingHorizontal: spacing.xs,
             gap: spacing.xxs,
           },
         ]}>
         {side === 1 ? check : null}
-        <AppText variant="body" weight={won ? 'bold' : 'regular'} color={won ? 'positive' : 'text'}>
+        <AppText
+          variant="body"
+          weight={won ? 'bold' : 'regular'}
+          color={won ? 'successText' : 'textPrimary'}>
           {value !== null ? row.format(value) : '–'}
         </AppText>
         {side === 0 ? check : null}

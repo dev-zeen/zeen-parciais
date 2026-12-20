@@ -5,39 +5,34 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      // Satoshi estática: Regular é o padrão; semibold vira Medium e extrabold/black viram Bold.
       fontFamily: {
-        sans: ['Nunito-Regular'],
-        body: ['Nunito-Regular'],
-        light: ['Nunito-Regular'],
-        normal: ['Nunito-Regular'],
-        regular: ['Nunito-Regular'],
-        medium: ['Nunito-Medium'],
-        semibold: ['Nunito-Bold'],
-        bold: ['Nunito-Bold'],
-        extrabold: ['Nunito-Black'],
-        black: ['Nunito-Black'],
+        sans: ['Satoshi-Regular'],
+        body: ['Satoshi-Regular'],
+        light: ['Satoshi-Regular'],
+        normal: ['Satoshi-Regular'],
+        regular: ['Satoshi-Regular'],
+        medium: ['Satoshi-Medium'],
+        semibold: ['Satoshi-Medium'],
+        bold: ['Satoshi-Bold'],
+        extrabold: ['Satoshi-Bold'],
+        black: ['Satoshi-Bold'],
       },
+      // Espelho da paleta de src/styles/tokens.ts para as telas antigas em NativeWind.
       colors: {
-        primary: {
-          DEFAULT: '#FF8A00',
-        },
-        secondary: {
-          DEFAULT: '#0057FF',
-        },
-        tertiary: {
-          DEFAULT: '#00E094',
-        },
-        folly: {
-          DEFAULT: '#FF4365',
-        },
-        light: {
-          DEFAULT: '#F5F5F5',
-        },
-        dark: {
-          DEFAULT: '#0D1117',
-        },
+        primary: { DEFAULT: '#F28C28' },
+        secondary: { DEFAULT: '#A78BFA' },
+        success: { DEFAULT: '#36CFA0' },
+        info: { DEFAULT: '#55A7F7' },
+        accent: { DEFAULT: '#F5BFCB' },
+        neutral: { DEFAULT: '#8B95A7' },
+        light: { DEFAULT: '#F6F7F9' },
+        dark: { DEFAULT: '#0E1116' },
       },
     },
   },
+  // O peso vem só da família (font-medium, font-bold). Sem `fontWeight` o Android não aplica
+  // negrito sintético sobre a Satoshi estática.
+  corePlugins: { fontWeight: false },
   plugins: [],
 };

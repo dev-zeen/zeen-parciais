@@ -60,7 +60,7 @@ export const FormationChangeModal = ({
           <AppText variant="heading" weight="bold" accessibilityRole="header">
             Ajustar escalação
           </AppText>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             A nova formação tem menos vagas. Escolha quem sai.
           </AppText>
         </View>
@@ -74,11 +74,11 @@ export const FormationChangeModal = ({
               width: minTouch,
               height: minTouch,
               borderRadius: minTouch / 2,
-              backgroundColor: colors.surfaceAlt,
+              backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <Feather name="x" size={20} color={colors.text} />
+          <Feather name="x" size={20} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -92,10 +92,17 @@ export const FormationChangeModal = ({
           return (
             <View key={group.position} style={{ gap: spacing.xs }}>
               <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+                <AppText
+                  variant="label"
+                  weight="medium"
+                  color="textSecondary"
+                  accessibilityRole="header">
                   {(POSITION_NAME[Number(group.position)] ?? group.position).toUpperCase()}
                 </AppText>
-                <AppText variant="label" weight="bold" color={done ? 'positive' : 'textMuted'}>
+                <AppText
+                  variant="label"
+                  weight="medium"
+                  color={done ? 'successText' : 'textSecondary'}>
                   {done ? '✓ ' : ''}remover {group.selected}/{group.quantityToSell}
                 </AppText>
               </View>
@@ -122,21 +129,21 @@ export const FormationChangeModal = ({
                         paddingHorizontal: spacing.sm,
                         borderRadius: radius.md,
                         borderWidth: 1.5,
-                        borderColor: isSelected ? colors.negative : 'transparent',
-                        backgroundColor: isSelected ? colors.negativeContainer : colors.surface,
+                        borderColor: isSelected ? colors.dangerText : 'transparent',
+                        backgroundColor: isSelected ? colors.dangerSubtle : colors.surface,
                         opacity: pressed ? 0.85 : 1,
                         overflow: 'hidden',
                       },
                     ]}>
                     <Image
                       source={{ uri: player.foto?.replace('FORMATO', '80x80') }}
-                      style={[styles.photo, { backgroundColor: colors.surfaceAlt }]}
+                      style={[styles.photo, { backgroundColor: colors.surfaceSecondary }]}
                     />
                     <View style={{ flex: 1 }}>
-                      <AppText variant="body" weight="bold" numberOfLines={1}>
+                      <AppText variant="body" weight="medium" numberOfLines={1}>
                         {player.apelido}
                       </AppText>
-                      <AppText variant="label" color="textMuted">
+                      <AppText variant="label" color="textSecondary">
                         Z$ {numberToString(player.preco_num)}
                       </AppText>
                     </View>
@@ -145,12 +152,12 @@ export const FormationChangeModal = ({
                         styles.center,
                         styles.check,
                         {
-                          borderColor: isSelected ? colors.negative : colors.border,
-                          backgroundColor: isSelected ? colors.negativeFill : 'transparent',
+                          borderColor: isSelected ? colors.dangerText : colors.border,
+                          backgroundColor: isSelected ? colors.danger : 'transparent',
                         },
                       ]}>
                       {isSelected ? (
-                        <Feather name="minus" size={14} color={colors.onNegativeFill} />
+                        <Feather name="minus" size={14} color={colors.dangerForeground} />
                       ) : null}
                     </View>
                   </Pressable>
@@ -184,11 +191,11 @@ export const FormationChangeModal = ({
               minHeight: minTouch,
               borderRadius: radius.full,
               overflow: 'hidden',
-              backgroundColor: colors.surfaceAlt,
+              backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.75 : 1,
             },
           ]}>
-          <AppText variant="body" weight="bold">
+          <AppText variant="body" weight="medium">
             Cancelar
           </AppText>
         </Pressable>
@@ -211,11 +218,14 @@ export const FormationChangeModal = ({
               minHeight: minTouch,
               borderRadius: radius.full,
               overflow: 'hidden',
-              backgroundColor: isReady ? colors.accentFill : colors.disabledFill,
+              backgroundColor: isReady ? colors.primary : colors.disabled,
               opacity: pressed ? 0.85 : 1,
             },
           ]}>
-          <AppText variant="body" weight="bold" color={isReady ? 'onAccentFill' : 'onDisabledFill'}>
+          <AppText
+            variant="body"
+            weight="medium"
+            color={isReady ? 'primaryForeground' : 'disabledForeground'}>
             {isReady ? 'Confirmar' : `Remover ${selectedPlayersToRemove.size}/${required}`}
           </AppText>
         </Pressable>

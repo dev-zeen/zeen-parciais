@@ -66,11 +66,11 @@ export function DeleteAccountScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
           <Card style={{ gap: spacing.xs }}>
-            <AppText variant="body" weight="bold">
+            <AppText variant="body" weight="medium">
               O que acontece ao excluir
             </AppText>
             {CONSEQUENCES.map((line) => (
-              <AppText key={line} color="textMuted">
+              <AppText key={line} color="textSecondary">
                 • {line}
               </AppText>
             ))}

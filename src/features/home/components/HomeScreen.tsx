@@ -5,19 +5,20 @@ import { PlayerHighlightsCarousel } from '@/components/contexts/home/PlayerHighl
 import { CaptainCard } from '@/components/contexts/utils/CaptainCard';
 import { InvitesAlert } from '@/components/contexts/utils/InvitesAlert';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
-import { AppText } from '@/components/ui/AppText';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { StateView } from '@/components/ui/StateView';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import type { FullClubInfo } from '@/models/Club';
 
+import { useRoundPhase } from '../hooks/useRoundPhase';
 import { useTeamOverview } from '../hooks/useTeamOverview';
+import { DashboardHeader } from './DashboardHeader';
 import { LeaguesSummaryCard } from './LeaguesSummaryCard';
+import { LineupCard } from './LineupCard';
+import { PlayersPerformanceCard } from './PlayersPerformanceCard';
 import { QuickLinks } from './QuickLinks';
-import { RoundCard } from './RoundCard';
+import { RoundHero } from './RoundHero';
 import { ScoreHistoryCard } from './ScoreHistoryCard';
-import { TeamHeroCard } from './TeamHeroCard';
+import { SeasonSummaryCard } from './SeasonSummaryCard';
 
 type HomeScreenProps = {
   team: FullClubInfo;
@@ -28,6 +29,12 @@ type HomeScreenProps = {
   onRefresh: () => void;
 };
 
+/**
+ * A Início muda com o ciclo da rodada (status do mercado + status real das partidas):
+ * - mercado aberto e antes dos jogos: preparação (patrimônio, saldo, escalação, alertas);
+ * - jogos começados: parciais (pontos, patrimônio projetado, desempenho dos atletas);
+ * - jogos encerrados: resultado parcial final até a consolidação.
+ */
 export function HomeScreen({
   team,
   firstName,
@@ -38,69 +45,70 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { colors, spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
-  const { stats, rank, chart, playedRounds } = useTeamOverview();
+  const overview = useTeamOverview();
+  const { phase, progress, matches } = useRoundPhase();
   const players = team.atletas ?? [];
   const escalated = players.length > 0;
-  const coach = team.time.nome_cartola;
+  const preparing = phase === 'open' || phase === 'pre';
+  const following = !isSeasonOver && !!phase && !preparing;
 
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
-        style={{ backgroundColor: colors.bg }}
+        style={{ backgroundColor: colors.background }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         contentContainerStyle={{
           paddingHorizontal: spacing.md,
-          paddingTop: spacing.xs,
+          paddingTop: spacing.md,
           paddingBottom: tabBarSpacing.contentBottom,
           gap: spacing.lg,
         }}>
-        <View>
-          <AppText variant="label" color="textMuted">
-            {seasonLabel}
-          </AppText>
-          <AppText variant="display" weight="bold" accessibilityRole="header">
-            {firstName ? `Olá, ${firstName}` : 'Olá'}
-          </AppText>
-        </View>
+        <DashboardHeader
+          firstName={firstName}
+          teamName={team.time.nome}
+          coach={team.time.nome_cartola}
+        />
 
         <InvitesAlert />
 
-        <TeamHeroCard
-          name={team.time.nome}
-          subtitle={coach ? `Técnico: ${coach}` : 'Toque para ver o seu time'}
-          stats={stats}
-          rank={rank}
-        />
+        {isSeasonOver ? (
+          <SeasonSummaryCard />
+        ) : phase ? (
+          <View style={{ gap: spacing.sm }}>
+            <RoundHero
+              team={team}
+              overview={overview}
+              competition={seasonLabel}
+              phase={phase}
+              progress={progress}
+            />
+            {preparing ? <LineupCard team={team} /> : null}
+            {preparing && escalated ? (
+              <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
+            ) : null}
+          </View>
+        ) : null}
+
+        {following && escalated ? (
+          <PlayersPerformanceCard
+            live={overview.live}
+            matches={matches}
+            ended={phase === 'finished' || phase === 'updating'}
+          />
+        ) : null}
+
+        {!isSeasonOver ? <LeaguesSummaryCard roundInProgress={following} /> : null}
+
+        {preparing && escalated ? <CaptainCard /> : null}
 
         <QuickLinks />
 
-        {isSeasonOver ? (
-          <StateView
-            icon="flag"
-            title="Temporada encerrada"
-            message="O seu histórico por rodada continua na aba Time. Até a próxima temporada!"
-          />
-        ) : (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader title="Rodada" />
-            <RoundCard team={team} />
-            {escalated ? (
-              <>
-                <CaptainCard />
-                <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
-              </>
-            ) : null}
-          </View>
-        )}
-
-        <LeaguesSummaryCard />
-
-        {playedRounds > 0 ? (
+        {overview.playedRounds > 0 ? (
           <ScoreHistoryCard
-            points={chart.points}
-            labels={chart.labels}
-            playedRounds={playedRounds}
+            points={overview.chart.points}
+            labels={overview.chart.labels}
+            playedRounds={overview.playedRounds}
           />
         ) : null}
 

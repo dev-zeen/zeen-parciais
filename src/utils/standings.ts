@@ -19,7 +19,7 @@ export type StandingRow = {
   goalsFor: number;
   goalsAgainst: number;
   goalDiff: number;
-  /** Últimos 5 jogos, como a API devolve */
+  /** Últimos 5 jogos, do mais antigo ao mais recente */
   form: Form[];
   /** Nome do clube na fonte, para quando a rodada não traz o clube */
   name?: string;
@@ -82,6 +82,10 @@ export function buildStandings(played: Matches[], current?: Matches): StandingRo
   }
 
   const counted = new Set<number>();
+  // Resultados por clube para os últimos 5 jogos: [momento do jogo, resultado]
+  const results = new Map<number, [number, Form][]>();
+  const addResult = (clubId: number, at: number, result: Form) =>
+    results.set(clubId, [...(results.get(clubId) ?? []), [at, result]]);
   const rounds = live && current ? [...played, current] : played;
   for (const round of rounds) {
     for (const match of round.partidas ?? []) {
@@ -110,7 +114,26 @@ export function buildStandings(played: Matches[], current?: Matches): StandingRo
         home.draws += 1;
         away.draws += 1;
       }
+
+      // Jogo ainda em andamento soma na tabela ao vivo, mas não vira resultado.
+      const finished = round !== current || match.status_transmissao_tr === 'ENCERRADA';
+      if (finished) {
+        const at = match.timestamp ?? round.rodada;
+        const homeResult: Form = homeGoals > awayGoals ? 'v' : homeGoals < awayGoals ? 'd' : 'e';
+        const awayResult: Form = homeResult === 'v' ? 'd' : homeResult === 'd' ? 'v' : 'e';
+        addResult(match.clube_casa_id, at, homeResult);
+        addResult(match.clube_visitante_id, at, awayResult);
+      }
     }
+  }
+
+  // A API própria não manda o aproveitamento: sai dos placares somados.
+  for (const row of rows.values()) {
+    if (row.form.length > 0) continue;
+    row.form = (results.get(row.clubId) ?? [])
+      .sort((a, b) => a[0] - b[0])
+      .slice(-5)
+      .map(([, result]) => result);
   }
 
   const list = [...rows.values()].map((row) => ({
@@ -135,13 +158,16 @@ export function buildStandings(played: Matches[], current?: Matches): StandingRo
   }
 
   // Posição oficial primeiro (já aplica os critérios de desempate da CBF);
-  // sem ela, pontos, vitórias, saldo e gols pró.
-  return list.sort(
-    (a, b) =>
-      (a.position || 99) - (b.position || 99) ||
-      b.points - a.points ||
-      b.wins - a.wins ||
-      b.goalDiff - a.goalDiff ||
-      b.goalsFor - a.goalsFor
-  );
+  // sem ela, pontos, vitórias, saldo e gols pró. A API própria não manda a posição
+  // oficial (vem 0), então a colocação é a ordem da tabela.
+  return list
+    .sort(
+      (a, b) =>
+        (a.position || 99) - (b.position || 99) ||
+        b.points - a.points ||
+        b.wins - a.wins ||
+        b.goalDiff - a.goalDiff ||
+        b.goalsFor - a.goalsFor
+    )
+    .map((row, index) => ({ ...row, position: index + 1 }));
 }

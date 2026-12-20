@@ -90,14 +90,17 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
       ]}>
       <View style={[styles.header, { gap: spacing.sm }]}>
         <View
-          style={[styles.icon, { backgroundColor: colors.surfaceAlt, borderRadius: radius.full }]}>
-          <Feather name="mail" size={18} color={colors.text} />
+          style={[
+            styles.icon,
+            { backgroundColor: colors.surfaceSecondary, borderRadius: radius.full },
+          ]}>
+          <Feather name="mail" size={18} color={colors.textPrimary} />
         </View>
         <View style={styles.flex}>
-          <AppText variant="body" weight="bold">
+          <AppText variant="body" weight="medium">
             Confirme seu e-mail
           </AppText>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             {sent
               ? `Enviamos um código de 6 dígitos para ${user.email}. Ele vale por 15 minutos.`
               : (reason ?? 'Com o e-mail confirmado você pode criar ligas e aceitar convites.')}
@@ -134,7 +137,10 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
               styles.link,
               { minHeight: minTouch, opacity: pressed ? 0.6 : 1 },
             ]}>
-            <AppText variant="label" weight="bold" color={cooldown > 0 ? 'textMuted' : 'accent'}>
+            <AppText
+              variant="label"
+              weight="medium"
+              color={cooldown > 0 ? 'textSecondary' : 'primaryText'}>
               {cooldown > 0 ? `Reenviar código em ${cooldown} s` : 'Reenviar código'}
             </AppText>
           </Pressable>

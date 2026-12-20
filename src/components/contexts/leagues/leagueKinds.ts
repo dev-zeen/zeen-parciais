@@ -12,9 +12,9 @@ export const LEAGUE_KIND: Record<
 > = {
   // Cada modalidade com uma cor própria: ranking (laranja da marca), confronto (azul),
   // campeonato (verde).
-  classic: { label: 'Clássica', plural: 'Clássicas', tone: 'accent', icon: 'bar-chart-2' },
+  classic: { label: 'Clássica', plural: 'Clássicas', tone: 'primary', icon: 'bar-chart-2' },
   cup: { label: 'Mata-mata', plural: 'Mata-mata', tone: 'info', icon: 'git-merge' },
-  points: { label: 'Pontos corridos', plural: 'Pontos corridos', tone: 'positive', icon: 'grid' },
+  points: { label: 'Pontos corridos', plural: 'Pontos corridos', tone: 'success', icon: 'grid' },
 };
 
 export const PRIVACY_LABEL: Record<string, string> = {

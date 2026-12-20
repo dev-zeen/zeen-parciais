@@ -27,7 +27,7 @@ export function MarketHeader({ subtitle, balance, price, onClose }: MarketHeader
           <AppText variant="heading" weight="bold" accessibilityRole="header">
             Mercado
           </AppText>
-          <AppText variant="label" color="textMuted" numberOfLines={1}>
+          <AppText variant="label" color="textSecondary" numberOfLines={1}>
             {subtitle}
           </AppText>
         </View>
@@ -41,11 +41,11 @@ export function MarketHeader({ subtitle, balance, price, onClose }: MarketHeader
               width: minTouch,
               height: minTouch,
               borderRadius: minTouch / 2,
-              backgroundColor: colors.surfaceAlt,
+              backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <Feather name="x" size={20} color={colors.text} />
+          <Feather name="x" size={20} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -57,16 +57,16 @@ export function MarketHeader({ subtitle, balance, price, onClose }: MarketHeader
             : 'Carregando saldo'
         }
         style={styles.budget}>
-        <AppText variant="label" color="textMuted">
+        <AppText variant="label" color="textSecondary">
           Saldo
         </AppText>
         <AppText
           variant="heading"
           weight="bold"
-          color={!isLoaded ? 'textMuted' : balance < 0 ? 'negative' : 'positive'}>
+          color={!isLoaded ? 'textSecondary' : balance < 0 ? 'dangerText' : 'successText'}>
           {isLoaded ? `Z$ ${numberToString(balance)}` : '—'}
         </AppText>
-        <AppText variant="label" color="textMuted" style={{ marginLeft: 'auto' }}>
+        <AppText variant="label" color="textSecondary" style={{ marginLeft: 'auto' }}>
           Time Z$ {numberToString(price)}
         </AppText>
       </View>

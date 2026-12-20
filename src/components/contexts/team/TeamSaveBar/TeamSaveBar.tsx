@@ -9,7 +9,7 @@ import { useTokens } from '@/hooks/useTokens';
 export type SaveBlocker = {
   /** Por que não dá para salvar agora */
   message: string;
-  tone: 'neutral' | 'warning' | 'negative';
+  tone: 'neutral' | 'warning' | 'danger';
 };
 
 type TeamSaveBarProps = {
@@ -41,7 +41,7 @@ export function getSaveBlocker({
       tone: 'warning',
     };
   }
-  if (balance < 0) return { message: 'Saldo insuficiente', tone: 'negative' };
+  if (balance < 0) return { message: 'Saldo insuficiente', tone: 'danger' };
   if (!hasCaptain) return { message: 'Escolha o capitão', tone: 'warning' };
   if (!hasChanges) return { message: 'Sem alterações para salvar', tone: 'neutral' };
   return undefined;
@@ -56,7 +56,11 @@ export function TeamSaveBar({
   const { colors, spacing, radius, minTouch } = useTokens();
 
   const disabled = !!blocker || isSaving;
-  const toneColor = { neutral: 'textMuted', warning: 'warning', negative: 'negative' } as const;
+  const toneColor = {
+    neutral: 'textSecondary',
+    warning: 'warningText',
+    danger: 'dangerText',
+  } as const;
 
   return (
     <View
@@ -108,17 +112,17 @@ export function TeamSaveBar({
             minHeight: minTouch,
             borderRadius: radius.full,
             overflow: 'hidden',
-            backgroundColor: blocker ? colors.disabledFill : colors.positiveFill,
+            backgroundColor: blocker ? colors.disabled : colors.success,
             opacity: pressed ? 0.8 : 1,
           },
         ]}>
         {isSaving ? (
-          <ActivityIndicator size="small" color={colors.onPositiveFill} />
+          <ActivityIndicator size="small" color={colors.successForeground} />
         ) : (
           <AppText
             variant="body"
-            weight="bold"
-            color={blocker ? 'onDisabledFill' : 'onPositiveFill'}>
+            weight="medium"
+            color={blocker ? 'disabledForeground' : 'successForeground'}>
             Salvar escalação
           </AppText>
         )}

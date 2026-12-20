@@ -99,21 +99,21 @@ export function MatchCard({
         },
       ]}>
       <View style={styles.header}>
-        <AppText variant="caption" color="textMuted" numberOfLines={1} style={styles.flex}>
+        <AppText variant="caption" color="textSecondary" numberOfLines={1} style={styles.flex}>
           {day}
           {match.local ? ` · ${match.local}` : ''}
         </AppText>
-        {!match.valida ? <Badge label="Não vale pontos" tone="negative" /> : null}
+        {!match.valida ? <Badge label="Não vale pontos" tone="danger" /> : null}
         {isLive ? (
           <View style={styles.live}>
-            <View style={[styles.liveDot, { backgroundColor: colors.negativeFill }]} />
-            <AppText variant="caption" weight="bold" color="negative">
+            <View style={[styles.liveDot, { backgroundColor: colors.danger }]} />
+            <AppText variant="caption" weight="medium" color="dangerText">
               Ao vivo
             </AppText>
           </View>
         ) : null}
         {match.valida && match.status_transmissao_tr === 'ENCERRADA' ? (
-          <AppText variant="caption" weight="medium" color="textMuted">
+          <AppText variant="caption" weight="medium" color="textSecondary">
             Encerrado
           </AppText>
         ) : null}
@@ -127,7 +127,7 @@ export function MatchCard({
               {score}
             </AppText>
           ) : (
-            <AppText variant="title" weight="bold" color="textMuted">
+            <AppText variant="title" weight="medium" color="textSecondary">
               {hour}
             </AppText>
           )}
@@ -163,10 +163,10 @@ function Team({
           accessibilityIgnoresInvertColors
         />
         <View style={{ alignItems }}>
-          <AppText variant="title" weight="bold">
+          <AppText variant="title" weight="medium">
             {club?.abreviacao}
           </AppText>
-          <AppText variant="caption" color="textMuted">
+          <AppText variant="caption" color="textSecondary">
             {rank}º
           </AppText>
         </View>
@@ -174,15 +174,15 @@ function Team({
       {partial != null ? (
         <AppText
           variant="label"
-          weight="bold"
-          color={partial > 0 ? 'positive' : partial < 0 ? 'negative' : 'textMuted'}>
+          weight="medium"
+          color={partial > 0 ? 'successText' : partial < 0 ? 'dangerText' : 'textSecondary'}>
           {numberToString(partial)} pts
         </AppText>
       ) : null}
       {mine > 0 ? (
-        <View style={[styles.mine, { backgroundColor: colors.accentContainer }]}>
-          <Feather name="user" size={10} color={colors.accent} />
-          <AppText variant="caption" weight="bold" color="accent">
+        <View style={[styles.mine, { backgroundColor: colors.primarySubtle }]}>
+          <Feather name="user" size={10} color={colors.primaryText} />
+          <AppText variant="caption" weight="medium" color="primaryText">
             {mine} no seu time
           </AppText>
         </View>

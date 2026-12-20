@@ -51,10 +51,10 @@ export function CreateTeamScreen() {
   return (
     <SafeAreaViewContainer edges={['top']}>
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.md }}>
-        <AppText variant="title" weight="bold">
+        <AppText variant="title" weight="medium">
           Crie seu time
         </AppText>
-        <AppText variant="body" color="textMuted">
+        <AppText variant="body" color="textSecondary">
           Escolha o nome do seu time para montar a escalação. Você pode trocar o nome uma vez por
           temporada.
         </AppText>

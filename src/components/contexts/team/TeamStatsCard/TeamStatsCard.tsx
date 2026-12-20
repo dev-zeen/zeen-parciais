@@ -45,7 +45,7 @@ export function TeamStatsCard({
     label: string,
     onPress: () => void,
     isDisabled = false,
-    color = colors.text
+    color = colors.textPrimary
   ) => (
     <Pressable
       onPress={onPress}
@@ -59,7 +59,7 @@ export function TeamStatsCard({
           width: minTouch,
           height: minTouch,
           borderRadius: minTouch / 2,
-          backgroundColor: colors.surfaceAlt,
+          backgroundColor: colors.surfaceSecondary,
           opacity: isDisabled ? 0.4 : pressed ? 0.7 : 1,
         },
       ]}>
@@ -75,13 +75,13 @@ export function TeamStatsCard({
         <StatItem
           label="Saldo"
           value={numberToString(balance)}
-          tone={balance < 0 ? 'negative' : 'positive'}
+          tone={balance < 0 ? 'dangerText' : 'successText'}
         />
       </View>
 
       {onRefresh ? iconButton('refresh-cw', 'Atualizar escalação', onRefresh) : null}
       {onClearAll
-        ? iconButton('trash-2', 'Limpar escalação', handleClearAll, disabled, colors.negative)
+        ? iconButton('trash-2', 'Limpar escalação', handleClearAll, disabled, colors.dangerText)
         : null}
     </Card>
   );

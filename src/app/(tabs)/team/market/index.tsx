@@ -262,7 +262,11 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 
   if (isErrorMarket && !market) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: colors.background, paddingTop: routeTopInset },
+        ]}>
         {header}
         <StateView
           icon="wifi-off"
@@ -277,7 +281,11 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 
   if (isLoadingMarket || !market || !lineup) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: colors.background, paddingTop: routeTopInset },
+        ]}>
         {header}
         <View
           style={{ padding: spacing.md, gap: spacing.xs }}
@@ -291,7 +299,8 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
+    <View
+      style={[styles.container, { backgroundColor: colors.background, paddingTop: routeTopInset }]}>
       {header}
 
       {/* Busca */}
@@ -323,13 +332,13 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
             {
               marginHorizontal: spacing.md,
               borderRadius: radius.md,
-              backgroundColor: colors.warningContainer,
+              backgroundColor: colors.warningSubtle,
             },
           ]}>
-          <Feather name="info" size={16} color={colors.warning} />
+          <Feather name="info" size={16} color={colors.warningText} />
           <AppText variant="label" style={{ flex: 1 }}>
             O reserva precisa custar menos que{' '}
-            <AppText variant="label" weight="bold">
+            <AppText variant="label" weight="medium">
               Z$ {numberToString(playerLowestPrice.preco_num)}
             </AppText>
             , o titular mais barato da posição ({playerLowestPrice.apelido}).
@@ -339,7 +348,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 
       <AppText
         variant="label"
-        color="textMuted"
+        color="textSecondary"
         style={{ paddingHorizontal: spacing.md, paddingTop: spacing.xs }}
         accessibilityLiveRegion="polite">
         {players.length === 1 ? '1 jogador' : `${players.length} jogadores`}

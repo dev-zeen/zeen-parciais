@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 
 import { View } from '@/components/Themed';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTokens } from '@/hooks/useTokens';
 
 type SkeletonLoaderProps = {
   width?: number | string;
@@ -26,7 +26,7 @@ export function SkeletonLoader({
 }: SkeletonLoaderProps) {
   // Valor estável criado uma vez (useState evita ler ref durante o render).
   const [pulseAnim] = useState(() => new Animated.Value(0.3));
-  const colorTheme = useThemeColor();
+  const { colors } = useTokens();
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -39,8 +39,6 @@ export function SkeletonLoader({
     return () => animation.stop();
   }, [pulseAnim]);
 
-  const backgroundColor = colorTheme === 'dark' ? 'bg-gray-700' : 'bg-gray-200';
-
   return (
     <Animated.View
       style={{
@@ -50,8 +48,9 @@ export function SkeletonLoader({
       }}
       className={typeof width === 'string' && width === '100%' ? 'w-full' : ''}>
       <View
-        className={`${backgroundColor} ${VARIANT_STYLES[variant]} ${className}`}
+        className={`${VARIANT_STYLES[variant]} ${className}`}
         style={{
+          backgroundColor: colors.surfaceSecondary,
           width: typeof width === 'number' ? width : undefined,
           height,
         }}

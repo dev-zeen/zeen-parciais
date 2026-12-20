@@ -126,7 +126,7 @@ export function toMyClub(
     reservas: players.filter((player) => reserveIds.has(player.atleta_id)),
     capitao_id: lineup?.captainId ?? 0,
     vice_capitao_id: lineup?.viceCaptainId ?? null,
-    reserva_luxo_id: null,
+    reserva_luxo_id: lineup?.luxuryReserveId ?? null,
     esquema_id: formationId(lineup?.formation),
     patrimonio: toMoney(team.equityCents),
     pontos: last?.points ?? 0,
@@ -156,7 +156,7 @@ export function toRoundClub(
     reservas: roundView.players.filter((entry) => entry.reserve).map(toPlayer),
     capitao_id: roundView.armbandPlayerId ?? roundView.captainId,
     vice_capitao_id: roundView.viceCaptainId,
-    reserva_luxo_id: null,
+    reserva_luxo_id: roundView.luxuryReserveId ?? null,
     esquema_id: formationId(roundView.formation),
     patrimonio: toMoney('equityCents' in team ? team.equityCents : history?.equityAfterCents),
     pontos: Number(roundView.points),
@@ -223,5 +223,6 @@ export function toSaveLineupRequest(
     reserveIds: Object.values(payload.reservas).filter((id) => !!id),
     captainId: payload.capitao,
     viceCaptainId,
+    luxuryReserveId: payload.reserva_luxo_id ?? null,
   };
 }

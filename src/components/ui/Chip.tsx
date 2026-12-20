@@ -1,4 +1,3 @@
-
 import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
@@ -26,8 +25,9 @@ export function Chip({
 }: ChipProps) {
   const { colors, radius, spacing, minTouch } = useTokens();
 
-  const backgroundColor = selected ? colors.accentFill : colors.surfaceAlt;
-  const textColor = selected ? 'onAccentFill' : 'text';
+  // Selecionado: fundo suave da marca com contorno, para não depender só da cor.
+  const backgroundColor = selected ? colors.primarySubtle : colors.surfaceSecondary;
+  const textColor = selected ? 'primaryText' : 'textPrimary';
 
   return (
     <Pressable
@@ -47,12 +47,14 @@ export function Chip({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor,
+        borderWidth: 1,
+        borderColor: selected ? colors.primaryText : 'transparent',
         opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
         overflow: 'hidden',
       })}>
       <AppText
         variant="body"
-        weight="bold"
+        weight="medium"
         color={textColor}
         numberOfLines={1}
         adjustsFontSizeToFit={fill}

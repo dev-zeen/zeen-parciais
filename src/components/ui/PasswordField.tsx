@@ -13,29 +13,33 @@ type PasswordFieldProps = Omit<TextInputProps, 'secureTextEntry'> & {
   required?: boolean;
 };
 
-export const PasswordField = forwardRef<ComponentRef<typeof TextInput>, PasswordFieldProps>(function PasswordField(
-  props,
-  ref
-) {
-  const { colors, minTouch } = useTokens();
-  const [visible, setVisible] = useState(false);
+export const PasswordField = forwardRef<ComponentRef<typeof TextInput>, PasswordFieldProps>(
+  function PasswordField(props, ref) {
+    const { colors, minTouch } = useTokens();
+    const [visible, setVisible] = useState(false);
 
-  return (
-    <TextField
-      ref={ref}
-      autoCapitalize="none"
-      autoCorrect={false}
-      {...props}
-      secureTextEntry={!visible}
-      trailing={
-        <Pressable
-          onPress={() => setVisible((current) => !current)}
-          accessibilityRole="button"
-          accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
-          style={{ width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' }}>
-          <Feather name={visible ? 'eye-off' : 'eye'} size={20} color={colors.textMuted} />
-        </Pressable>
-      }
-    />
-  );
-});
+    return (
+      <TextField
+        ref={ref}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...props}
+        secureTextEntry={!visible}
+        trailing={
+          <Pressable
+            onPress={() => setVisible((current) => !current)}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+            style={{
+              width: minTouch,
+              height: minTouch,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Feather name={visible ? 'eye-off' : 'eye'} size={20} color={colors.textSecondary} />
+          </Pressable>
+        }
+      />
+    );
+  }
+);

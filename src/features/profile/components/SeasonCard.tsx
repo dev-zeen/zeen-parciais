@@ -31,10 +31,10 @@ export function SeasonCard({ stats, ranking }: SeasonCardProps) {
           hint={ranking ? variationHint(ranking.variation) : undefined}
           hintTone={
             !ranking || ranking.variation === 0
-              ? 'textMuted'
+              ? 'textSecondary'
               : ranking.variation > 0
-                ? 'positive'
-                : 'negative'
+                ? 'successText'
+                : 'dangerText'
           }
         />
         <StatItem label="Média" value={average.value} hint={average.caption} />
@@ -45,13 +45,13 @@ export function SeasonCard({ stats, ranking }: SeasonCardProps) {
         <StatItem
           label="Maior pontuação"
           value={highest.value}
-          tone={highest.tone === 'positive' ? 'positive' : 'text'}
+          tone={highest.tone === 'successText' ? 'successText' : 'textPrimary'}
           hint={highest.caption}
         />
         <StatItem
           label="Menor pontuação"
           value={lowest.value}
-          tone={lowest.tone === 'negative' ? 'negative' : 'text'}
+          tone={lowest.tone === 'dangerText' ? 'dangerText' : 'textPrimary'}
           hint={lowest.caption}
         />
       </View>

@@ -22,11 +22,11 @@ export function SectionHeader({ title, subtitle, right }: SectionHeaderProps) {
         gap: spacing.xs,
       }}>
       <View style={{ flex: 1 }}>
-        <AppText variant="title" weight="bold" accessibilityRole="header">
+        <AppText variant="title" weight="medium" accessibilityRole="header">
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             {subtitle}
           </AppText>
         ) : null}

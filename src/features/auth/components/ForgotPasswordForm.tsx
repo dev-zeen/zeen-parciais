@@ -102,11 +102,11 @@ export function ForgotPasswordForm({ onDone }: { onDone: (email: string) => void
           gap: spacing.sm,
           padding: spacing.md,
           borderRadius: radius.lg,
-          backgroundColor: colors.infoContainer,
+          backgroundColor: colors.infoSubtle,
         }}
         accessibilityLiveRegion="polite">
-        <Feather name="mail" size={20} color={colors.info} />
-        <AppText variant="body" color="info" style={{ flex: 1 }}>
+        <Feather name="mail" size={20} color={colors.infoText} />
+        <AppText variant="body" color="infoText" style={{ flex: 1 }}>
           Se houver uma conta com {email.trim()}, enviamos um código de 6 dígitos. Confira também a
           caixa de spam.
         </AppText>
@@ -160,7 +160,7 @@ export function ForgotPasswordForm({ onDone }: { onDone: (email: string) => void
           justifyContent: 'center',
           opacity: pressed ? 0.6 : 1,
         })}>
-        <AppText variant="body" weight="bold" color="accent">
+        <AppText variant="body" weight="medium" color="primaryText">
           Enviar outro código
         </AppText>
       </Pressable>

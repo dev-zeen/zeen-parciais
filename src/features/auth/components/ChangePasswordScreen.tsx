@@ -66,7 +66,7 @@ export function ChangePasswordScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
-          <AppText color="textMuted">
+          <AppText color="textSecondary">
             Ao trocar a senha, os outros aparelhos saem da sua conta.
           </AppText>
           <PasswordField

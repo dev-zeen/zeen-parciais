@@ -12,6 +12,7 @@ export const leagueKeys = {
   fixtures: (id: number, round?: number) =>
     ['fantasy-leagues', 'fixtures', id, round ?? 0] as const,
   bracket: (id: number) => ['fantasy-leagues', 'bracket', id] as const,
+  startPlan: (id: number, legs: number) => ['fantasy-leagues', 'start-plan', id, legs] as const,
   search: (q: string) => ['fantasy-leagues', 'search', q] as const,
   invitations: ['fantasy-leagues', 'invitations'] as const,
   requests: ['fantasy-leagues', 'requests'] as const,
@@ -55,6 +56,13 @@ export const useLeagueBracket = (id: number, enabled: boolean) =>
     enabled: id > 0 && enabled,
   });
 
+export const useLeagueStartPlan = (id: number, legs: number, enabled: boolean) =>
+  useQuery({
+    queryKey: leagueKeys.startPlan(id, legs),
+    queryFn: () => leaguesApi.startPlan(id, legs),
+    enabled,
+  });
+
 export const useLeagueSearch = (q: string) =>
   useQuery({
     queryKey: leagueKeys.search(q),
@@ -83,7 +91,7 @@ export const useCreateLeague = () =>
 
 export const useLeagueActions = (id: number) => ({
   edit: useLeagueMutation((edit: LeagueEdit) => leaguesApi.edit(id, edit)),
-  start: useLeagueMutation(() => leaguesApi.start(id)),
+  start: useLeagueMutation((legs?: number) => leaguesApi.start(id, legs)),
   remove: useLeagueMutation(() => leaguesApi.remove(id)),
   leave: useLeagueMutation(() => leaguesApi.leave(id)),
   removeMember: useLeagueMutation((handle: string) => leaguesApi.removeMember(id, handle)),

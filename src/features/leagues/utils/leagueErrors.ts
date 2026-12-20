@@ -9,6 +9,8 @@ const MESSAGES: Record<string, string> = {
   owner_cannot_leave: 'O presidente não sai da liga. Transfira a presidência ou apague a liga.',
   league_started: 'A liga já começou.',
   league_too_small: 'A liga precisa de pelo menos 2 times para começar.',
+  league_rounds_exceed_season: 'Não há rodadas suficientes na temporada para todas as fases da liga.',
+  invalid_league_legs: 'Escolha turno único ou turno e returno.',
   league_not_knockout: 'Essa liga não é de mata-mata.',
   league_closed_to_requests: 'Essa liga só aceita convites.',
   already_member: 'Você já está nessa liga.',

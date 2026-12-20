@@ -43,6 +43,7 @@ export type LineupView = {
   players: LineupPlayerView[];
   reserveIds: number[];
   riskyPlayerIds: number[];
+  luxuryReserveId: number | null;
 };
 
 export type SaveLineupRequest = {
@@ -51,6 +52,7 @@ export type SaveLineupRequest = {
   reserveIds: number[];
   captainId: number;
   viceCaptainId: number;
+  luxuryReserveId?: number | null;
 };
 
 export type TeamRoundHistory = {
@@ -81,6 +83,7 @@ export type TeamRoundView = {
   points: number;
   processed: boolean;
   players: ScoredPlayerView[];
+  luxuryReserveId: number | null;
 };
 
 export type PublicTeamView = {

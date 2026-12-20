@@ -44,8 +44,8 @@ export function CreateLeagueScreen({ format }: { format: LeagueFormat }) {
         contentContainerStyle={{ padding: spacing.sm, gap: spacing.md }}
         keyboardShouldPersistTaps="handled">
         <EmailVerificationCard reason="Confirme seu e-mail para criar a liga." />
-        <AppText color="textMuted">{copy.hint}</AppText>
-        <AppText color="textMuted">
+        <AppText color="textSecondary">{copy.hint}</AppText>
+        <AppText color="textSecondary">
           Quem cria a liga vira o presidente: convida e cuida dos membros.
         </AppText>
         <TextField label="Nome da liga" value={name} onChangeText={setName} maxLength={50} />

@@ -52,7 +52,7 @@ export function LeaguesScreen() {
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
-        style={{ backgroundColor: colors.bg }}
+        style={{ backgroundColor: colors.background }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: spacing.md,
@@ -74,7 +74,7 @@ export function LeaguesScreen() {
             <AppText variant="display" weight="bold" accessibilityRole="header">
               Ligas
             </AppText>
-            <AppText variant="body" color="textMuted">
+            <AppText variant="body" color="textSecondary">
               {all.length === 0
                 ? 'Dispute com os amigos rodada a rodada.'
                 : `${all.length} ${all.length === 1 ? 'liga' : 'ligas'}${presiding ? ` · presidente de ${presiding}` : ''}`}
@@ -89,10 +89,13 @@ export function LeaguesScreen() {
               styles.icon,
               { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 },
             ]}>
-            <Feather name="mail" size={18} color={colors.text} />
+            <Feather name="mail" size={18} color={colors.textPrimary} />
             {pending > 0 ? (
               <View
-                style={[styles.dot, { backgroundColor: colors.brand, borderColor: colors.bg }]}
+                style={[
+                  styles.dot,
+                  { backgroundColor: colors.primary, borderColor: colors.background },
+                ]}
               />
             ) : null}
           </Pressable>
@@ -116,7 +119,7 @@ export function LeaguesScreen() {
               <Feather name="mail" size={18} color={colors.heroAccent} />
             </View>
             <View style={styles.flex}>
-              <AppText variant="body" weight="bold" color="onHero">
+              <AppText variant="body" weight="medium" color="onHero">
                 {pending} {pending === 1 ? 'convite para responder' : 'convites para responder'}
               </AppText>
               <AppText variant="label" color="onHeroMuted">
@@ -136,7 +139,7 @@ export function LeaguesScreen() {
         ) : null}
 
         {leagues.isLoading ? (
-          <AppText color="textMuted">Carregando…</AppText>
+          <AppText color="textSecondary">Carregando…</AppText>
         ) : leagues.isError ? (
           <StateView
             icon="wifi-off"
@@ -152,7 +155,7 @@ export function LeaguesScreen() {
             message="Crie uma liga abaixo e convide os amigos, ou aguarde um convite."
           />
         ) : groups.length === 0 ? (
-          <AppText color="textMuted">Nenhuma das suas ligas tem esse nome.</AppText>
+          <AppText color="textSecondary">Nenhuma das suas ligas tem esse nome.</AppText>
         ) : (
           groups.map((group) => (
             <LeagueGroup key={group.format} format={group.format} leagues={group.leagues} />
@@ -179,7 +182,7 @@ function LeagueGroup({ format, leagues }: { format: LeagueFormat; leagues: Leagu
       <SectionHeader
         title={FORMAT_LABEL[format]}
         right={
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             {leagues.length}
           </AppText>
         }

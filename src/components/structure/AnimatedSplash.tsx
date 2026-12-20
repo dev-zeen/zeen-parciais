@@ -183,7 +183,6 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: fontFor('700'),
     fontSize: 31,
-    fontWeight: '700',
     letterSpacing: -0.5,
     color: SPLASH_TEXT,
   },

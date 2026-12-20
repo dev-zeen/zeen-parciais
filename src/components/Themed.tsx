@@ -21,7 +21,8 @@ type ThemeProps = {
 
 export type TextProps = ThemeProps & React.ComponentProps<typeof DefaultText>;
 export type ViewProps = ThemeProps & React.ComponentProps<typeof DefaultView>;
-export type TouchableOpacityProps = ThemeProps & React.ComponentProps<typeof DefaultTouchableOpacity>;
+export type TouchableOpacityProps = ThemeProps &
+  React.ComponentProps<typeof DefaultTouchableOpacity>;
 
 export function useThemeColor(
   props: { light?: string; dark?: string },
@@ -53,7 +54,14 @@ export function Text(props: TextProps & { className?: string }) {
     ? undefined
     : fontFor(StyleSheet.flatten(style)?.fontWeight);
 
-  return <DefaultText style={[{ color, fontFamily }, style]} {...otherProps} />;
+  // O peso já está no arquivo da fonte. Repassar `fontWeight` faria o Android engrossar a Satoshi
+  // de novo (negrito sintético).
+  return (
+    <DefaultText
+      style={[{ color, fontFamily }, style, fontFamily ? { fontWeight: undefined } : null]}
+      {...otherProps}
+    />
+  );
 }
 
 export function View(props: ViewProps) {

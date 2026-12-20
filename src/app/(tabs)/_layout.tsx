@@ -39,7 +39,7 @@ function androidIcon(outline: IconName, filled: IconName) {
  */
 export default function TabLayout() {
   const { colors } = useTokens();
-  const { hasUnsavedLineup, invitesCount, isBallRolling } = useTabBadges();
+  const { hasUnsavedLineup, invitesCount, isBallRolling, hasAccountPending } = useTabBadges();
   const { isRoundLive } = useRoundLive();
   useMarketCloseReminders();
 
@@ -48,24 +48,24 @@ export default function TabLayout() {
     // iOS 26+, cartão flutuante acima da barra nos demais).
     <View style={{ flex: 1 }}>
       <NativeTabs
-        tintColor={colors.brandText}
+        tintColor={colors.primaryText}
         // Sempre visível: não retrai ao rolar (iOS 26+)
         minimizeBehavior="never"
-        badgeBackgroundColor={colors.negativeFill}
-        badgeTextColor={colors.onNegativeFill}
+        badgeBackgroundColor={colors.danger}
+        badgeTextColor={colors.dangerForeground}
         // Só Android: no iOS 26+ o fundo é do sistema e estas props não têm efeito.
         backgroundColor={Platform.OS === 'android' ? colors.surface : undefined}
-        indicatorColor={colors.brandContainer}
-        rippleColor={colors.brandContainer}
+        indicatorColor={colors.primarySubtle}
+        rippleColor={colors.primarySubtle}
         labelVisibilityMode="labeled"
         iconColor={
           Platform.OS === 'android'
-            ? { default: colors.textMuted, selected: colors.text }
+            ? { default: colors.textSecondary, selected: colors.textPrimary }
             : undefined
         }
         labelStyle={
           Platform.OS === 'android'
-            ? { default: { color: colors.textMuted }, selected: { color: colors.text } }
+            ? { default: { color: colors.textSecondary }, selected: { color: colors.textPrimary } }
             : undefined
         }>
         {renderLivePartialAccessory(isRoundLive)}
@@ -106,12 +106,17 @@ export default function TabLayout() {
           {invitesCount > 0 ? <Badge>{String(invitesCount)}</Badge> : null}
         </Trigger>
 
-        <Trigger name="profile" disableAutomaticContentInsets={manualInsets}>
+        <Trigger
+          name="profile"
+          disableAutomaticContentInsets={manualInsets}
+          accessibilityLabel={hasAccountPending ? 'Perfil, e-mail não confirmado' : undefined}>
           <Icon
             sf={{ default: 'person', selected: 'person.fill' }}
             src={androidIcon('account-outline', 'account')}
           />
           <Label>Perfil</Label>
+          {/* E-mail não confirmado: bloqueia criar liga e aceitar convite */}
+          {hasAccountPending ? <Badge>•</Badge> : null}
         </Trigger>
       </NativeTabs>
       <LivePartialFloating />

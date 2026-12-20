@@ -43,11 +43,12 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
 ## Convenções do projeto
 
 - **UI:**
-  - Cores, espaçamento e raio vêm de `useTokens()` (`src/styles/tokens.ts`). Não fixe hex nem crie paletas.
+  - **Design system:** leia `docs/design-system.md` antes de mexer em UI. Cores, espaçamento e raio vêm de `useTokens()` (`src/styles/tokens.ts`). Não fixe hex nem crie paletas.
+  - **Cores:** laranja (`primary`) só identifica a marca (ação principal, aba ativa, capitão, rodada atual). Significado vem das semânticas: `success` positivo, `danger` negativo, `info` informação, `warning` atenção, `secondary` (roxo) indicador secundário como o reserva de luxo, `neutral` indisponível. Texto colorido usa sempre `<cor>Text`; sobre preenchimento, `<cor>Foreground`; fundo suave, `<cor>Subtle`. Gráficos usam `chart*`. Rode `node scripts/check-contrast.mjs` ao mudar a paleta.
   - Texto com `<AppText variant weight color>`; alertas com `appAlert()`, nunca `Alert` nativo.
   - Telas antigas usam NativeWind e `Themed`; não migre telas fora do escopo.
   - **Pressable:** use sempre o de `@/components/ui/Pressable`. O NativeWind 4 descarta `style` em função (`({ pressed }) => ...`) no Pressable do React Native.
-  - **Fonte:** Nunito em arquivos estáticos (`assets/fonts/Nunito-{Regular,Medium,Bold,Black}.ttf`). O peso vem da família, não do `fontWeight`: use `fontFamilies`/`fontFor(peso)` de `src/styles/tokens.ts` (o `AppText`, o `Themed` e as classes `font-*` já fazem isso). Não use fonte variável: no aparelho o `fontWeight` não escolhe o peso dela.
+  - **Fonte:** Satoshi, a única do app, em arquivos estáticos (`assets/fonts/Satoshi-{Regular,Medium,Bold}.ttf`). Regular é o padrão; Medium para rótulos, títulos de card e botões; Bold só para títulos de tela (`heading`/`display`) e destaques pontuais (pontuação, patrimônio). Não existe peso acima de 700. O peso vem da família, não do `fontWeight`: use `weight` no `AppText` ou `fontFamilies`/`fontFor(peso)` de `src/styles/tokens.ts`, e nunca passe `fontWeight` junto (o Android engrossa de novo). Não use a fonte variável: o padrão dela é o peso 900 e no aparelho o `fontWeight` não troca o peso. O painel admin continua com Nunito.
   - **Escudos:** só da API, via `getClubShield(url)`. Não adicione escudos ao bundle.
   - **Campeonato:** nada fixo de um campeonato (nome, zonas, número de clubes). Tudo vem da temporada ativa na API.
   - **Tutorial:** ao criar, renomear ou reorganizar uma aba ou tela principal, atualize `src/features/onboarding/steps.ts`.

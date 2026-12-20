@@ -7,7 +7,7 @@ export type ProfileStat = {
   label: string;
   value: string;
   caption?: string;
-  tone?: 'positive' | 'negative';
+  tone?: 'successText' | 'dangerText';
 };
 
 export function useProfileOverview() {
@@ -30,13 +30,13 @@ export function useProfileOverview() {
         label: 'Maior pontuação',
         value: points(season.highest?.pontos),
         caption: season.highest ? `Rodada ${season.highest.rodada_id}` : undefined,
-        tone: season.highest ? 'positive' : undefined,
+        tone: season.highest ? 'successText' : undefined,
       },
       {
         label: 'Menor pontuação',
         value: points(season.lowest?.pontos),
         caption: season.lowest ? `Rodada ${season.lowest.rodada_id}` : undefined,
-        tone: season.lowest && season.lowest.pontos < 0 ? 'negative' : undefined,
+        tone: season.lowest && season.lowest.pontos < 0 ? 'dangerText' : undefined,
       },
     ];
   }, [season]);

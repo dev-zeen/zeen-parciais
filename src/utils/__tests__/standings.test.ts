@@ -60,6 +60,25 @@ describe('buildStandings', () => {
   it('sem posição oficial, ordena por pontos e saldo', () => {
     const table = buildStandings([r1, r2]);
     expect(table.map((row) => row.clubId)).toEqual([3, 1, 4, 2]);
+    expect(table.map((row) => row.position)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('sem aproveitamento da API, monta os últimos jogos pelos placares', () => {
+    const table = buildStandings([r1, r2]);
+    expect(table.find((row) => row.clubId === 1)?.form).toEqual(['v', 'e']);
+    expect(table.find((row) => row.clubId === 2)?.form).toEqual(['d', 'd']);
+    expect(table.find((row) => row.clubId === 3)?.form).toEqual(['e', 'v']);
+  });
+
+  it('guarda só os últimos 5 jogos', () => {
+    const rounds = [1, 2, 3, 4, 5, 6].map((n) => round(n, [played(n, 1, 2, n === 1 ? 0 : 1, 0)]));
+    expect(buildStandings(rounds).find((row) => row.clubId === 1)?.form).toEqual([
+      'v',
+      'v',
+      'v',
+      'v',
+      'v',
+    ]);
   });
 
   it('ignora jogos sem placar e partidas repetidas', () => {

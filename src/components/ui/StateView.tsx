@@ -15,17 +15,23 @@ type StateViewProps = {
 };
 
 /** Estado vazio ou de erro, com uma ação opcional. */
-export function StateView({ icon = 'inbox', title, message, actionLabel, onAction }: StateViewProps) {
+export function StateView({
+  icon = 'inbox',
+  title,
+  message,
+  actionLabel,
+  onAction,
+}: StateViewProps) {
   const { colors, spacing, radius, minTouch } = useTokens();
 
   return (
     <View style={{ alignItems: 'center', padding: spacing.lg, gap: spacing.xs }}>
-      <Feather name={icon} size={32} color={colors.textMuted} />
-      <AppText variant="title" weight="bold" align="center">
+      <Feather name={icon} size={32} color={colors.textSecondary} />
+      <AppText variant="title" weight="medium" align="center">
         {title}
       </AppText>
       {message ? (
-        <AppText variant="body" color="textMuted" align="center">
+        <AppText variant="body" color="textSecondary" align="center">
           {message}
         </AppText>
       ) : null}
@@ -41,11 +47,11 @@ export function StateView({ icon = 'inbox', title, message, actionLabel, onActio
             borderRadius: radius.full,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.accentFill,
+            backgroundColor: colors.primary,
             opacity: pressed ? 0.8 : 1,
             overflow: 'hidden',
           })}>
-          <AppText variant="body" weight="bold" color="onAccentFill">
+          <AppText variant="body" weight="medium" color="primaryForeground">
             {actionLabel}
           </AppText>
         </Pressable>

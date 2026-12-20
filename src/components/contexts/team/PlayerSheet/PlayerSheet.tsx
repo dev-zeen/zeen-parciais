@@ -62,7 +62,7 @@ export const PlayerSheet = forwardRef<PlayerSheetRef, PlayerSheetProps>(
     }, []);
 
     return (
-      <BottomSheet ref={sheetRef} onDismissed={handleDismissed}>
+      <BottomSheet ref={sheetRef} size="compact" onDismissed={handleDismissed}>
         {current ? (
           <TeamPlayerCard
             key={current.player.atleta_id}

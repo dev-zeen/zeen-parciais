@@ -36,10 +36,10 @@ export function InvitationsScreen() {
         ) : (
           (invitations.data ?? []).map((invitation) => (
             <Card key={invitation.id} style={{ gap: spacing.xs }}>
-              <AppText variant="title" weight="bold">
+              <AppText variant="title" weight="medium">
                 {invitation.leagueName}
               </AppText>
-              <AppText color="textMuted">Convite de @{invitation.inviter.handle}</AppText>
+              <AppText color="textSecondary">Convite de @{invitation.inviter.handle}</AppText>
               <View style={{ flexDirection: 'row', gap: spacing.xs }}>
                 <View style={{ flex: 1 }}>
                   <PrimaryAction

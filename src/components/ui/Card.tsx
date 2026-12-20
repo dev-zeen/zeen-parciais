@@ -16,7 +16,7 @@ export function Card({ tone = 'surface', padding, style, ...props }: CardProps) 
       {...props}
       style={[
         {
-          backgroundColor: tone === 'alt' ? colors.surfaceAlt : colors.surface,
+          backgroundColor: tone === 'alt' ? colors.surfaceSecondary : colors.surface,
           borderRadius: radius.md,
           padding: padding ?? spacing.sm,
         },

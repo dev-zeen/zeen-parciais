@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import {  Dimensions,  LayoutChangeEvent, Text  } from 'react-native';
+import { Dimensions, LayoutChangeEvent, Text } from 'react-native';
 import { LineChart as RNLineChart } from 'react-native-chart-kit';
 
-import { View, useThemeColor as useThemedColor } from '@/components/Themed';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { View } from '@/components/Themed';
+import { useTokens } from '@/hooks/useTokens';
+import { fontFamilies, withAlpha } from '@/styles/tokens';
 
 type LineChartProps = {
   data: number[];
@@ -13,10 +14,11 @@ type LineChartProps = {
   width?: number;
 };
 
+/** Linha da pontuação: laranja da marca (série principal), área suave e eixos neutros. */
 export function LineChart({ data, labels, height = 100, showGrid = false, width }: LineChartProps) {
-  const colorTheme = useThemeColor();
+  const { colors } = useTokens();
   // Mesma cor do card onde o gráfico fica, para o miolo das bolinhas e os rótulos
-  const surfaceColor = useThemedColor({}, 'background');
+  const surfaceColor = colors.surface;
   const screenWidth = Dimensions.get('window').width;
   const [containerWidth, setContainerWidth] = useState(width || screenWidth - 64);
 
@@ -28,35 +30,36 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
   };
 
   const chartConfig = {
-    backgroundColor: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
-    backgroundGradientFrom: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
-    backgroundGradientTo: colorTheme === 'dark' ? '#111827' : '#F9FAFB',
+    backgroundColor: colors.surface,
+    backgroundGradientFrom: colors.surface,
+    backgroundGradientTo: colors.surface,
     // Fundo transparente: o gráfico herda o fundo do card/tela
     backgroundGradientFromOpacity: 0,
     backgroundGradientToOpacity: 0,
+    // Área sob a linha em laranja translúcido, sumindo até a base
+    fillShadowGradientFrom: colors.chartPrimary,
+    fillShadowGradientFromOpacity: 0.18,
+    fillShadowGradientTo: colors.chartPrimary,
+    fillShadowGradientToOpacity: 0,
     decimalPlaces: 1,
-    color: (opacity = 1) => `rgba(255, 138, 0, ${opacity})`,
-    labelColor: (opacity = 1) => (colorTheme === 'dark' ? `rgba(156, 163, 175, ${opacity})` : `rgba(107, 114, 128, ${opacity})`),
+    color: () => colors.chartPrimary,
+    labelColor: () => colors.textSecondary,
     style: {
       borderRadius: 0,
     },
-    propsForVerticalLabels: {
+    propsForLabels: {
       fontSize: 10,
-      fontWeight: '500',
-    },
-    propsForHorizontalLabels: {
-      fontSize: 10,
-      fontWeight: '500',
+      fontFamily: fontFamilies.regular,
     },
     propsForDots: {
       r: '4',
       strokeWidth: '2',
-      stroke: '#FF8A00',
+      stroke: colors.chartPrimary,
       fill: surfaceColor,
     },
     propsForBackgroundLines: {
       strokeDasharray: '', // solid background lines
-      stroke: colorTheme === 'dark' ? '#374151' : '#E5E7EB',
+      stroke: colors.chartGrid,
       strokeWidth: showGrid ? 1 : 0,
     },
   };
@@ -66,7 +69,7 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
     datasets: [
       {
         data,
-        color: (opacity = 1) => `rgba(255, 138, 0, ${opacity})`,
+        color: (opacity = 1) => withAlpha(colors.chartPrimary, opacity),
         strokeWidth: 2,
       },
     ],
@@ -103,8 +106,9 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
               top: y - 20,
               left: x - 15,
               fontSize: 10,
-              fontWeight: '600',
-              color: colorTheme === 'dark' ? '#FFA940' : '#964B00',
+              fontFamily: fontFamilies.medium,
+              fontVariant: ['tabular-nums'],
+              color: colors.primaryText,
               backgroundColor: surfaceColor,
               paddingHorizontal: 6,
               paddingVertical: 2,

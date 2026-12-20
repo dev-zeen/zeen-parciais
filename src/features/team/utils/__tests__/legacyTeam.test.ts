@@ -59,12 +59,14 @@ describe('legacyTeam', () => {
       players: [player(1, 'ATA'), player(2, 'MEI'), player(3, 'ATA')],
       reserveIds: [3],
       riskyPlayerIds: [],
+      luxuryReserveId: 3,
     };
     const club = toMyClub(team, lineup, [], null, 2);
     expect(club.atletas?.map((item) => item.atleta_id)).toEqual([1, 2]);
     expect(club.reservas?.map((item) => item.atleta_id)).toEqual([3]);
     expect(club.capitao_id).toBe(1);
     expect(club.vice_capitao_id).toBe(2);
+    expect(club.reserva_luxo_id).toBe(3);
     expect(club.esquema_id).toBe(3);
     expect(club.patrimonio).toBe(104);
     expect(club.valor_time).toBe(88);
@@ -89,7 +91,9 @@ describe('legacyTeam', () => {
       reserveIds: [3],
       captainId: 1,
       viceCaptainId: 2,
+      luxuryReserveId: null,
     });
+    expect(toSaveLineupRequest({ ...payload, reserva_luxo_id: 3 }, vice).luxuryReserveId).toBe(3);
   });
 
   it('pairs counted reserves with starters of the same position who did not count', () => {
@@ -101,6 +105,7 @@ describe('legacyTeam', () => {
       armbandPlayerId: 1,
       points: 30,
       processed: false,
+      luxuryReserveId: null,
       players: [
         {
           player: player(1, 'ATA'),

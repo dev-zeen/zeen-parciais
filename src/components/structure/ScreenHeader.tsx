@@ -47,7 +47,7 @@ export function ScreenHeader({ title, subtitle, imageUrl, actions, hideBack }: S
           accessibilityRole="button"
           accessibilityLabel="Voltar"
           style={({ pressed }) => [styles.center, circle, { opacity: pressed ? 0.7 : 1 }]}>
-          <Feather name="chevron-left" size={22} color={colors.text} />
+          <Feather name="chevron-left" size={22} color={colors.textPrimary} />
         </Pressable>
       ) : null}
 
@@ -56,11 +56,11 @@ export function ScreenHeader({ title, subtitle, imageUrl, actions, hideBack }: S
       ) : null}
 
       <View style={{ flex: 1 }}>
-        <AppText variant="title" weight="bold" numberOfLines={1} accessibilityRole="header">
+        <AppText variant="title" weight="medium" numberOfLines={1} accessibilityRole="header">
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="label" color="textMuted" numberOfLines={1}>
+          <AppText variant="label" color="textSecondary" numberOfLines={1}>
             {subtitle}
           </AppText>
         ) : null}
@@ -77,14 +77,14 @@ export function ScreenHeader({ title, subtitle, imageUrl, actions, hideBack }: S
               : action.accessibilityLabel
           }
           style={({ pressed }) => [styles.center, circle, { opacity: pressed ? 0.7 : 1 }]}>
-          <Feather name={action.icon} size={20} color={colors.text} />
+          <Feather name={action.icon} size={20} color={colors.textPrimary} />
           {action.badge ? (
             <View
               style={[
                 styles.badge,
-                { backgroundColor: colors.negativeFill, borderColor: colors.bg },
+                { backgroundColor: colors.danger, borderColor: colors.background },
               ]}>
-              <AppText variant="caption" weight="bold" color="onNegativeFill">
+              <AppText variant="caption" weight="medium" color="dangerForeground">
                 {action.badge > 9 ? '9+' : action.badge}
               </AppText>
             </View>

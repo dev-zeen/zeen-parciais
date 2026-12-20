@@ -19,9 +19,9 @@ const TOAST_TONES: Record<
   NonNullable<ToastProps['type']>,
   { bg: keyof Palette; fg: keyof Palette }
 > = {
-  success: { bg: 'positiveContainer', fg: 'positive' },
-  error: { bg: 'negativeContainer', fg: 'negative' },
-  info: { bg: 'infoContainer', fg: 'info' },
+  success: { bg: 'successSubtle', fg: 'successText' },
+  error: { bg: 'dangerSubtle', fg: 'dangerText' },
+  info: { bg: 'infoSubtle', fg: 'infoText' },
 };
 
 const TOAST_ICONS: Record<NonNullable<ToastProps['type']>, keyof typeof Feather.glyphMap> = {
@@ -93,7 +93,7 @@ export function Toast({ visible, message, type = 'success', onHide, duration = 3
         accessibilityLiveRegion="polite"
         style={[styles.toast, { backgroundColor: colors[tone.bg] }]}>
         <Feather name={TOAST_ICONS[type]} size={20} color={colors[tone.fg]} />
-        <AppText variant="body" weight="bold" color={tone.fg} style={styles.message}>
+        <AppText variant="body" weight="medium" color={tone.fg} style={styles.message}>
           {message}
         </AppText>
       </View>

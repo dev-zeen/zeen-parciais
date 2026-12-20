@@ -30,7 +30,10 @@ export function SegmentedControl<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: colors.surfaceAlt, borderRadius: radius.full }]}>
+      style={[
+        styles.track,
+        { backgroundColor: colors.surfaceSecondary, borderRadius: radius.full },
+      ]}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -53,8 +56,8 @@ export function SegmentedControl<T extends string>({
             ]}>
             <AppText
               variant="label"
-              weight={selected ? 'bold' : 'medium'}
-              color={selected ? 'brandText' : 'textMuted'}
+              weight={selected ? 'medium' : 'regular'}
+              color={selected ? 'primaryText' : 'textSecondary'}
               numberOfLines={1}>
               {option.label}
             </AppText>
@@ -69,7 +72,7 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', padding: 4, gap: 2 },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   selected: {
-    shadowColor: '#000',
+    shadowColor: '#0A0E16',
     shadowOpacity: 0.08,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },

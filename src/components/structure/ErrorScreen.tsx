@@ -2,7 +2,7 @@ import { TouchableOpacity } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useTokens } from '@/hooks/useTokens';
 
 type ErrorScreenProps = {
   message?: string;
@@ -13,30 +13,29 @@ export function ErrorScreen({
   message = 'Algo deu errado. Tente novamente.',
   onRetry,
 }: ErrorScreenProps) {
-  const colorTheme = useThemeColor();
+  const { colors, radius } = useTokens();
 
   return (
     <SafeAreaViewContainer edges={['top']}>
       <View
-        className={`flex-1 items-center justify-center px-8 ${
-          colorTheme === 'dark' ? 'bg-dark' : 'bg-light'
-        }`}
-        style={{ gap: 16 }}>
-        <Text
-          className="text-base font-medium text-center"
-          style={{ color: colorTheme === 'dark' ? '#d1d5db' : '#374151' }}>
+        className="flex-1 items-center justify-center px-8"
+        style={{
+          backgroundColor: colors.background,
+          gap: 16,
+        }}>
+        <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
           {message}
         </Text>
         {onRetry && (
           <TouchableOpacity
             onPress={onRetry}
             style={{
-              backgroundColor: '#FF8A00',
+              backgroundColor: colors.primary,
               paddingHorizontal: 24,
-              paddingVertical: 10,
-              borderRadius: 8,
+              paddingVertical: 12,
+              borderRadius: radius.full,
             }}>
-            <Text className="text-sm font-semibold" style={{ color: '#fff' }}>
+            <Text className="text-sm font-medium" style={{ color: colors.primaryForeground }}>
               Tentar novamente
             </Text>
           </TouchableOpacity>

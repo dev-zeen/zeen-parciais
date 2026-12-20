@@ -51,25 +51,25 @@ export function CreateLeagueCard() {
                 gap: spacing.sm,
                 padding: spacing.xs,
                 borderRadius: radius.md,
-                backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
+                backgroundColor: pressed ? colors.surfaceSecondary : 'transparent',
               },
             ]}>
             <View
               style={[
                 styles.icon,
-                { backgroundColor: colors.surfaceAlt, borderRadius: radius.md },
+                { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md },
               ]}>
-              <Feather name={FORMAT_ICON[option.format]} size={18} color={colors.text} />
+              <Feather name={FORMAT_ICON[option.format]} size={18} color={colors.textPrimary} />
             </View>
             <View style={styles.flex}>
-              <AppText variant="body" weight="bold">
+              <AppText variant="body" weight="medium">
                 {FORMAT_LABEL[option.format]}
               </AppText>
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 {option.description}
               </AppText>
             </View>
-            <Feather name="plus" size={18} color={colors.brandText} />
+            <Feather name="plus" size={18} color={colors.primaryText} />
           </Pressable>
         </View>
       ))}

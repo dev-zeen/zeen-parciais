@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { onGetEqualLineups } from '@/components/contexts/team/_team.helpers';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useGetMyClub } from '@/queries/club.query';
+import { useAuth } from '@/features/auth';
 import { useMyInvitations } from '@/features/leagues';
 import useTeamLineupStore from '@/store/useTeamLineupStore';
 
@@ -27,5 +28,9 @@ export function useTabBadges() {
 
   const invitesCount = (invites ?? []).filter((invite) => invite.status === 'PENDING').length;
 
-  return { hasUnsavedLineup, invitesCount, isBallRolling };
+  // Criar liga e aceitar convite exigem e-mail confirmado: a pendência aparece no Perfil.
+  const { user } = useAuth();
+  const hasAccountPending = !!user && !user.emailVerified;
+
+  return { hasUnsavedLineup, invitesCount, isBallRolling, hasAccountPending };
 }

@@ -68,7 +68,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
         <StatItem
           label="Projeção"
           value={numberToString(projection.projected)}
-          tone="accent"
+          tone="primaryText"
           hint={captain ? 'capitão ×2' : 'sem capitão'}
         />
         <StatItem label="Em casa" value={String(projection.home)} />
@@ -87,15 +87,15 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
           style={[
             styles.alert,
             styles.alertRow,
-            { backgroundColor: colors.accentContainer, borderRadius: radius.md },
+            { backgroundColor: colors.primarySubtle, borderRadius: radius.md },
           ]}>
-          <Feather name="award" size={16} color={colors.accent} />
+          <Feather name="award" size={16} color={colors.primaryText} />
           <View style={{ flex: 1 }}>
-            <AppText variant="body" weight="bold" numberOfLines={1}>
+            <AppText variant="body" weight="medium" numberOfLines={1}>
               {isSuggestedCaptain ? 'Capitão certo' : 'Capitão sugerido'}:{' '}
               {suggestion.player.apelido}
             </AppText>
-            <AppText variant="label" color="textMuted" numberOfLines={1}>
+            <AppText variant="label" color="textSecondary" numberOfLines={1}>
               Maior projeção do time: {numberToString(suggestion.projected)} pts (×2 ={' '}
               {numberToString(suggestion.projected * CAPTAIN_MULTIPLIER)})
             </AppText>
@@ -110,11 +110,11 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
                 {
                   minHeight: minTouch,
                   borderRadius: radius.full,
-                  backgroundColor: colors.accentFill,
+                  backgroundColor: colors.primary,
                   opacity: pressed ? 0.75 : 1,
                 },
               ]}>
-              <AppText variant="body" weight="bold" color="onAccentFill">
+              <AppText variant="body" weight="medium" color="primaryForeground">
                 Escolher
               </AppText>
             </Pressable>
@@ -123,7 +123,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
       ) : null}
 
       {projection.withoutMatch > 0 ? (
-        <AppText variant="label" color="warning">
+        <AppText variant="label" color="warningText">
           {projection.withoutMatch === 1
             ? '1 titular é de um clube que não joga nesta rodada.'
             : `${projection.withoutMatch} titulares são de clubes que não jogam nesta rodada.`}
@@ -134,11 +134,11 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
         <View
           style={[
             styles.alert,
-            { backgroundColor: colors.warningContainer, borderRadius: radius.md, gap: spacing.xs },
+            { backgroundColor: colors.warningSubtle, borderRadius: radius.md, gap: spacing.xs },
           ]}>
           <View style={styles.alertHeader}>
-            <Feather name="alert-triangle" size={16} color={colors.warning} />
-            <AppText variant="body" weight="bold" style={{ flex: 1 }}>
+            <Feather name="alert-triangle" size={16} color={colors.warningText} />
+            <AppText variant="body" weight="medium" style={{ flex: 1 }}>
               {projection.unlikely.length === 1
                 ? '1 titular pode não jogar'
                 : `${projection.unlikely.length} titulares podem não jogar`}
@@ -151,7 +151,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
                 <AppText variant="body" weight="medium" numberOfLines={1}>
                   {player.apelido}
                 </AppText>
-                <AppText variant="label" color="textMuted" numberOfLines={1}>
+                <AppText variant="label" color="textSecondary" numberOfLines={1}>
                   {OBJECT_STATUS_MARKET_PLAYER[player.status_id]?.name ?? 'Sem status'}
                 </AppText>
               </View>
@@ -165,11 +165,11 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
                   {
                     minHeight: minTouch,
                     borderRadius: radius.full,
-                    backgroundColor: colors.accentFill,
+                    backgroundColor: colors.primary,
                     opacity: pressed ? 0.75 : 1,
                   },
                 ]}>
-                <AppText variant="body" weight="bold" color="onAccentFill">
+                <AppText variant="body" weight="medium" color="primaryForeground">
                   Trocar
                 </AppText>
               </Pressable>

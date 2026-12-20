@@ -43,7 +43,7 @@ export interface PlayerClub extends FullPlayer {
 const signed = (value: number) => `${value >= 0 ? '+' : '−'}${formatPoints(Math.abs(value))}`;
 
 const toneOf = (value?: number): keyof Palette =>
-  value == null || value === 0 ? 'textMuted' : value > 0 ? 'positive' : 'negative';
+  value == null || value === 0 ? 'textSecondary' : value > 0 ? 'successText' : 'dangerText';
 
 /**
  * Desempenho de um adversário. Ordem pensada para acompanhar a liga: temporada (acumulado,
@@ -146,7 +146,11 @@ export default function ClubScreen() {
     return compareLineups(
       onUpdateTeamWithSubstitutedPlayers(myTeamInRound, mySubstitutions).playersUpdated,
       onUpdateTeamWithSubstitutedPlayers(team, substitutions).playersUpdated,
-      onGetEffectiveCaptain(myTeamInRound.capitao_id, mySubstitutions, myTeamInRound.vice_capitao_id),
+      onGetEffectiveCaptain(
+        myTeamInRound.capitao_id,
+        mySubstitutions,
+        myTeamInRound.vice_capitao_id
+      ),
       onGetEffectiveCaptain(team.capitao_id, substitutions, team.vice_capitao_id),
       pointsOf
     );
@@ -210,7 +214,7 @@ export default function ClubScreen() {
           <LeagueSummaryCard
             title={`Rodada ${round} · ao vivo`}
             stats={[
-              { label: 'Parcial', value: formatPoints(partial.partialScore), tone: 'accent' },
+              { label: 'Parcial', value: formatPoints(partial.partialScore), tone: 'primaryText' },
               { label: 'Pontuados', value: `${partial.playersHaveAlreadyPlayed ?? 0}/12` },
               { label: 'Acumulado', value: formatPoints(partial.totalPartialScore) },
             ]}
@@ -220,15 +224,19 @@ export default function ClubScreen() {
         {/* Temporada: acumulado, média e histórico juntos */}
         {marketRound > 1 ? (
           <Card padding={spacing.md} style={{ gap: spacing.md }}>
-            <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+            <AppText
+              variant="label"
+              weight="medium"
+              color="textSecondary"
+              accessibilityRole="header">
               TEMPORADA
             </AppText>
             {season.isLoading && season.played.length === 0 ? (
-              <AppText variant="body" color="textMuted">
+              <AppText variant="body" color="textSecondary">
                 Carregando as rodadas...
               </AppText>
             ) : season.played.length === 0 ? (
-              <AppText variant="body" color="textMuted">
+              <AppText variant="body" color="textSecondary">
                 Este time ainda não pontuou em nenhuma rodada encerrada.
               </AppText>
             ) : (
@@ -274,15 +282,15 @@ export default function ClubScreen() {
                   ]}>
                   <View style={[styles.row, { justifyContent: 'space-between' }]}>
                     <View style={[styles.row, { gap: spacing.xs }]}>
-                      <AppText variant="title" weight="bold">
+                      <AppText variant="title" weight="medium">
                         Rodada {round}
                       </AppText>
                       {round === latestRound ? (
-                        <Badge label={isLiveRound ? 'Ao vivo' : 'Mais recente'} tone="accent" />
+                        <Badge label={isLiveRound ? 'Ao vivo' : 'Mais recente'} tone="primary" />
                       ) : null}
-                      {isBest ? <Badge label="Melhor" tone="positive" /> : null}
+                      {isBest ? <Badge label="Melhor" tone="success" /> : null}
                     </View>
-                    <AppText variant="title" weight="bold">
+                    <AppText variant="title" weight="medium">
                       {isLiveRound
                         ? formatPoints(partial.partialScore)
                         : roundPoints != null
@@ -302,7 +310,7 @@ export default function ClubScreen() {
                           {signed(vsPrevious)} vs rodada {round - 1}
                         </AppText>
                       ) : null}
-                      <AppText variant="label" color="textMuted">
+                      <AppText variant="label" color="textSecondary">
                         acumulado {formatPoints(selected?.cumulative)}
                       </AppText>
                     </View>
@@ -310,16 +318,16 @@ export default function ClubScreen() {
                 </View>
 
                 <View style={[styles.row, { gap: spacing.md }]}>
-                  <AppText variant="caption" color="textMuted">
+                  <AppText variant="caption" color="textSecondary">
                     Melhor{' '}
-                    <AppText variant="caption" weight="bold" color="positive">
+                    <AppText variant="caption" weight="medium" color="successText">
                       {formatPoints(season.best?.points)}
                     </AppText>{' '}
                     (rodada {season.best?.round})
                   </AppText>
-                  <AppText variant="caption" color="textMuted">
+                  <AppText variant="caption" color="textSecondary">
                     Pior{' '}
-                    <AppText variant="caption" weight="bold">
+                    <AppText variant="caption" weight="medium">
                       {formatPoints(season.worst?.points)}
                     </AppText>{' '}
                     (rodada {season.worst?.round})
@@ -333,7 +341,11 @@ export default function ClubScreen() {
         {/* Confronto direto com o seu time */}
         {headToHead ? (
           <Card padding={spacing.md} style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+            <AppText
+              variant="label"
+              weight="medium"
+              color="textSecondary"
+              accessibilityRole="header">
               VOCÊ × ESTE TIME
             </AppText>
             <AppText variant="body">
@@ -344,8 +356,10 @@ export default function ClubScreen() {
                   Você está{' '}
                   <AppText
                     variant="body"
-                    weight="bold"
-                    color={headToHead.myTotal > headToHead.theirTotal ? 'positive' : 'negative'}>
+                    weight="medium"
+                    color={
+                      headToHead.myTotal > headToHead.theirTotal ? 'successText' : 'dangerText'
+                    }>
                     {formatPoints(Math.abs(headToHead.myTotal - headToHead.theirTotal))}{' '}
                     {headToHead.myTotal > headToHead.theirTotal ? 'à frente' : 'atrás'}
                   </AppText>{' '}
@@ -388,10 +402,10 @@ export default function ClubScreen() {
             onPress={() => setSelectedRound(round - 1)}
           />
           <View style={{ alignItems: 'center' }}>
-            <AppText variant="caption" weight="bold" color="textMuted">
+            <AppText variant="caption" weight="medium" color="textSecondary">
               ESCALAÇÃO
             </AppText>
-            <AppText variant="title" weight="bold">
+            <AppText variant="title" weight="medium">
               Rodada {round}
             </AppText>
           </View>
@@ -425,15 +439,15 @@ export default function ClubScreen() {
           </View>
         ) : (
           <Card padding={spacing.md} style={[styles.row, { gap: spacing.sm }]}>
-            <Feather name="slash" size={18} color={colors.textMuted} />
-            <AppText variant="body" color="textMuted" style={{ flex: 1 }}>
+            <Feather name="slash" size={18} color={colors.textSecondary} />
+            <AppText variant="body" color="textSecondary" style={{ flex: 1 }}>
               O time não escalou na rodada {round}.
             </AppText>
           </Card>
         )}
 
         {!isLiveRound && team.patrimonio != null ? (
-          <AppText variant="caption" color="textMuted" align="center">
+          <AppText variant="caption" color="textSecondary" align="center">
             Patrimônio na rodada {round}: Z$ {formatPoints(team.patrimonio)}
           </AppText>
         ) : null}
@@ -471,7 +485,7 @@ function RoundStep({
           opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
         },
       ]}>
-      <Feather name={icon} size={20} color={colors.text} />
+      <Feather name={icon} size={20} color={colors.textPrimary} />
     </Pressable>
   );
 }
@@ -480,7 +494,7 @@ function Metric({
   label,
   value,
   hint,
-  hintTone = 'textMuted',
+  hintTone = 'textSecondary',
   large,
 }: {
   label: string;
@@ -494,10 +508,10 @@ function Metric({
       style={{ flex: 1 }}
       accessible
       accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ''}`}>
-      <AppText variant="label" color="textMuted" numberOfLines={1}>
+      <AppText variant="label" color="textSecondary" numberOfLines={1}>
         {label}
       </AppText>
-      <AppText variant={large ? 'heading' : 'title'} weight="bold">
+      <AppText variant={large ? 'heading' : 'title'} weight={large ? 'bold' : 'medium'}>
         {value}
       </AppText>
       {hint ? (

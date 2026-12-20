@@ -66,7 +66,7 @@ export function AddPlayerButton({
       <View style={[styles.name, { backgroundColor: field.chipBg }]}>
         <AppText
           variant="caption"
-          weight="bold"
+          weight="medium"
           color={field.chipText}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}>

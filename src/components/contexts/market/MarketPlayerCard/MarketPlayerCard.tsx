@@ -72,10 +72,10 @@ export function MarketPlayerCard({
         : 'Comprar';
 
   const button = disabled
-    ? { bg: colors.surfaceAlt, fg: colors.textMuted, icon: 'slash' as const }
+    ? { bg: colors.surfaceSecondary, fg: colors.textSecondary, icon: 'slash' as const }
     : isSellPlayer
-      ? { bg: colors.negativeContainer, fg: colors.negative, icon: 'minus' as const }
-      : { bg: colors.accentFill, fg: colors.onAccentFill, icon: 'plus' as const };
+      ? { bg: colors.dangerSubtle, fg: colors.dangerText, icon: 'minus' as const }
+      : { bg: colors.primary, fg: colors.primaryForeground, icon: 'plus' as const };
 
   const opponent = matchInfo?.opponent;
   const minToValorize = insight?.minToValorize;
@@ -88,19 +88,19 @@ export function MarketPlayerCard({
       style={[
         styles.card,
         {
-          backgroundColor: isCompared ? colors.warningContainer : colors.surface,
+          backgroundColor: isCompared ? colors.warningSubtle : colors.surface,
           borderRadius: radius.md,
           borderColor: isCompared
-            ? colors.warning
+            ? colors.warningText
             : isSellPlayer
-              ? colors.accentFill
+              ? colors.primary
               : 'transparent',
         },
       ]}>
       <View>
         <Image
           source={{ uri: player.foto?.replace('FORMATO', '140x140') }}
-          style={[styles.photo, { backgroundColor: colors.surfaceAlt }]}
+          style={[styles.photo, { backgroundColor: colors.surfaceSecondary }]}
           accessible={false}
         />
         {status ? (
@@ -122,11 +122,11 @@ export function MarketPlayerCard({
 
       <View style={styles.info}>
         <View style={styles.titleRow}>
-          <AppText variant="title" weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <AppText variant="title" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
             {player.apelido_abreviado}
           </AppText>
           {isSellPlayer ? (
-            <AppText variant="caption" weight="bold" color="accent">
+            <AppText variant="caption" weight="medium" color="primaryText">
               NO TIME
             </AppText>
           ) : null}
@@ -140,21 +140,21 @@ export function MarketPlayerCard({
               ? `, joga ${matchInfo.isHome ? 'em casa' : 'fora'} contra ${opponent?.nome ?? 'adversário'}`
               : ''
           }`}>
-          <AppText variant="label" weight="bold" color="textMuted">
+          <AppText variant="label" weight="medium" color="textSecondary">
             {position}
           </AppText>
-          <AppText variant="label" color="textMuted" numberOfLines={1}>
+          <AppText variant="label" color="textSecondary" numberOfLines={1}>
             {club?.abreviacao}
           </AppText>
           {matchInfo ? (
             <>
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 {matchInfo.isHome ? 'vs' : '@'}
               </AppText>
               {opponent?.escudos?.['30x30'] ? (
                 <Image source={getClubShield(opponent.escudos['30x30'])} style={styles.shield} />
               ) : null}
-              <AppText variant="label" color="textMuted" numberOfLines={1}>
+              <AppText variant="label" color="textSecondary" numberOfLines={1}>
                 {opponent?.abreviacao}
               </AppText>
             </>
@@ -166,7 +166,13 @@ export function MarketPlayerCard({
           <Stat
             label="Últ"
             value={numberToString(player.pontos_num)}
-            tone={player.pontos_num > 0 ? 'positive' : player.pontos_num < 0 ? 'negative' : 'text'}
+            tone={
+              player.pontos_num > 0
+                ? 'successText'
+                : player.pontos_num < 0
+                  ? 'dangerText'
+                  : 'textPrimary'
+            }
           />
           <Stat
             label="Mín"
@@ -180,7 +186,7 @@ export function MarketPlayerCard({
       </View>
 
       <View style={styles.side}>
-        <AppText variant="title" weight="bold" numberOfLines={1}>
+        <AppText variant="title" weight="medium" numberOfLines={1}>
           {price}
         </AppText>
         <Pressable
@@ -204,7 +210,7 @@ export function MarketPlayerCard({
             },
           ]}>
           <Feather name={button.icon} size={14} color={button.fg} />
-          <AppText variant="label" weight="bold" color={button.fg} numberOfLines={1}>
+          <AppText variant="label" weight="medium" color={button.fg} numberOfLines={1}>
             {actionLabel}
           </AppText>
         </Pressable>
@@ -216,12 +222,12 @@ export function MarketPlayerCard({
 function Stat({
   label,
   value,
-  tone = 'text',
+  tone = 'textPrimary',
   accessibleLabel,
 }: {
   label: string;
   value: string;
-  tone?: 'text' | 'positive' | 'negative';
+  tone?: 'textPrimary' | 'successText' | 'dangerText';
   accessibleLabel?: string;
 }) {
   return (
@@ -229,10 +235,10 @@ function Stat({
       style={styles.stat}
       accessible
       accessibilityLabel={`${accessibleLabel ?? label}: ${value}`}>
-      <AppText variant="caption" color="textMuted">
+      <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
-      <AppText variant="label" weight="bold" color={tone}>
+      <AppText variant="label" weight="medium" color={tone}>
         {value}
       </AppText>
     </View>

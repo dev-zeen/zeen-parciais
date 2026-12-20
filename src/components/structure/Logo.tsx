@@ -30,7 +30,7 @@ export function Logo({ variant = 'with-name', size = 40, onHero = false }: LogoP
       : markXml(
           onHero
             ? [colors.heroAccent, colors.heroAccent, colors.heroAccent]
-            : [colors.brand, colors.brand, colors.brand]
+            : [colors.primary, colors.primary, colors.primary]
         );
 
   if (variant === 'icon-only') return <SvgXml xml={mark} width={width} height={size} />;
@@ -42,7 +42,7 @@ export function Logo({ variant = 'with-name', size = 40, onHero = false }: LogoP
       accessibilityRole="image"
       accessibilityLabel="Fantasy BR">
       <SvgXml xml={mark} width={width} height={size} />
-      <AppText variant="display" weight="bold" color={onHero ? 'heroAccent' : 'accent'}>
+      <AppText variant="display" weight="bold" color={onHero ? 'heroAccent' : 'primaryText'}>
         Fantasy BR
       </AppText>
     </View>

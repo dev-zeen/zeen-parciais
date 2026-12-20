@@ -53,18 +53,25 @@ export function MarketToolbar({
             {
               minHeight: minTouch,
               borderRadius: radius.full,
-              backgroundColor: activeCount ? colors.accentContainer : colors.surfaceAlt,
-              borderColor: activeCount ? colors.accentFill : 'transparent',
+              backgroundColor: activeCount ? colors.primarySubtle : colors.surfaceSecondary,
+              borderColor: activeCount ? colors.primary : 'transparent',
               opacity: pressed ? 0.75 : 1,
             },
           ]}>
-          <Feather name="sliders" size={16} color={activeCount ? colors.accent : colors.text} />
-          <AppText variant="body" weight="bold" color={activeCount ? 'accent' : 'text'}>
+          <Feather
+            name="sliders"
+            size={16}
+            color={activeCount ? colors.primaryText : colors.textPrimary}
+          />
+          <AppText
+            variant="body"
+            weight="medium"
+            color={activeCount ? 'primaryText' : 'textPrimary'}>
             Filtros
           </AppText>
           {activeCount ? (
-            <View style={[styles.count, { backgroundColor: colors.accentFill }]}>
-              <AppText variant="caption" weight="bold" color="onAccentFill">
+            <View style={[styles.count, { backgroundColor: colors.primary }]}>
+              <AppText variant="caption" weight="medium" color="primaryForeground">
                 {activeCount}
               </AppText>
             </View>
@@ -114,11 +121,15 @@ export function MarketToolbar({
               <AppText variant="label" weight="medium" numberOfLines={1}>
                 {chip.label}
               </AppText>
-              <Feather name="x" size={14} color={colors.textMuted} />
+              <Feather name="x" size={14} color={colors.textSecondary} />
             </Pressable>
           ))}
           <Pressable onPress={onClearAll} accessibilityRole="button" hitSlop={10}>
-            <AppText variant="label" weight="bold" color="accent" style={{ paddingVertical: 6 }}>
+            <AppText
+              variant="label"
+              weight="medium"
+              color="primaryText"
+              style={{ paddingVertical: 6 }}>
               Limpar tudo
             </AppText>
           </Pressable>

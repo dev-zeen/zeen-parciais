@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { Text, View } from '@/components/Themed';
 import { BarChart } from '@/components/charts/BarChart';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
-import { useThemeColor } from '@/hooks/useThemeColor';
 import { PlayerHistoryStats } from '@/models/Player';
 import { numberToString } from '@/utils/parseTo';
 import { useTokens } from '@/hooks/useTokens';
@@ -16,7 +15,6 @@ type PlayerStatsViewProps = {
 
 export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
   const { colors: tk } = useTokens();
-  const colorTheme = useThemeColor();
 
   const processedStats = useMemo(() => {
     if (!stats || stats.length === 0) {
@@ -50,7 +48,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center p-8">
-        <Text className="text-base" style={{ color: tk.textMuted }}>
+        <Text className="text-base" style={{ color: tk.textSecondary }}>
           Carregando estatísticas...
         </Text>
       </View>
@@ -60,8 +58,8 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
   if (!stats || stats.length === 0) {
     return (
       <View className="flex-1 items-center justify-center p-8">
-        <Feather name="bar-chart-2" size={48} color={tk.textMuted} />
-        <Text className="text-base mt-4 text-center" style={{ color: tk.textMuted }}>
+        <Feather name="bar-chart-2" size={48} color={tk.textSecondary} />
+        <Text className="text-base mt-4 text-center" style={{ color: tk.textSecondary }}>
           Nenhuma estatística disponível
         </Text>
       </View>
@@ -74,7 +72,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
       <View
         className="items-center justify-center"
         style={{ gap: 4, backgroundColor: 'transparent' }}>
-        <Feather name="trending-up" size={24} color={tk.accent} />
+        <Feather name="trending-up" size={24} color={tk.primaryText} />
         <Text className="text-lg font-bold">Estatísticas por Rodada</Text>
       </View>
 
@@ -89,93 +87,85 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
               borderBottomWidth: 1,
               borderBottomColor: tk.border,
             }}>
-            <Feather name="activity" size={16} color={tk.accent} />
-            <Text className="text-sm font-semibold">Resumo de Desempenho</Text>
+            <Feather name="activity" size={16} color={tk.primaryText} />
+            <Text className="text-sm font-medium">Resumo de Desempenho</Text>
           </View>
 
           <View
             className="flex-row flex-wrap justify-between"
             style={{ gap: 8, backgroundColor: 'transparent' }}>
             <View
-              className={`flex-1 min-w-[45%] p-3 rounded-lg ${
-                colorTheme === 'dark' ? 'bg-green-900/30' : 'bg-green-50'
-              }`}
-              style={{
-                borderWidth: 1,
-                borderColor: tk.positiveContainer,
-              }}>
+              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              style={{ backgroundColor: tk.successSubtle }}>
               <View
                 className="flex-row items-center justify-between"
                 style={{ backgroundColor: 'transparent' }}>
-                <Text className="text-xs font-medium" style={{ color: tk.positive }}>
+                <Text className="text-xs font-medium" style={{ color: tk.successText }}>
                   Melhor
                 </Text>
-                <Feather name="arrow-up" size={14} color={tk.positive} />
+                <Feather name="arrow-up" size={14} color={tk.successText} />
               </View>
-              <Text className="text-xl font-bold mt-1" style={{ color: tk.positive }}>
+              <Text
+                className="text-xl font-bold mt-1"
+                numberOfLines={1}
+                style={{ color: tk.successText }}>
                 {numberToString(processedStats.bestScore)}
               </Text>
             </View>
 
             <View
-              className={`flex-1 min-w-[45%] p-3 rounded-lg ${
-                colorTheme === 'dark' ? 'bg-red-900/30' : 'bg-red-50'
-              }`}
-              style={{
-                borderWidth: 1,
-                borderColor: tk.negativeContainer,
-              }}>
+              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              style={{ backgroundColor: tk.dangerSubtle }}>
               <View
                 className="flex-row items-center justify-between"
                 style={{ backgroundColor: 'transparent' }}>
-                <Text className="text-xs font-medium" style={{ color: tk.negative }}>
+                <Text className="text-xs font-medium" style={{ color: tk.dangerText }}>
                   Pior
                 </Text>
-                <Feather name="arrow-down" size={14} color={tk.negative} />
+                <Feather name="arrow-down" size={14} color={tk.dangerText} />
               </View>
-              <Text className="text-xl font-bold mt-1" style={{ color: tk.negative }}>
+              <Text
+                className="text-xl font-bold mt-1"
+                numberOfLines={1}
+                style={{ color: tk.dangerText }}>
                 {numberToString(processedStats.worstScore)}
               </Text>
             </View>
 
             <View
-              className={`flex-1 min-w-[45%] p-3 rounded-lg ${
-                colorTheme === 'dark' ? 'bg-blue-900/30' : 'bg-blue-50'
-              }`}
-              style={{
-                borderWidth: 1,
-                borderColor: tk.accent,
-              }}>
+              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              style={{ backgroundColor: tk.primarySubtle }}>
               <View
                 className="flex-row items-center justify-between"
                 style={{ backgroundColor: 'transparent' }}>
-                <Text className="text-xs font-medium" style={{ color: tk.accent }}>
+                <Text className="text-xs font-medium" style={{ color: tk.primaryText }}>
                   Total
                 </Text>
-                <Feather name="award" size={14} color={tk.accent} />
+                <Feather name="award" size={14} color={tk.primaryText} />
               </View>
-              <Text className="text-xl font-bold mt-1" style={{ color: tk.accent }}>
+              <Text
+                className="text-xl font-bold mt-1"
+                numberOfLines={1}
+                style={{ color: tk.primaryText }}>
                 {numberToString(processedStats.totalPoints)}
               </Text>
             </View>
 
             <View
-              className={`flex-1 min-w-[45%] p-3 rounded-lg ${
-                colorTheme === 'dark' ? 'bg-purple-900/30' : 'bg-purple-50'
-              }`}
-              style={{
-                borderWidth: 1,
-                borderColor: tk.infoContainer,
-              }}>
+              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              style={{ backgroundColor: tk.secondarySubtle }}>
               <View
                 className="flex-row items-center justify-between"
                 style={{ backgroundColor: 'transparent' }}>
-                <Text className="text-xs font-medium" style={{ color: tk.info }}>
+                <Text className="text-xs font-medium" style={{ color: tk.secondaryText }}>
                   Jogos
                 </Text>
-                <Feather name="check-circle" size={14} color={tk.info} />
+                <Feather name="check-circle" size={14} color={tk.secondaryText} />
               </View>
-              <Text className="text-xl font-bold mt-1" style={{ color: tk.info }}>
+              <Text
+                className="text-xl font-bold mt-1"
+                numberOfLines={1}
+                style={{ color: tk.secondaryText }}>
                 {processedStats.gamesPlayed}/{processedStats.totalRounds}
               </Text>
             </View>
@@ -190,8 +180,8 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
             <View
               className="flex-row items-center"
               style={{ gap: 6, backgroundColor: 'transparent' }}>
-              <Feather name="bar-chart-2" size={16} color={tk.accent} />
-              <Text className="text-sm font-semibold">Pontos por Rodada</Text>
+              <Feather name="bar-chart-2" size={16} color={tk.primaryText} />
+              <Text className="text-sm font-medium">Pontos por Rodada</Text>
             </View>
             <BarChart
               data={processedStats.chartData}
@@ -208,8 +198,8 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
           <View
             className="flex-row items-center"
             style={{ gap: 6, backgroundColor: 'transparent' }}>
-            <Feather name="list" size={16} color={tk.accent} />
-            <Text className="text-sm font-semibold">Rodadas Detalhadas</Text>
+            <Feather name="list" size={16} color={tk.primaryText} />
+            <Text className="text-sm font-medium">Rodadas Detalhadas</Text>
           </View>
 
           <View style={{ gap: 8, backgroundColor: 'transparent' }}>
@@ -221,55 +211,49 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
               return (
                 <View
                   key={`round-${stat.rodada_id}`}
-                  className={`flex-row items-center justify-between p-3 rounded-lg ${
-                    colorTheme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-50'
-                  }`}
-                  style={{
-                    borderWidth: 1,
-                    borderColor: tk.border,
-                  }}>
+                  className="flex-row items-center justify-between p-3 rounded-xl"
+                  style={{ backgroundColor: tk.surfaceSecondary }}>
                   <View
                     className="flex-row items-center"
                     style={{ gap: 10, backgroundColor: 'transparent' }}>
                     <View
-                      className={`w-10 h-10 rounded-full items-center justify-center ${
-                        hasData
-                          ? isPositive
-                            ? 'bg-green-500/20'
-                            : isNegative
-                              ? 'bg-red-500/20'
-                              : 'bg-gray-500/20'
-                          : 'bg-gray-500/20'
-                      }`}>
+                      className="w-10 h-10 rounded-full items-center justify-center"
+                      style={{
+                        backgroundColor: isPositive
+                          ? tk.successSubtle
+                          : isNegative
+                            ? tk.dangerSubtle
+                            : tk.neutralSubtle,
+                      }}>
                       <Text
-                        className="text-xs font-bold"
+                        className="text-xs font-medium"
                         style={{
                           color: hasData
                             ? isPositive
-                              ? tk.positive
+                              ? tk.successText
                               : isNegative
-                                ? tk.negative
-                                : tk.textMuted
-                            : tk.textMuted,
+                                ? tk.dangerText
+                                : tk.textSecondary
+                            : tk.textSecondary,
                         }}>
                         R{stat.rodada_id}
                       </Text>
                     </View>
 
                     <View style={{ backgroundColor: 'transparent' }}>
-                      <Text className="text-xs font-medium" style={{ color: tk.textMuted }}>
+                      <Text className="text-xs" style={{ color: tk.textSecondary }}>
                         Pontuação
                       </Text>
                       <Text
-                        className="text-sm font-bold"
+                        className="text-sm font-medium"
                         style={{
                           color: hasData
                             ? isPositive
-                              ? tk.positive
+                              ? tk.successText
                               : isNegative
-                                ? tk.negative
-                                : tk.text
-                            : tk.textMuted,
+                                ? tk.dangerText
+                                : tk.textPrimary
+                            : tk.textSecondary,
                         }}>
                         {hasData ? `${numberToString(stat.pontos!)} pts` : '—'}
                       </Text>
@@ -277,10 +261,10 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
                   </View>
 
                   <View className="items-end" style={{ backgroundColor: 'transparent' }}>
-                    <Text className="text-xs font-medium" style={{ color: tk.textMuted }}>
+                    <Text className="text-xs" style={{ color: tk.textSecondary }}>
                       Preço
                     </Text>
-                    <Text className="text-sm font-bold" style={{ color: tk.text }}>
+                    <Text className="text-sm font-medium" style={{ color: tk.textPrimary }}>
                       {hasData && stat.preco ? `Z$ ${numberToString(stat.preco)}` : '—'}
                     </Text>
                   </View>

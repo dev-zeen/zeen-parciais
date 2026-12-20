@@ -52,13 +52,15 @@ export function FixtureTicker({ contentContainerStyle, scrollEnabled = true }: F
     return { rows: buildFixtureTicker(ordered, ranksFromMatches(ordered[0])), clubs: merged };
   }, [data]);
 
-  const tone: Record<Difficulty, { bg: string; fg: 'positive' | 'text' | 'warning' | 'negative' }> =
-    {
-      1: { bg: colors.positiveContainer, fg: 'positive' },
-      2: { bg: colors.surfaceAlt, fg: 'text' },
-      3: { bg: colors.warningContainer, fg: 'warning' },
-      4: { bg: colors.negativeContainer, fg: 'negative' },
-    };
+  const tone: Record<
+    Difficulty,
+    { bg: string; fg: 'successText' | 'textPrimary' | 'warningText' | 'dangerText' }
+  > = {
+    1: { bg: colors.successSubtle, fg: 'successText' },
+    2: { bg: colors.surfaceSecondary, fg: 'textPrimary' },
+    3: { bg: colors.warningSubtle, fg: 'warningText' },
+    4: { bg: colors.dangerSubtle, fg: 'dangerText' },
+  };
 
   const renderItem = ({ item }: ListRenderItemInfo<ClubFixtures>) => {
     const club = clubs[item.clubId];
@@ -68,7 +70,7 @@ export function FixtureTicker({ contentContainerStyle, scrollEnabled = true }: F
           {club?.escudos?.['30x30'] ? (
             <Image source={getClubShield(club.escudos['30x30'])} style={styles.shield} />
           ) : null}
-          <AppText variant="label" weight="bold" numberOfLines={1}>
+          <AppText variant="label" weight="medium" numberOfLines={1}>
             {club?.abreviacao}
           </AppText>
         </View>
@@ -90,11 +92,11 @@ export function FixtureTicker({ contentContainerStyle, scrollEnabled = true }: F
                 styles.cell,
                 { borderRadius: radius.sm, backgroundColor: style?.bg ?? colors.surface },
               ]}>
-              <AppText variant="caption" weight="bold" color={style?.fg ?? 'textMuted'}>
+              <AppText variant="caption" weight="medium" color={style?.fg ?? 'textSecondary'}>
                 {fixture ? (opponent?.abreviacao ?? '?') : '-'}
               </AppText>
               {fixture ? (
-                <AppText variant="caption" color="textMuted">
+                <AppText variant="caption" color="textSecondary">
                   {fixture.isHome ? 'casa' : 'fora'}
                 </AppText>
               ) : null}
@@ -136,14 +138,14 @@ export function FixtureTicker({ contentContainerStyle, scrollEnabled = true }: F
       }
       ListEmptyComponent={
         isLoading ? (
-          <AppText variant="body" color="textMuted" align="center">
+          <AppText variant="body" color="textSecondary" align="center">
             Carregando as próximas rodadas...
           </AppText>
         ) : undefined
       }
       ListHeaderComponent={
         <View style={{ gap: spacing.xs, marginBottom: spacing.xs }}>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             Do calendário mais fácil para o mais difícil, pela posição atual do adversário.
           </AppText>
           <View style={[styles.row, { gap: 4 }]}>
@@ -152,8 +154,8 @@ export function FixtureTicker({ contentContainerStyle, scrollEnabled = true }: F
               <AppText
                 key={round}
                 variant="caption"
-                weight="bold"
-                color="textMuted"
+                weight="medium"
+                color="textSecondary"
                 align="center"
                 style={styles.cellHeader}>
                 R{round}

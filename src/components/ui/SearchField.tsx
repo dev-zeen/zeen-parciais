@@ -24,19 +24,19 @@ export function SearchField({
     <View
       style={[
         styles.container,
-        { minHeight: minTouch, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
+        { minHeight: minTouch, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary },
       ]}>
-      <Feather name="search" size={18} color={colors.textMuted} />
+      <Feather name="search" size={18} color={colors.textSecondary} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textSecondary}
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"
         accessibilityLabel={accessibilityLabel ?? placeholder}
-        style={[styles.input, { color: colors.text, fontSize: fontSize.body }]}
+        style={[styles.input, { color: colors.textPrimary, fontSize: fontSize.body }]}
       />
       {value ? (
         <Pressable
@@ -44,7 +44,7 @@ export function SearchField({
           accessibilityRole="button"
           accessibilityLabel="Limpar busca"
           hitSlop={12}>
-          <Feather name="x-circle" size={18} color={colors.textMuted} />
+          <Feather name="x-circle" size={18} color={colors.textSecondary} />
         </Pressable>
       ) : null}
     </View>

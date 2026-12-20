@@ -89,16 +89,16 @@ export function RoundCalendar({
 
   const phaseColor: Record<RoundPhase, string> = {
     scheduled: colors.border,
-    open: colors.positiveFill,
-    live: colors.negativeFill,
-    closed: colors.warningFill,
-    review: colors.warningFill,
-    finished: colors.textMuted,
+    open: colors.success,
+    live: colors.danger,
+    closed: colors.warning,
+    review: colors.warning,
+    finished: colors.textSecondary,
   };
   const phaseTone = {
     scheduled: 'neutral',
-    open: 'positive',
-    live: 'negative',
+    open: 'success',
+    live: 'danger',
     closed: 'warning',
     review: 'warning',
     finished: 'neutral',
@@ -122,15 +122,22 @@ export function RoundCalendar({
             styles.pill,
             {
               borderRadius: radius.md,
-              backgroundColor: isSelected ? colors.brandContainer : colors.surface,
-              borderColor: isSelected ? colors.brand : isCurrent ? colors.outline : colors.border,
+              backgroundColor: isSelected ? colors.primarySubtle : colors.surface,
+              borderColor: isSelected
+                ? colors.primary
+                : isCurrent
+                  ? colors.borderStrong
+                  : colors.border,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <AppText variant="caption" color={isSelected ? 'brandText' : 'textMuted'}>
+          <AppText variant="caption" color={isSelected ? 'primaryText' : 'textSecondary'}>
             R
           </AppText>
-          <AppText variant="title" weight="bold" color={isSelected ? 'brandText' : 'text'}>
+          <AppText
+            variant="title"
+            weight="medium"
+            color={isSelected ? 'primaryText' : 'textPrimary'}>
             {item.number}
           </AppText>
           <View style={[styles.pillDot, { backgroundColor: phaseColor[itemPhase] }]} />
@@ -207,8 +214,8 @@ export function RoundCalendar({
             <Badge label={ROUND_PHASE_LABEL[phase]} tone={phaseTone[phase]} />
           </View>
           <View style={[styles.row, { gap: spacing.xs }]}>
-            <Feather name="calendar" size={14} color={colors.textMuted} />
-            <AppText variant="label" color="textMuted">
+            <Feather name="calendar" size={14} color={colors.textSecondary} />
+            <AppText variant="label" color="textSecondary">
               {round.firstKickoffAt && round.lastKickoffAt
                 ? formatShort(round.firstKickoffAt) === formatShort(round.lastKickoffAt)
                   ? formatDay(round.firstKickoffAt)
@@ -218,8 +225,8 @@ export function RoundCalendar({
           </View>
           {round.marketClosesAt && (phase === 'open' || phase === 'scheduled') ? (
             <View style={[styles.row, { gap: spacing.xs }]}>
-              <Feather name="lock" size={14} color={colors.textMuted} />
-              <AppText variant="label" color="textMuted">
+              <Feather name="lock" size={14} color={colors.textSecondary} />
+              <AppText variant="label" color="textSecondary">
                 Mercado fecha{' '}
                 {format(new Date(round.marketClosesAt), "EEE, dd/MM 'às' HH:mm", { locale: ptBR })}
               </AppText>
@@ -227,15 +234,15 @@ export function RoundCalendar({
           ) : null}
           {round.matchCount ? (
             <View style={{ gap: spacing.xxs }}>
-              <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
+              <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
                 <View
                   style={[
                     styles.track,
-                    { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.brand },
+                    { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.primary },
                   ]}
                 />
               </View>
-              <AppText variant="caption" color="textMuted">
+              <AppText variant="caption" color="textSecondary">
                 {round.finishedCount} de {round.matchCount} jogos encerrados
                 {round.liveCount ? ` · ${round.liveCount} ao vivo` : ''}
               </AppText>
@@ -249,14 +256,14 @@ export function RoundCalendar({
               styles.link,
               { gap: spacing.xs, opacity: pressed ? 0.6 : 1 },
             ]}>
-            <Feather name="bar-chart-2" size={14} color={colors.brandText} />
-            <AppText variant="label" weight="bold" color="brandText" style={styles.flex}>
+            <Feather name="bar-chart-2" size={14} color={colors.primaryText} />
+            <AppText variant="label" weight="medium" color="primaryText" style={styles.flex}>
               {showDifficulty ? 'Ver os jogos da rodada' : 'Dificuldade dos próximos confrontos'}
             </AppText>
             <Feather
               name={showDifficulty ? 'chevron-up' : 'chevron-right'}
               size={16}
-              color={colors.brandText}
+              color={colors.primaryText}
             />
           </Pressable>
         </View>
@@ -267,13 +274,13 @@ export function RoundCalendar({
       {showDifficulty ? (
         <FixtureTicker scrollEnabled={false} />
       ) : matches.isLoading ? (
-        <AppText variant="body" color="textMuted" align="center">
+        <AppText variant="body" color="textSecondary" align="center">
           Carregando os jogos...
         </AppText>
       ) : days.length ? (
         days.map((group) => (
           <View key={group.day} style={{ gap: spacing.xs }}>
-            <AppText variant="label" weight="bold" color="textMuted">
+            <AppText variant="label" weight="medium" color="textSecondary">
               {formatDay(group.items[0].partida_data)}
             </AppText>
             {group.items.map((match) => (

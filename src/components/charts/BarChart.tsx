@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import {  LayoutChangeEvent, TouchableOpacity } from 'react-native';
+import { LayoutChangeEvent, TouchableOpacity } from 'react-native';
 
-import { Text, View } from '@/components/Themed';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { View } from '@/components/Themed';
+import { AppText } from '@/components/ui/AppText';
+import { useTokens } from '@/hooks/useTokens';
 
 type BarChartProps = {
   data: number[];
@@ -11,8 +12,9 @@ type BarChartProps = {
   width?: number;
 };
 
+/** Barras por rodada: verde para pontos positivos, coral para negativos e laranja na barra tocada. */
 export function BarChart({ data, labels, height = 180 }: BarChartProps) {
-  const colorTheme = useThemeColor();
+  const { colors, radius } = useTokens();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
@@ -36,34 +38,49 @@ export function BarChart({ data, labels, height = 180 }: BarChartProps) {
   };
 
   return (
-    <View onLayout={handleLayout} style={{ width: '100%', paddingHorizontal: 16, backgroundColor: 'transparent' }}>
+    <View
+      onLayout={handleLayout}
+      style={{ width: '100%', paddingHorizontal: 16, backgroundColor: 'transparent' }}>
       {/* Selected Value Tooltip */}
       {selectedIndex !== null && (
-        <View 
-          className="absolute z-10 px-3 py-2 rounded-lg"
+        <View
+          className="absolute z-10 px-3 py-2"
           style={{
-            backgroundColor: colorTheme === 'dark' ? '#1f2937' : '#ffffff',
+            backgroundColor: colors.surfaceElevated,
+            borderRadius: radius.sm,
             top: -40,
             left: selectedIndex * (barWidth + 4) + barWidth / 2 - 40,
-            borderWidth: 2,
-            borderColor: '#FF8A00',
-            shadowColor: '#000',
+            borderWidth: 1,
+            borderColor: colors.border,
+            shadowColor: colors.shadow,
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
+            shadowOpacity: 0.12,
+            shadowRadius: 6,
+            elevation: 4,
           }}>
-          <Text className="text-xs font-medium text-gray-500 text-center" style={{ color: colorTheme === 'dark' ? '#9ca3af' : '#6b7280' }}>
+          <AppText variant="caption" color="textSecondary" align="center">
             {chartLabels[selectedIndex]}
-          </Text>
-          <Text className="text-base font-bold text-blue-600 text-center">
+          </AppText>
+          <AppText
+            variant="body"
+            weight="bold"
+            align="center"
+            style={{ fontVariant: ['tabular-nums'] }}>
             {data[selectedIndex].toFixed(1)} pts
-          </Text>
+          </AppText>
         </View>
       )}
 
       {/* Chart Container */}
-      <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 50, backgroundColor: 'transparent' }}>
+      <View
+        style={{
+          height,
+          flexDirection: 'row',
+          alignItems: 'flex-end',
+          gap: 4,
+          paddingTop: 50,
+          backgroundColor: 'transparent',
+        }}>
         {data.map((value, index) => {
           const isPositive = value >= 0;
           const barHeight = Math.abs((value / range) * (height - 80));
@@ -85,26 +102,24 @@ export function BarChart({ data, labels, height = 180 }: BarChartProps) {
                 style={{
                   width: '100%',
                   height: Math.max(barHeight, 4),
-                  backgroundColor: isSelected 
-                    ? '#C76A00'
-                    : isPositive 
-                    ? '#FF8A00'
-                    : '#ef4444',
+                  backgroundColor: isSelected
+                    ? colors.chartPrimary
+                    : isPositive
+                      ? colors.chartPositive
+                      : colors.chartNegative,
                   borderRadius: 4,
-                  opacity: isSelected ? 1 : 0.9,
+                  opacity: selectedIndex === null || isSelected ? 1 : 0.55,
                   transform: [{ scale: isSelected ? 1.05 : 1 }],
                 }}
               />
-              
+
               {/* Label */}
-              <Text 
-                className="text-xs font-medium mt-1"
-                style={{ 
-                  color: colorTheme === 'dark' ? '#9ca3af' : '#6b7280',
-                  fontSize: 10,
-                }}>
+              <AppText
+                variant="caption"
+                color="textSecondary"
+                style={{ marginTop: 4, fontSize: 10 }}>
                 {chartLabels[index]}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           );
         })}
@@ -119,7 +134,7 @@ export function BarChart({ data, labels, height = 180 }: BarChartProps) {
             left: 16,
             right: 16,
             height: 1,
-            backgroundColor: colorTheme === 'dark' ? '#4b5563' : '#d1d5db',
+            backgroundColor: colors.chartGrid,
           }}
         />
       )}

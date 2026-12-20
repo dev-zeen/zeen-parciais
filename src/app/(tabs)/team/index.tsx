@@ -27,11 +27,7 @@ import { MaintenanceMarket } from '@/components/contexts/utils/MaintenanceMarket
 import { BottomSheet } from '@/components/structure/BottomSheet';
 import { LoadingScreen } from '@/components/structure/LoadingScreen';
 import { SignInRequired, useAuth } from '@/features/auth';
-import {
-  CreateTeamScreen,
-  isTeamMissing,
-  teamErrorMessage,
-} from '@/features/team';
+import { CreateTeamScreen, isTeamMissing, teamErrorMessage } from '@/features/team';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { Toast } from '@/components/structure/Toast';
 import { SegmentOption, SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -411,8 +407,8 @@ export default () => {
             accessible
             accessibilityRole="alert"
             style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-            <Feather name={isSeasonOver ? 'flag' : 'lock'} size={16} color={colors.textMuted} />
-            <AppText variant="label" color="textMuted" style={{ flex: 1 }}>
+            <Feather name={isSeasonOver ? 'flag' : 'lock'} size={16} color={colors.textSecondary} />
+            <AppText variant="label" color="textSecondary" style={{ flex: 1 }}>
               {isSeasonOver
                 ? `Temporada ${marketStatus.temporada} encerrada. Esta é sua escalação final; o mercado só reabre na próxima temporada.`
                 : 'Mercado fechado. A escalação não pode ser alterada até o mercado reabrir.'}

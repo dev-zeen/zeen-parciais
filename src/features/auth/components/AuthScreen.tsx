@@ -22,7 +22,7 @@ import { NewPasswordForm } from './NewPasswordForm';
 import { RegisterForm, type Registered } from './RegisterForm';
 import { SocialButtons } from './SocialButtons';
 
-type Notice = { tone: 'positive' | 'info'; text: string };
+type Notice = { tone: 'successText' | 'infoText'; text: string };
 
 type Mode =
   | { name: 'login'; email?: string; notice?: Notice }
@@ -111,7 +111,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
       name: 'login',
       email: provider ? undefined : email,
       notice: {
-        tone: 'positive',
+        tone: 'successText',
         text: provider
           ? `Conta criada! Toque em "Continuar com ${PROVIDER_NAME[provider]}" para entrar.`
           : 'Conta criada! Para o primeiro acesso, use a sua data de nascimento só com números (DDMMAAAA) como senha.',
@@ -152,7 +152,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
   return (
     <AuthScrollContext.Provider value={scrollContext}>
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: colors.bg }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           ref={scroll}
@@ -199,7 +199,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
                         },
                       ]}>
                       <Feather name={feature.icon} size={14} color={colors.heroAccent} />
-                      <AppText variant="label" weight="bold" color="onHero">
+                      <AppText variant="label" weight="medium" color="onHero">
                         {feature.label}
                       </AppText>
                     </View>
@@ -217,19 +217,21 @@ export function AuthScreen({ reason }: { reason?: string }) {
                       padding: spacing.md,
                       borderRadius: radius.lg,
                       backgroundColor:
-                        mode.notice.tone === 'positive'
-                          ? colors.positiveContainer
-                          : colors.infoContainer,
+                        mode.notice.tone === 'successText'
+                          ? colors.successSubtle
+                          : colors.infoSubtle,
                     },
                   ]}>
                   <Feather
                     name="check-circle"
                     size={20}
-                    color={mode.notice.tone === 'positive' ? colors.positive : colors.info}
+                    color={
+                      mode.notice.tone === 'successText' ? colors.successText : colors.infoText
+                    }
                   />
                   <AppText
                     variant="body"
-                    color={mode.notice.tone === 'positive' ? 'positive' : 'info'}
+                    color={mode.notice.tone === 'successText' ? 'successText' : 'infoText'}
                     style={{ flex: 1 }}>
                     {mode.notice.text}
                   </AppText>
@@ -243,7 +245,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
 
               <View style={[styles.row, { gap: spacing.sm }]}>
                 <View style={[styles.line, { backgroundColor: colors.border }]} />
-                <AppText variant="label" color="textMuted">
+                <AppText variant="label" color="textSecondary">
                   ou entre com e-mail
                 </AppText>
                 <View style={[styles.line, { backgroundColor: colors.border }]} />
@@ -267,7 +269,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
                   },
                 ]}>
                 <View style={styles.row}>
-                  <AppText variant="body" color="textMuted">
+                  <AppText variant="body" color="textSecondary">
                     Ainda não tem conta?{' '}
                   </AppText>
                   <TextLink label="Criar conta" onPress={() => go({ name: 'register' })} />
@@ -281,10 +283,10 @@ export function AuthScreen({ reason }: { reason?: string }) {
                     styles.row,
                     { minHeight: minTouch - 12, gap: spacing.xxs, opacity: pressed ? 0.6 : 1 },
                   ]}>
-                  <AppText variant="body" color="textMuted">
+                  <AppText variant="body" color="textSecondary">
                     Ver a rodada sem entrar
                   </AppText>
-                  <Feather name="chevron-right" size={18} color={colors.textMuted} />
+                  <Feather name="chevron-right" size={18} color={colors.textSecondary} />
                 </Pressable>
               </View>
             </>
@@ -305,15 +307,15 @@ export function AuthScreen({ reason }: { reason?: string }) {
                       opacity: pressed ? 0.6 : 1,
                     },
                   ]}>
-                  <Feather name="chevron-left" size={20} color={colors.accent} />
-                  <AppText variant="body" weight="bold" color="accent">
+                  <Feather name="chevron-left" size={20} color={colors.primaryText} />
+                  <AppText variant="body" weight="medium" color="primaryText">
                     Voltar
                   </AppText>
                 </Pressable>
                 <AppText variant="heading" weight="bold" accessibilityRole="header">
                   {header(mode).title}
                 </AppText>
-                <AppText variant="body" color="textMuted">
+                <AppText variant="body" color="textSecondary">
                   {header(mode).description}
                 </AppText>
               </View>
@@ -327,7 +329,10 @@ export function AuthScreen({ reason }: { reason?: string }) {
                     go({
                       name: 'login',
                       email,
-                      notice: { tone: 'positive', text: 'Senha trocada! Entre com a senha nova.' },
+                      notice: {
+                        tone: 'successText',
+                        text: 'Senha trocada! Entre com a senha nova.',
+                      },
                     })
                   }
                 />
@@ -341,7 +346,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
 
               {mode.name === 'register' ? (
                 <View style={[styles.row, { marginTop: 'auto' }]}>
-                  <AppText variant="body" color="textMuted">
+                  <AppText variant="body" color="textSecondary">
                     Já tem conta?{' '}
                   </AppText>
                   <TextLink label="Entrar" onPress={toLogin} />
@@ -366,7 +371,7 @@ function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
         styles.row,
         { minHeight: minTouch - 12, opacity: pressed ? 0.6 : 1 },
       ]}>
-      <AppText variant="body" weight="bold" color="accent">
+      <AppText variant="body" weight="medium" color="primaryText">
         {label}
       </AppText>
     </Pressable>

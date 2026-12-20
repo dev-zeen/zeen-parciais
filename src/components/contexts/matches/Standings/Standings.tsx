@@ -66,12 +66,12 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
     : undefined;
   const { data: zoneData } = useStandingZones(seasonKey);
   const toneColor: Record<StandingTone, string> = {
-    positive: colors.positiveFill,
-    info: colors.info,
-    accent: colors.accentFill,
-    warning: colors.warningFill,
-    negative: colors.negativeFill,
-    neutral: colors.textMuted,
+    positive: colors.success,
+    info: colors.infoText,
+    accent: colors.primary,
+    warning: colors.warning,
+    negative: colors.danger,
+    neutral: colors.textSecondary,
   };
   const zoneByPosition = useMemo(
     () => new Map((zoneData?.zones ?? []).map((zone) => [zone.position, zone.tone])),
@@ -83,9 +83,9 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
     color: toneColor[item.tone],
   }));
   const formColor: Record<Form, string> = {
-    v: colors.positiveFill,
-    e: colors.textMuted,
-    d: colors.negativeFill,
+    v: colors.success,
+    e: colors.textSecondary,
+    d: colors.danger,
   };
   const formLabel: Record<Form, string> = { v: 'vitória', e: 'empate', d: 'derrota' };
 
@@ -125,7 +125,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
             },
           ]}
         />
-        <AppText variant="body" weight="bold" align="center" style={{ width: POSITION_COLUMN }}>
+        <AppText variant="body" weight="medium" align="center" style={{ width: POSITION_COLUMN }}>
           {item.position || '-'}
         </AppText>
         <View style={[styles.club, { gap: spacing.xs }]}>
@@ -135,7 +135,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
             <View
               style={[
                 styles.shield,
-                { borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
+                { borderRadius: radius.full, backgroundColor: colors.surfaceSecondary },
               ]}
             />
           )}
@@ -143,16 +143,16 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
             {name}
           </AppText>
         </View>
-        <AppText variant="body" weight="bold" align="center" style={styles.stat}>
+        <AppText variant="body" weight="medium" align="center" style={styles.stat}>
           {item.points}
         </AppText>
-        <AppText variant="label" color="textMuted" align="center" style={styles.stat}>
+        <AppText variant="label" color="textSecondary" align="center" style={styles.stat}>
           {item.played}
         </AppText>
-        <AppText variant="label" color="textMuted" align="center" style={styles.stat}>
+        <AppText variant="label" color="textSecondary" align="center" style={styles.stat}>
           {item.wins}
         </AppText>
-        <AppText variant="label" color="textMuted" align="center" style={styles.stat}>
+        <AppText variant="label" color="textSecondary" align="center" style={styles.stat}>
           {item.goalDiff > 0 ? `+${item.goalDiff}` : item.goalDiff}
         </AppText>
         <View
@@ -168,7 +168,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
 
   const header = (
     <View style={{ gap: spacing.xs, marginBottom: spacing.xs }}>
-      <AppText variant="label" color="textMuted">
+      <AppText variant="label" color="textSecondary">
         {hasLiveScores(current)
           ? `${championship} com os placares ao vivo da rodada ${current?.rodada}.`
           : rounds.length
@@ -179,21 +179,21 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
         <View style={styles.zone} />
         <AppText
           variant="caption"
-          weight="bold"
-          color="textMuted"
+          weight="medium"
+          color="textSecondary"
           align="center"
           style={{ width: POSITION_COLUMN }}>
           #
         </AppText>
-        <AppText variant="caption" weight="bold" color="textMuted" style={styles.flex}>
+        <AppText variant="caption" weight="medium" color="textSecondary" style={styles.flex}>
           Clube
         </AppText>
         {['P', 'J', 'V', 'SG'].map((label) => (
           <AppText
             key={label}
             variant="caption"
-            weight="bold"
-            color="textMuted"
+            weight="medium"
+            color="textSecondary"
             align="center"
             style={styles.stat}>
             {label}
@@ -201,8 +201,8 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
         ))}
         <AppText
           variant="caption"
-          weight="bold"
-          color="textMuted"
+          weight="medium"
+          color="textSecondary"
           align="center"
           style={styles.form}>
           Últimos
@@ -216,7 +216,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
       {legend.map(({ code, label, color }) => (
         <View key={code} style={[styles.row, { gap: 4 }]}>
           <View style={[styles.dot, { backgroundColor: color }]} />
-          <AppText variant="caption" color="textMuted">
+          <AppText variant="caption" color="textSecondary">
             {label}
           </AppText>
         </View>
@@ -256,7 +256,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
       ListFooterComponent={rows.length && !isLoading && legend.length ? footer : undefined}
       ListEmptyComponent={
         isLoading ? (
-          <AppText variant="body" color="textMuted" align="center">
+          <AppText variant="body" color="textSecondary" align="center">
             Carregando a classificação...
           </AppText>
         ) : (

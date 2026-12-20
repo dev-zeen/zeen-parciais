@@ -12,14 +12,26 @@ type PrimaryActionProps = {
   icon?: keyof typeof Feather.glyphMap;
   busy?: boolean;
   disabled?: boolean;
-  tone?: 'brand' | 'neutral';
+  tone?: 'primary' | 'neutral';
 };
 
-export function PrimaryAction({ title, onPress, icon, busy, disabled, tone = 'brand' }: PrimaryActionProps) {
+export function PrimaryAction({
+  title,
+  onPress,
+  icon,
+  busy,
+  disabled,
+  tone = 'primary',
+}: PrimaryActionProps) {
   const { colors, radius, minTouch, spacing } = useTokens();
   const inactive = disabled || busy;
-  const background = tone === 'brand' ? colors.brand : colors.surfaceAlt;
-  const foreground = inactive && !busy ? 'onDisabledFill' : tone === 'brand' ? 'onBrand' : 'text';
+  const background = tone === 'primary' ? colors.primary : colors.surfaceSecondary;
+  const foreground =
+    inactive && !busy
+      ? 'disabledForeground'
+      : tone === 'primary'
+        ? 'primaryForeground'
+        : 'textPrimary';
 
   return (
     <Pressable
@@ -33,7 +45,7 @@ export function PrimaryAction({ title, onPress, icon, busy, disabled, tone = 'br
         {
           minHeight: minTouch + 8,
           borderRadius: radius.full,
-          backgroundColor: inactive && !busy ? colors.disabledFill : background,
+          backgroundColor: inactive && !busy ? colors.disabled : background,
           opacity: pressed ? 0.85 : 1,
           gap: spacing.xs,
         },
@@ -43,7 +55,7 @@ export function PrimaryAction({ title, onPress, icon, busy, disabled, tone = 'br
       ) : icon ? (
         <Feather name={icon} size={20} color={colors[foreground]} />
       ) : null}
-      <AppText variant="title" weight="bold" color={foreground}>
+      <AppText variant="title" weight="medium" color={foreground}>
         {title}
       </AppText>
     </Pressable>
@@ -51,5 +63,10 @@ export function PrimaryAction({ title, onPress, icon, busy, disabled, tone = 'br
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
 });

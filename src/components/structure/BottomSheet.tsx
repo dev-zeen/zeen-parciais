@@ -1,8 +1,9 @@
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
@@ -12,6 +13,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTokens } from '@/hooks/useTokens';
+
+const DRAG_CLOSE_DISTANCE = 80;
+const DRAG_CLOSE_VELOCITY = 0.8;
 
 type BottomSheetProps = {
   children: React.ReactNode;
@@ -49,9 +53,11 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
     const { height: windowHeight } = useWindowDimensions();
     const [visible, setVisible] = useState(false);
     const progress = useRef(new Animated.Value(0)).current;
+    const dragY = useRef(new Animated.Value(0)).current;
     const isNativeSheet = Platform.OS === 'ios' && size === 'large';
 
     const animateIn = useCallback(() => {
+      dragY.setValue(0);
       progress.setValue(0);
       Animated.timing(progress, {
         toValue: 1,
@@ -59,7 +65,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }).start();
-    }, [progress]);
+    }, [dragY, progress]);
 
     const handleClose = useCallback(() => {
       if (onClose) onClose();
@@ -88,11 +94,56 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       close: handleClose,
     }));
 
-    const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [windowHeight, 0] });
+    // Arrastar para baixo fecha o painel: a alça responde de imediato e o resto do painel
+    // (cabeçalho, rodapé) assim que o gesto fica vertical. A rolagem interna continua com o
+    // ScrollView, que pega o gesto antes. Um arrasto curto volta para o lugar.
+    const handleCloseRef = useRef(handleClose);
+    handleCloseRef.current = handleClose;
+    const panResponder = useMemo(
+      () =>
+        PanResponder.create({
+          onMoveShouldSetPanResponder: (_, gesture) =>
+            gesture.dy > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+          onStartShouldSetPanResponder: () => true,
+          onPanResponderMove: (_, gesture) => dragY.setValue(Math.max(0, gesture.dy)),
+          onPanResponderRelease: (_, gesture) => {
+            if (gesture.dy > DRAG_CLOSE_DISTANCE || gesture.vy > DRAG_CLOSE_VELOCITY) {
+              handleCloseRef.current();
+              return;
+            }
+            Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+          },
+          onPanResponderTerminate: () =>
+            Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start(),
+        }),
+      [dragY]
+    );
+
+    const panelPanHandlers = useMemo(
+      () => ({ ...panResponder.panHandlers, onStartShouldSetResponder: undefined }),
+      [panResponder]
+    );
+
+    const translateY = Animated.add(
+      progress.interpolate({ inputRange: [0, 1], outputRange: [windowHeight, 0] }),
+      dragY
+    );
     const backdropOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] });
 
     const handle = (
       <View style={styles.handleArea}>
+        <View style={[styles.handle, { backgroundColor: colors.border }]} />
+      </View>
+    );
+
+    const draggableHandle = (
+      <View
+        {...panResponder.panHandlers}
+        style={styles.dragArea}
+        accessibilityRole="button"
+        accessibilityLabel="Fechar"
+        accessibilityHint="Arraste para baixo ou toque duas vezes para fechar"
+        onAccessibilityTap={handleClose}>
         <View style={[styles.handle, { backgroundColor: colors.border }]} />
       </View>
     );
@@ -105,7 +156,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
           visible={visible}
           onRequestClose={handleClose}
           onDismiss={onDismissed}>
-          <View style={[styles.page, { backgroundColor: colors.bg }]}>
+          <View style={[styles.page, { backgroundColor: colors.background }]}>
             {handle}
             {children}
           </View>
@@ -124,7 +175,10 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         <View style={styles.overlay}>
           <Animated.View
             pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: backdropOpacity }]}
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: colors.shadow, opacity: backdropOpacity },
+            ]}
           />
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -133,11 +187,12 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
             accessibilityLabel="Fechar"
           />
           <Animated.View
+            {...panelPanHandlers}
             style={[
               { transform: [{ translateY }] },
               size === 'compact' ? styles.compact : styles.container,
               {
-                backgroundColor: colors.bg,
+                backgroundColor: colors.background,
                 borderTopLeftRadius: radius.lg,
                 borderTopRightRadius: radius.lg,
                 // Sem escurecer o fundo: a borda e a sombra separam o painel da tela.
@@ -145,7 +200,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
                 paddingBottom: insets.bottom,
               },
             ]}>
-            {handle}
+            {draggableHandle}
             {children}
           </Animated.View>
         </View>
@@ -186,6 +241,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     paddingBottom: 4,
+  },
+  dragArea: {
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   handle: {
     width: 36,

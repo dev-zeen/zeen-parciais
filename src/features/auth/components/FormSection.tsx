@@ -20,11 +20,11 @@ export function FormSection({ title, description, children }: FormSectionProps) 
         borderColor: colors.border,
       }}>
       <View style={{ gap: spacing.xxs }}>
-        <AppText variant="title" weight="bold" accessibilityRole="header">
+        <AppText variant="title" weight="medium" accessibilityRole="header">
           {title}
         </AppText>
         {description ? (
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             {description}
           </AppText>
         ) : null}

@@ -84,6 +84,7 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
       totalPartialValorization: 0,
       playersHaveAlreadyPlayed: 0,
       captainId,
+      playersUpdated: null,
     };
   }
 
@@ -94,6 +95,8 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
     totalPartialValorization,
     playersHaveAlreadyPlayed,
     captainId,
+    /** Escalação efetiva da rodada, já com as substituições aplicadas */
+    playersUpdated,
   };
 };
 

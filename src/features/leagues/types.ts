@@ -14,6 +14,9 @@ export type LeagueSummary = {
   createdAt: string;
   myPosition: number | null;
   myPoints: number | null;
+  finished: boolean;
+  finishedRound: number | null;
+  champion: boolean;
 };
 
 export type LeagueMember = {
@@ -65,6 +68,17 @@ export type League = {
   members: LeagueMember[];
   pendingInvitations: Invitation[];
   pendingRequests: JoinRequest[];
+  finished: boolean;
+  finishedRound: number | null;
+};
+
+export type LeagueStartPlan = {
+  firstRound: number;
+  lastRound: number;
+  seasonLastRound: number;
+  legs: number;
+  stages: number;
+  fits: boolean;
 };
 
 export type RankingEntry = {

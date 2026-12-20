@@ -32,7 +32,7 @@ export const PlayerCard = memo(
 
     const scouts = Object.entries(player.scout ?? {}) as [keyof typeof SCOUTS, number][];
     const scoreTone =
-      player.pontuacao > 0 ? 'positive' : player.pontuacao < 0 ? 'negative' : 'textMuted';
+      player.pontuacao > 0 ? 'successText' : player.pontuacao < 0 ? 'dangerText' : 'textSecondary';
     const showValorization = isAutheticated && !!valorization;
 
     return (
@@ -47,27 +47,31 @@ export const PlayerCard = memo(
             gap: spacing.sm,
             padding: spacing.sm,
             borderRadius: radius.md,
-            backgroundColor: isPlayerOnMyLineup ? colors.accentContainer : colors.surface,
+            backgroundColor: isPlayerOnMyLineup ? colors.primarySubtle : colors.surface,
           },
         ]}>
         <Image
           source={{ uri: player.foto?.replace('FORMATO', '140x140') }}
-          style={[styles.photo, { backgroundColor: colors.surfaceAlt }]}
+          style={[styles.photo, { backgroundColor: colors.surfaceSecondary }]}
         />
 
         <View style={styles.info}>
-          <AppText variant="body" weight="bold" numberOfLines={1}>
+          <AppText variant="body" weight="medium" numberOfLines={1}>
             {player.apelido}
           </AppText>
           <View style={styles.meta}>
             {club?.escudos?.['30x30'] ? (
               <Image source={getClubShield(club.escudos['30x30'])} style={styles.shield} />
             ) : null}
-            <AppText variant="label" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
+            <AppText
+              variant="label"
+              color="textSecondary"
+              numberOfLines={1}
+              style={{ flexShrink: 1 }}>
               {[position?.abreviacao?.toUpperCase(), club?.abreviacao].filter(Boolean).join(' · ')}
             </AppText>
             {isPlayerOnMyLineup ? (
-              <AppText variant="caption" weight="bold" color="accent">
+              <AppText variant="caption" weight="medium" color="primaryText">
                 NO TIME
               </AppText>
             ) : null}
@@ -81,17 +85,17 @@ export const PlayerCard = memo(
                 <Feather
                   name={valorization < 0 ? 'arrow-down' : 'arrow-up'}
                   size={12}
-                  color={valorization < 0 ? colors.negative : colors.positive}
+                  color={valorization < 0 ? colors.dangerText : colors.successText}
                 />
                 <AppText
                   variant="label"
-                  weight="bold"
-                  color={valorization < 0 ? 'negative' : 'positive'}>
+                  weight="medium"
+                  color={valorization < 0 ? 'dangerText' : 'successText'}>
                   {numberToString(valorization)}
                 </AppText>
               </View>
             ) : null}
-            <AppText variant="title" weight="bold" color={scoreTone}>
+            <AppText variant="title" weight="medium" color={scoreTone}>
               {scoreFormat.format(player.pontuacao)}
             </AppText>
           </View>
@@ -104,8 +108,10 @@ export const PlayerCard = memo(
                   <AppText
                     key={code}
                     variant="caption"
-                    weight="bold"
-                    color={points < 0 ? 'negative' : points > 0 ? 'positive' : 'textMuted'}>
+                    weight="medium"
+                    color={
+                      points < 0 ? 'dangerText' : points > 0 ? 'successText' : 'textSecondary'
+                    }>
                     {`${amount}${code}`}
                   </AppText>
                 );

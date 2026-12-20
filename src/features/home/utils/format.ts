@@ -21,3 +21,7 @@ export function initialsOf(name: string) {
   );
   return letters.join('').slice(0, 2) || 'FB';
 }
+
+/** Valor com sinal, para variações: "+Z$ 2,10", "−Z$ 1,30" ou "Z$ 0,00". */
+export const formatSignedMoney = (value: number) =>
+  `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatMoney(Math.abs(value))}`;

@@ -98,6 +98,7 @@ export async function fetchClub(teamId: number | string, round?: number): Promis
           armbandPlayerId: null,
           points: 0,
           processed: false,
+          luxuryReserveId: null,
           players: [],
         },
         board

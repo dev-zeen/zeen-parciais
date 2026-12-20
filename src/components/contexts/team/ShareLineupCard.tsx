@@ -102,11 +102,11 @@ export function ShareLineupCard({
             opacity: pressed ? 0.85 : 1,
           },
         ]}>
-        <Feather name="share-2" size={18} color={colors.accent} />
-        <AppText variant="body" weight="bold" style={{ flex: 1 }}>
+        <Feather name="share-2" size={18} color={colors.primaryText} />
+        <AppText variant="body" weight="medium" style={{ flex: 1 }}>
           Compartilhar escalação
         </AppText>
-        {busy ? <ActivityIndicator size="small" color={colors.accent} /> : null}
+        {busy ? <ActivityIndicator size="small" color={colors.primaryText} /> : null}
       </Pressable>
 
       {isCapturing ? (
@@ -116,15 +116,15 @@ export function ShareLineupCard({
             collapsable={false}
             style={[
               styles.shot,
-              { backgroundColor: colors.bg, gap: spacing.sm, padding: spacing.md },
+              { backgroundColor: colors.background, gap: spacing.sm, padding: spacing.md },
             ]}>
             <View style={[styles.inline, { gap: spacing.sm }]}>
               <Image source={{ uri: team.time.url_escudo_png }} style={styles.shield} />
               <View style={{ flex: 1 }}>
-                <AppText variant="title" weight="bold" numberOfLines={1}>
+                <AppText variant="title" weight="medium" numberOfLines={1}>
                   {team.time.nome}
                 </AppText>
-                <AppText variant="label" color="textMuted" numberOfLines={1}>
+                <AppText variant="label" color="textSecondary" numberOfLines={1}>
                   {formation} · Rodada {round}
                 </AppText>
               </View>
@@ -149,12 +149,12 @@ export function ShareLineupCard({
             </View>
 
             {bench.length ? (
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 Banco: {bench.join(', ')}
               </AppText>
             ) : null}
 
-            <AppText variant="caption" color="textMuted" align="center">
+            <AppText variant="caption" color="textSecondary" align="center">
               Parciais FC
             </AppText>
           </View>
@@ -167,10 +167,10 @@ export function ShareLineupCard({
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flexShrink: 1 }}>
-      <AppText variant="caption" color="textMuted">
+      <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
-      <AppText variant="body" weight="bold" numberOfLines={1}>
+      <AppText variant="body" weight="medium" numberOfLines={1}>
         {value}
       </AppText>
     </View>

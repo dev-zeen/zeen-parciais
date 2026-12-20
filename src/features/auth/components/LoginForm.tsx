@@ -85,7 +85,7 @@ export function LoginForm({ initialEmail = '', onResult, onForgotPassword }: Log
             styles.forgot,
             { minHeight: minTouch - 12, marginTop: spacing.xxs, opacity: pressed ? 0.6 : 1 },
           ]}>
-          <AppText variant="body" weight="bold" color="accent">
+          <AppText variant="body" weight="medium" color="primaryText">
             Esqueci minha senha
           </AppText>
         </Pressable>

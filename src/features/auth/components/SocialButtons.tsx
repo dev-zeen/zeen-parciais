@@ -32,9 +32,9 @@ export function SocialButtons({ busy, onPress }: SocialButtonsProps) {
       ? {
           background: '#000000',
           foreground: '#FFFFFF',
-          border: isDark ? colors.outline : '#000000',
+          border: isDark ? colors.borderStrong : '#000000',
         }
-      : { background: colors.surface, foreground: colors.text, border: colors.outline };
+      : { background: colors.surface, foreground: colors.textPrimary, border: colors.borderStrong };
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -65,7 +65,7 @@ export function SocialButtons({ busy, onPress }: SocialButtonsProps) {
             ) : (
               <FontAwesome name={icon} size={20} color={foreground} />
             )}
-            <AppText variant="title" weight="bold" style={{ color: foreground }}>
+            <AppText variant="title" weight="medium" style={{ color: foreground }}>
               {title}
             </AppText>
           </Pressable>

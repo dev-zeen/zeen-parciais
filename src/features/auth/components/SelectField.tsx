@@ -58,10 +58,14 @@ export function SelectField({
 
   return (
     <View style={{ gap: spacing.xxs }}>
-      <AppText variant="label" weight="bold" color="textMuted">
+      <AppText variant="label" weight="medium" color="textSecondary">
         {label}
         {required ? (
-          <AppText variant="label" weight="bold" color="negative" accessibilityLabel="obrigatório">
+          <AppText
+            variant="label"
+            weight="medium"
+            color="dangerText"
+            accessibilityLabel="obrigatório">
             {' *'}
           </AppText>
         ) : null}
@@ -79,27 +83,27 @@ export function SelectField({
           {
             minHeight: minTouch + 4,
             borderRadius: radius.md,
-            backgroundColor: disabled ? colors.bg : colors.surfaceAlt,
-            borderColor: error ? colors.negativeFill : colors.outline,
+            backgroundColor: disabled ? colors.background : colors.surfaceSecondary,
+            borderColor: error ? colors.danger : colors.borderStrong,
             paddingHorizontal: spacing.sm,
             gap: spacing.xs,
           },
         ]}>
         <AppText
           variant="title"
-          color={selected ? 'text' : 'textMuted'}
+          color={selected ? 'textPrimary' : 'textSecondary'}
           style={{ flex: 1 }}
           numberOfLines={1}>
           {selected?.label ?? placeholder}
         </AppText>
-        <Feather name="chevron-down" size={18} color={colors.textMuted} />
+        <Feather name="chevron-down" size={18} color={colors.textSecondary} />
       </Pressable>
       {error ? (
-        <AppText variant="label" color="negative">
+        <AppText variant="label" color="dangerText">
           {error}
         </AppText>
       ) : hint ? (
-        <AppText variant="label" color="textMuted">
+        <AppText variant="label" color="textSecondary">
           {hint}
         </AppText>
       ) : null}
@@ -128,7 +132,7 @@ export function SelectField({
                   {item.label}
                 </AppText>
                 {item.value === value ? (
-                  <Feather name="check" size={18} color={colors.brand} />
+                  <Feather name="check" size={18} color={colors.primary} />
                 ) : null}
               </Pressable>
             )}

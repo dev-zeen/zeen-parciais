@@ -36,10 +36,10 @@ export function CaptainDemo() {
   return (
     <Card padding={spacing.md} style={{ gap: spacing.sm }}>
       <View style={{ gap: 2 }}>
-        <AppText variant="title" weight="bold">
+        <AppText variant="title" weight="medium">
           Capitão vale ×{numberToString(CAPTAIN_MULTIPLIER)}
         </AppText>
-        <AppText variant="label" color="textMuted">
+        <AppText variant="label" color="textSecondary">
           O multiplicador vale para o bem e para o mal. Toque no botão para ver.
         </AppText>
       </View>
@@ -57,16 +57,16 @@ export function CaptainDemo() {
                   gap: 4,
                   padding: spacing.sm,
                   borderRadius: radius.md,
-                  backgroundColor: isPositive ? colors.positiveContainer : colors.negativeContainer,
+                  backgroundColor: isPositive ? colors.successSubtle : colors.dangerSubtle,
                 },
               ]}>
               <View style={styles.tileHeader}>
-                <AppText variant="label" weight="medium" color="textMuted">
+                <AppText variant="label" weight="medium" color="textSecondary">
                   {example.name}
                 </AppText>
                 {isCaptain ? (
-                  <View style={[styles.badge, { backgroundColor: colors.brand }]}>
-                    <AppText variant="caption" weight="bold" color="onBrand">
+                  <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+                    <AppText variant="caption" weight="medium" color="primaryForeground">
                       C
                     </AppText>
                   </View>
@@ -76,12 +76,12 @@ export function CaptainDemo() {
                 <AppText
                   variant="display"
                   weight="bold"
-                  color={isPositive ? 'positive' : 'negative'}
+                  color={isPositive ? 'successText' : 'dangerText'}
                   maxFontSizeMultiplier={1.2}>
                   {numberToString(value)}
                 </AppText>
               </Animated.View>
-              <AppText variant="caption" color="textMuted">
+              <AppText variant="caption" color="textSecondary">
                 {isCaptain
                   ? `${numberToString(example.points)} × ${numberToString(CAPTAIN_MULTIPLIER)}`
                   : 'pontos do jogador'}
@@ -101,11 +101,14 @@ export function CaptainDemo() {
           {
             minHeight: minTouch,
             borderRadius: radius.full,
-            backgroundColor: isCaptain ? colors.brandContainer : colors.brand,
+            backgroundColor: isCaptain ? colors.primarySubtle : colors.primary,
             opacity: pressed ? 0.8 : 1,
           },
         ]}>
-        <AppText variant="body" weight="bold" color={isCaptain ? 'text' : 'onBrand'}>
+        <AppText
+          variant="body"
+          weight="medium"
+          color={isCaptain ? 'textPrimary' : 'primaryForeground'}>
           {isCaptain ? 'Tirar a braçadeira' : 'Tornar capitão'}
         </AppText>
       </Pressable>

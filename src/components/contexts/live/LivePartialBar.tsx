@@ -59,7 +59,7 @@ function useLivePartial() {
   };
 }
 
-function LiveDot({ color }: { color: string }) {
+export function LiveDot({ color }: { color: string }) {
   const [opacity] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
@@ -100,7 +100,11 @@ function LivePartialContent({ compact }: ContentProps) {
   const valorizationSign = valorization > 0 ? '+' : valorization < 0 ? '−' : '';
   const valorizationText = `${valorizationSign}Z$ ${numberToString(Math.abs(valorization))}`;
   const valorizationColor =
-    valorization > 0 ? colors.positive : valorization < 0 ? colors.negative : colors.textMuted;
+    valorization > 0
+      ? colors.successText
+      : valorization < 0
+        ? colors.dangerText
+        : colors.textSecondary;
   const label = `Parcial ao vivo: ${score} pontos, valorização ${valorizationText}, ${played} de ${total} jogadores já entraram em campo`;
 
   return (
@@ -112,17 +116,17 @@ function LivePartialContent({ compact }: ContentProps) {
         accessibilityHint="Abre o seu time com as parciais"
         // Folga para a barra de progresso na base
         style={[styles.content, !compact && styles.contentWithProgress]}>
-        <LiveDot color={colors.negativeFill} />
+        <LiveDot color={colors.danger} />
 
         {compact ? (
-          <Text style={[styles.compactText, { color: colors.text }]} numberOfLines={1}>
+          <Text style={[styles.compactText, { color: colors.textPrimary }]} numberOfLines={1}>
             <Text style={styles.bold}>{score}</Text> pts · {played}/{total}
           </Text>
         ) : (
           <>
             <View style={styles.titleBlock}>
-              <Text style={[styles.live, { color: colors.negative }]}>AO VIVO</Text>
-              <Text style={[styles.caption, { color: colors.textMuted }]} numberOfLines={1}>
+              <Text style={[styles.live, { color: colors.dangerText }]}>AO VIVO</Text>
+              <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={1}>
                 {round ? `Rodada ${round}` : 'Rodada'} · {played}/{total} em campo
               </Text>
             </View>
@@ -131,19 +135,19 @@ function LivePartialContent({ compact }: ContentProps) {
 
             {captain ? (
               <View style={styles.captain}>
-                <Text style={[styles.caption, { color: colors.textMuted }]} numberOfLines={1}>
+                <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={1}>
                   C · {captain.name}
                 </Text>
-                <Text style={[styles.captainPoints, { color: colors.text }]}>
+                <Text style={[styles.captainPoints, { color: colors.textPrimary }]}>
                   {captain.points === null ? '–' : numberToString(captain.points)}
                 </Text>
               </View>
             ) : null}
 
             <View style={styles.scoreBlock}>
-              <Text style={[styles.score, { color: colors.text }]} numberOfLines={1}>
+              <Text style={[styles.score, { color: colors.textPrimary }]} numberOfLines={1}>
                 {score}
-                <Text style={[styles.unit, { color: colors.textMuted }]}> pts</Text>
+                <Text style={[styles.unit, { color: colors.textSecondary }]}> pts</Text>
               </Text>
               <Text style={[styles.valorization, { color: valorizationColor }]} numberOfLines={1}>
                 {valorizationText}
@@ -238,10 +242,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   live: {
-    fontFamily: fontFor('800'),
+    fontFamily: fontFor('500'),
     fontSize: 11,
     lineHeight: 14,
-    fontWeight: '800',
     letterSpacing: 0.6,
   },
   caption: {
@@ -257,32 +260,28 @@ const styles = StyleSheet.create({
     maxWidth: 96,
   },
   captainPoints: {
-    fontFamily: fontFor('700'),
+    fontFamily: fontFor('500'),
     fontSize: 12,
     lineHeight: 16,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   scoreBlock: {
     alignItems: 'flex-end',
   },
   valorization: {
-    fontFamily: fontFor('700'),
+    fontFamily: fontFor('500'),
     fontSize: 11,
     lineHeight: 14,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   score: {
-    fontFamily: fontFor('800'),
+    fontFamily: fontFor('700'),
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
   unit: {
     fontSize: 12,
-    fontWeight: '600',
   },
   compactText: {
     fontFamily: fontFor('400'),
@@ -290,8 +289,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   bold: {
-    fontFamily: fontFor('800'),
-    fontWeight: '800',
+    fontFamily: fontFor('700'),
   },
   floatingWrap: {
     position: 'absolute',

@@ -19,7 +19,7 @@ export const TOUR_STEPS: TourStep[] = [
     icon: 'home',
     area: 'Início',
     title: 'Tudo da rodada num lugar só',
-    body: 'Aqui você vê o seu time, o patrimônio, o status do mercado e quanto tempo falta para ele fechar. Os atalhos levam direto ao que importa.',
+    body: 'A Início muda com a rodada. Com o mercado aberto, mostra o patrimônio, o saldo e a sua escalação. Com os jogos rolando, vira o painel de parciais: pontos, valorização do time e quem já entrou em campo.',
   },
   {
     route: '/(tabs)/team',

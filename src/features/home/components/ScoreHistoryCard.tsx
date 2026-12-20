@@ -16,10 +16,10 @@ export function ScoreHistoryCard({ points, labels, playedRounds }: ScoreHistoryC
       padding={spacing.md}
       style={{ gap: spacing.sm, borderRadius: radius.lg, overflow: 'hidden' }}>
       <View>
-        <AppText variant="title" weight="bold" accessibilityRole="header">
+        <AppText variant="title" weight="medium" accessibilityRole="header">
           Pontuação por rodada
         </AppText>
-        <AppText variant="label" color="textMuted">
+        <AppText variant="label" color="textSecondary">
           {playedRounds === 1 ? '1 rodada disputada' : `${playedRounds} rodadas disputadas`} ·
           últimas {points.length}
         </AppText>

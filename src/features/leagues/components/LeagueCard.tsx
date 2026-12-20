@@ -27,9 +27,14 @@ export function LeagueCard({ league, onPress }: LeagueCardProps) {
   const { colors, radius, spacing } = useTokens();
   const teams = `${league.memberCount} ${league.memberCount === 1 ? 'time' : 'times'}`;
   const points = formatPoints(league);
-  const details = [teams, league.owner ? 'Presidente' : null, league.started ? null : 'Não começou']
-    .filter(Boolean)
-    .join(' · ');
+  const status = league.champion
+    ? 'Campeão'
+    : league.finished
+      ? 'Encerrada'
+      : league.started || league.format === 'CLASSIC'
+        ? null
+        : 'Não começou';
+  const details = [teams, league.owner ? 'Presidente' : null, status].filter(Boolean).join(' · ');
   const standing = league.myPosition
     ? `, você está em ${league.myPosition}º${points ? ` com ${points}` : ''}`
     : '';
@@ -45,34 +50,38 @@ export function LeagueCard({ league, onPress }: LeagueCardProps) {
           paddingHorizontal: spacing.sm,
           paddingVertical: spacing.xs,
           gap: spacing.sm,
-          backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
+          backgroundColor: pressed ? colors.surfaceSecondary : 'transparent',
         },
       ]}>
       <View
-        style={[styles.icon, { backgroundColor: colors.brandContainer, borderRadius: radius.md }]}>
-        <Feather name={FORMAT_ICON[league.format]} size={18} color={colors.brandText} />
+        style={[styles.icon, { backgroundColor: colors.primarySubtle, borderRadius: radius.md }]}>
+        <Feather
+          name={league.champion ? 'award' : FORMAT_ICON[league.format]}
+          size={18}
+          color={colors.primaryText}
+        />
       </View>
       <View style={styles.flex}>
-        <AppText variant="body" weight="bold" numberOfLines={1}>
+        <AppText variant="body" weight="medium" numberOfLines={1}>
           {league.name}
         </AppText>
-        <AppText variant="label" color="textMuted" numberOfLines={1}>
+        <AppText variant="label" color="textSecondary" numberOfLines={1}>
           {details}
         </AppText>
       </View>
       {league.myPosition ? (
         <View style={styles.standing}>
-          <AppText variant="title" weight="bold">
+          <AppText variant="title" weight="medium">
             {league.myPosition}º
           </AppText>
           {points ? (
-            <AppText variant="caption" color="textMuted">
+            <AppText variant="caption" color="textSecondary">
               {points}
             </AppText>
           ) : null}
         </View>
       ) : null}
-      <Feather name="chevron-right" size={18} color={colors.textMuted} />
+      <Feather name="chevron-right" size={18} color={colors.textSecondary} />
     </Pressable>
   );
 }

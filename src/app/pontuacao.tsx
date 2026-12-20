@@ -26,7 +26,7 @@ const TEAM_RULES: { icon: keyof typeof Feather.glyphMap; title: string; text: st
   {
     icon: 'star',
     title: 'Reserva de luxo',
-    text: 'Substitui o titular da posição com a pior nota, se pontuar mais que ele, e só se todos os titulares da posição jogarem.',
+    text: 'Escolha um dos reservas. Se todos os titulares da posição jogarem, ele entra no lugar do que pontuou menos, desde que tenha pontuado mais. O dono da braçadeira nunca sai.',
   },
   {
     icon: 'file-text',
@@ -69,8 +69,8 @@ export default function ScoringScreen() {
 
         <AppText
           variant="label"
-          weight="bold"
-          color="textMuted"
+          weight="medium"
+          color="textSecondary"
           style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
           QUANTO VALE CADA LANCE
         </AppText>
@@ -78,8 +78,8 @@ export default function ScoringScreen() {
 
         <AppText
           variant="label"
-          weight="bold"
-          color="textMuted"
+          weight="medium"
+          color="textSecondary"
           style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
           COMO O TIME SOMA
         </AppText>
@@ -89,15 +89,15 @@ export default function ScoringScreen() {
               <View
                 style={[
                   styles.ruleIcon,
-                  { borderRadius: radius.sm, backgroundColor: colors.accentContainer },
+                  { borderRadius: radius.sm, backgroundColor: colors.primarySubtle },
                 ]}>
-                <Feather name={rule.icon} size={20} color={colors.accent} />
+                <Feather name={rule.icon} size={20} color={colors.primaryText} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <AppText variant="body" weight="bold">
+                <AppText variant="body" weight="medium">
                   {rule.title}
                 </AppText>
-                <AppText variant="label" color="textMuted">
+                <AppText variant="label" color="textSecondary">
                   {rule.text}
                 </AppText>
               </View>
@@ -107,7 +107,7 @@ export default function ScoringScreen() {
 
         <AppText
           variant="caption"
-          color="textMuted"
+          color="textSecondary"
           align="center"
           style={{ marginTop: spacing.xs }}>
           Valores da temporada 2026.

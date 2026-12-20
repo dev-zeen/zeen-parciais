@@ -62,8 +62,8 @@ export function RegisterForm({ credential, onRegistered }: RegisterFormProps) {
     <View style={{ gap: spacing.lg }}>
       <ProfileFields form={profile} emailLocked={!!credential?.email} />
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="label" color="textMuted">
-          <AppText variant="label" color="negative">
+        <AppText variant="label" color="textSecondary">
+          <AppText variant="label" color="dangerText">
             *
           </AppText>{' '}
           Campos obrigatórios. Você não escolhe senha agora: no primeiro acesso, entre com a data de

@@ -34,7 +34,7 @@ export function LeagueSummaryCard({ title, stats, children, onLocate }: LeagueSu
   return (
     <Card padding={spacing.md} style={{ gap: spacing.sm }}>
       <View style={styles.header}>
-        <AppText variant="label" weight="bold" color="textMuted" accessibilityRole="header">
+        <AppText variant="label" weight="medium" color="textSecondary" accessibilityRole="header">
           {title.toUpperCase()}
         </AppText>
         {onLocate ? (
@@ -44,8 +44,8 @@ export function LeagueSummaryCard({ title, stats, children, onLocate }: LeagueSu
             accessibilityLabel="Mostrar meu time na classificação"
             hitSlop={{ top: (minTouch - 20) / 2, bottom: (minTouch - 20) / 2, left: 8, right: 8 }}
             style={({ pressed }) => [styles.locate, { opacity: pressed ? 0.6 : 1 }]}>
-            <Feather name="crosshair" size={14} color={colors.accent} />
-            <AppText variant="label" weight="bold" color="accent">
+            <Feather name="crosshair" size={14} color={colors.primaryText} />
+            <AppText variant="label" weight="medium" color="primaryText">
               Ver na tabela
             </AppText>
           </Pressable>

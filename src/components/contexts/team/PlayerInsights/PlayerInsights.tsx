@@ -26,9 +26,9 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
   const { match } = insight;
 
   const formColors = {
-    v: { bg: colors.positiveContainer, text: 'positive' },
-    e: { bg: colors.surfaceAlt, text: 'textMuted' },
-    d: { bg: colors.negativeContainer, text: 'negative' },
+    v: { bg: colors.successSubtle, text: 'successText' },
+    e: { bg: colors.surfaceSecondary, text: 'textSecondary' },
+    d: { bg: colors.dangerSubtle, text: 'dangerText' },
   } as const;
 
   const renderForm = (form: ('v' | 'e' | 'd')[], label: string) => (
@@ -42,7 +42,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
         <View
           key={`${item}-${index}`}
           style={[styles.formDot, { backgroundColor: formColors[item].bg }]}>
-          <AppText variant="caption" weight="bold" color={formColors[item].text}>
+          <AppText variant="caption" weight="medium" color={formColors[item].text}>
             {FORM_LABEL[item]}
           </AppText>
         </View>
@@ -56,7 +56,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
     <View style={{ gap: spacing.xs }}>
       {/* Confronto */}
       <Card tone="alt" style={{ gap: spacing.xs }}>
-        <AppText variant="label" weight="bold" color="textMuted">
+        <AppText variant="label" weight="medium" color="textSecondary">
           CONFRONTO DA RODADA
         </AppText>
         {match ? (
@@ -70,10 +70,10 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
                 />
               ) : null}
               <View style={{ flex: 1 }}>
-                <AppText variant="body" weight="bold" numberOfLines={1}>
+                <AppText variant="body" weight="medium" numberOfLines={1}>
                   {match.isHome ? 'Em casa' : 'Fora'} contra {match.opponent?.nome ?? 'adversário'}
                 </AppText>
-                <AppText variant="label" color="textMuted" numberOfLines={1}>
+                <AppText variant="label" color="textSecondary" numberOfLines={1}>
                   {formatMatchDate(match.match.timestamp)}
                   {match.opponentRank ? ` · adversário em ${match.opponentRank}º` : ''}
                 </AppText>
@@ -81,13 +81,13 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
             </View>
             <View style={styles.formsRow}>
               <View style={styles.formBlock}>
-                <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                <AppText variant="caption" color="textSecondary" numberOfLines={1}>
                   {clubName ?? 'Seu time'}
                 </AppText>
                 {renderForm(match.teamForm, `Últimos jogos de ${clubName ?? 'seu time'}`)}
               </View>
               <View style={styles.formBlock}>
-                <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                <AppText variant="caption" color="textSecondary" numberOfLines={1}>
                   {match.opponent?.nome ?? 'Adversário'}
                 </AppText>
                 {renderForm(
@@ -98,7 +98,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
             </View>
           </>
         ) : (
-          <AppText variant="body" color="textMuted">
+          <AppText variant="body" color="textSecondary">
             O clube não joga nesta rodada.
           </AppText>
         )}
@@ -108,7 +108,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
         <>
           {/* Casa x Fora */}
           <Card tone="alt" style={{ gap: spacing.xs }}>
-            <AppText variant="label" weight="bold" color="textMuted">
+            <AppText variant="label" weight="medium" color="textSecondary">
               MÉDIA DE PONTOS
             </AppText>
             <View style={styles.venueRow}>
@@ -137,22 +137,25 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
                   style={[
                     styles.venue,
                     {
-                      backgroundColor: venue.active ? colors.accentContainer : colors.surface,
-                      borderColor: venue.active ? colors.accentFill : colors.border,
+                      backgroundColor: venue.active ? colors.primarySubtle : colors.surface,
+                      borderColor: venue.active ? colors.primary : colors.border,
                     },
                   ]}>
-                  <AppText variant="label" color="textMuted">
+                  <AppText variant="label" color="textSecondary">
                     {venue.label}
                     {venue.active ? ' · esta rodada' : ''}
                   </AppText>
-                  <AppText variant="heading" weight="bold" color={venue.active ? 'accent' : 'text'}>
+                  <AppText
+                    variant="heading"
+                    weight="bold"
+                    color={venue.active ? 'primaryText' : 'textPrimary'}>
                     {venueValue(venue.value)}
                   </AppText>
                 </View>
               ))}
             </View>
             {insight.avgMinutes != null ? (
-              <AppText variant="label" color="textMuted">
+              <AppText variant="label" color="textSecondary">
                 Joga em média {Math.round(insight.avgMinutes)} minutos por partida
               </AppText>
             ) : null}
@@ -161,7 +164,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
           {/* Scouts por jogo */}
           {insight.scoutsPerGame.length > 0 ? (
             <Card tone="alt" style={{ gap: spacing.xs }}>
-              <AppText variant="label" weight="bold" color="textMuted">
+              <AppText variant="label" weight="medium" color="textSecondary">
                 SCOUTS POR JOGO
               </AppText>
               <View style={styles.scouts}>
@@ -177,8 +180,8 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
                       </AppText>
                       <AppText
                         variant="body"
-                        weight="bold"
-                        color={isPositive ? 'positive' : 'negative'}>
+                        weight="medium"
+                        color={isPositive ? 'successText' : 'dangerText'}>
                         {numberToString(scout.value)}
                       </AppText>
                     </View>
@@ -190,7 +193,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
         </>
       ) : (
         <Card tone="alt">
-          <AppText variant="body" color="textMuted">
+          <AppText variant="body" color="textSecondary">
             Médias em casa e fora indisponíveis no momento.
           </AppText>
         </Card>

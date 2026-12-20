@@ -62,10 +62,10 @@ export function ScoringReplay() {
     <Card padding={spacing.md} style={{ gap: spacing.sm }}>
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="title" weight="bold">
+          <AppText variant="title" weight="medium">
             Do lance ao ponto
           </AppText>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             Um atacante numa partida comum
           </AppText>
         </View>
@@ -77,18 +77,18 @@ export function ScoringReplay() {
             styles.score,
             {
               borderRadius: radius.md,
-              backgroundColor: isPositive ? colors.positiveContainer : colors.negativeContainer,
+              backgroundColor: isPositive ? colors.successSubtle : colors.dangerSubtle,
               transform: [{ scale: pulse }],
             },
           ]}>
           <AppText
             variant="heading"
             weight="bold"
-            color={isPositive ? 'positive' : 'negative'}
+            color={isPositive ? 'successText' : 'dangerText'}
             maxFontSizeMultiplier={1.3}>
             {numberToString(points)}
           </AppText>
-          <AppText variant="caption" color="textMuted">
+          <AppText variant="caption" color="textSecondary">
             pontos
           </AppText>
         </Animated.View>
@@ -96,12 +96,12 @@ export function ScoringReplay() {
 
       {/* Tempo de jogo */}
       <View style={{ gap: 4 }}>
-        <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
+        <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
           <Animated.View
-            style={[styles.fill, { width: progressWidth, backgroundColor: colors.brand }]}
+            style={[styles.fill, { width: progressWidth, backgroundColor: colors.primary }]}
           />
         </View>
-        <AppText variant="caption" color="textMuted">
+        <AppText variant="caption" color="textSecondary">
           {isFinished ? 'Fim de jogo' : `${minute}' do jogo`}
         </AppText>
       </View>
@@ -114,7 +114,7 @@ export function ScoringReplay() {
 
       {isFinished ? (
         <View style={{ gap: spacing.xs }}>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="label" color="textSecondary">
             Somando os {total} lances, ele fez {numberToString(points)} pontos. Cada scout tem um
             valor fixo, positivo ou negativo.
           </AppText>
@@ -128,12 +128,12 @@ export function ScoringReplay() {
                 {
                   minHeight: minTouch,
                   borderRadius: radius.full,
-                  backgroundColor: colors.accentContainer,
+                  backgroundColor: colors.primarySubtle,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}>
-              <Feather name="rotate-ccw" size={16} color={colors.accent} />
-              <AppText variant="body" weight="bold" color="accent">
+              <Feather name="rotate-ccw" size={16} color={colors.primaryText} />
+              <AppText variant="body" weight="medium" color="primaryText">
                 Ver de novo
               </AppText>
             </Pressable>
@@ -165,13 +165,13 @@ function EventRow({ event, animate }: { event: ScoringEvent; animate: boolean })
           gap: spacing.xs,
           padding: spacing.xs,
           borderRadius: radius.sm,
-          backgroundColor: colors.surfaceAlt,
+          backgroundColor: colors.surfaceSecondary,
           opacity: enter,
           transform: [{ translateX }],
         },
       ]}>
       <View style={[styles.minute, { borderRadius: radius.sm, backgroundColor: colors.surface }]}>
-        <AppText variant="label" weight="bold">
+        <AppText variant="label" weight="medium">
           {event.minute}&apos;
         </AppText>
       </View>
@@ -179,11 +179,11 @@ function EventRow({ event, animate }: { event: ScoringEvent; animate: boolean })
         <AppText variant="body" weight="medium" numberOfLines={1}>
           {event.label}
         </AppText>
-        <AppText variant="caption" color="textMuted" numberOfLines={1}>
+        <AppText variant="caption" color="textSecondary" numberOfLines={1}>
           {scout.code} · {scout.name}
         </AppText>
       </View>
-      <AppText variant="title" weight="bold" color={isPositive ? 'positive' : 'negative'}>
+      <AppText variant="title" weight="medium" color={isPositive ? 'successText' : 'dangerText'}>
         {isPositive ? '+' : ''}
         {numberToString(scout.points)}
       </AppText>

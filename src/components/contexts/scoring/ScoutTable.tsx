@@ -26,9 +26,9 @@ export function ScoutTable() {
               <Feather
                 name={group.icon as keyof typeof Feather.glyphMap}
                 size={18}
-                color={colors.brand}
+                color={colors.primary}
               />
-              <AppText variant="title" weight="bold" accessibilityRole="header">
+              <AppText variant="title" weight="medium" accessibilityRole="header">
                 {group.title}
               </AppText>
             </View>
@@ -74,10 +74,10 @@ function ScoutRow({ code, delay }: { code: ScoutCode; delay: number }) {
           styles.code,
           {
             borderRadius: radius.sm,
-            backgroundColor: isPositive ? colors.positiveContainer : colors.negativeContainer,
+            backgroundColor: isPositive ? colors.successSubtle : colors.dangerSubtle,
           },
         ]}>
-        <AppText variant="label" weight="bold" color={isPositive ? 'positive' : 'negative'}>
+        <AppText variant="label" weight="medium" color={isPositive ? 'successText' : 'dangerText'}>
           {scout.code}
         </AppText>
       </View>
@@ -85,19 +85,19 @@ function ScoutRow({ code, delay }: { code: ScoutCode; delay: number }) {
         <AppText variant="body" numberOfLines={1}>
           {scout.name}
         </AppText>
-        <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
+        <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
           <Animated.View
             style={[
               styles.fill,
-              { width, backgroundColor: isPositive ? colors.positiveFill : colors.negativeFill },
+              { width, backgroundColor: isPositive ? colors.success : colors.danger },
             ]}
           />
         </View>
       </View>
       <AppText
         variant="body"
-        weight="bold"
-        color={isPositive ? 'positive' : 'negative'}
+        weight="medium"
+        color={isPositive ? 'successText' : 'dangerText'}
         style={styles.points}>
         {isPositive ? '+' : ''}
         {numberToString(scout.points)}

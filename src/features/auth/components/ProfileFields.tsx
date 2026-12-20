@@ -29,7 +29,7 @@ function Toggle({
         value={value}
         onValueChange={onChange}
         accessibilityLabel={label}
-        trackColor={{ true: colors.brand, false: colors.outline }}
+        trackColor={{ true: colors.primary, false: colors.borderStrong }}
       />
       <AppText variant="body" style={{ flex: 1 }}>
         {label}
@@ -182,7 +182,7 @@ export function ProfileFields({ form, emailLocked = false }: ProfileFieldsProps)
           onChange={setters.setAcceptedTerms}
         />
         {errors.terms ? (
-          <AppText variant="label" color="negative">
+          <AppText variant="label" color="dangerText">
             {errors.terms}
           </AppText>
         ) : null}

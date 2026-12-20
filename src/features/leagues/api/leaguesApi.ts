@@ -8,6 +8,7 @@ import type {
   League,
   LeagueEdit,
   LeagueFormat,
+  LeagueStartPlan,
   LeagueSummary,
   RankingEntry,
   Standing,
@@ -30,7 +31,14 @@ export const leaguesApi = {
     ).data,
   edit: async (id: number, edit: LeagueEdit) =>
     (await fantasyApi.patch<League>(base(id), edit)).data,
-  start: async (id: number) => (await fantasyApi.post<League>(`${base(id)}/start`, {})).data,
+  start: async (id: number, legs?: number) =>
+    (await fantasyApi.post<League>(`${base(id)}/start`, legs ? { legs } : {})).data,
+  startPlan: async (id: number, legs?: number) =>
+    (
+      await fantasyApi.get<LeagueStartPlan>(`${base(id)}/start-plan`, {
+        params: legs ? { legs } : {},
+      })
+    ).data,
   remove: async (id: number) => {
     await fantasyApi.delete(base(id));
   },

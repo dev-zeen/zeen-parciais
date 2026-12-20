@@ -18,11 +18,11 @@ export function PasswordRules({ password }: { password: string }) {
           <Feather
             name={rule.ok ? 'check-circle' : 'circle'}
             size={16}
-            color={rule.ok ? colors.positive : colors.textMuted}
+            color={rule.ok ? colors.successText : colors.textSecondary}
           />
           <AppText
             variant="label"
-            color={rule.ok ? 'positive' : 'textMuted'}
+            color={rule.ok ? 'successText' : 'textSecondary'}
             accessibilityLabel={`${rule.label}: ${rule.ok ? 'ok' : 'pendente'}`}>
             {rule.label}
           </AppText>

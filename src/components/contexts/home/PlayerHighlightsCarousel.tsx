@@ -87,36 +87,36 @@ function PlayerHighlightCard({ player, totalTeams }: { player: TopPlayer; totalT
           ? `escalado por ${percentFormat.format(rate)}% dos times`
           : `${lineups} escalações`
       }`}
-      style={[styles.card, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md }]}>
+      style={[styles.card, { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md }]}>
       <Image
         source={{ uri: player.Atleta.foto?.replace('FORMATO', '140x140') }}
         style={[styles.photo, { backgroundColor: colors.surface }]}
       />
 
-      <AppText variant="label" weight="bold" align="center" numberOfLines={1}>
+      <AppText variant="label" weight="medium" align="center" numberOfLines={1}>
         {player.Atleta.apelido_abreviado}
       </AppText>
 
       <View style={styles.meta}>
-        <Badge label={player.posicao_abreviacao.toUpperCase()} tone="accent" />
+        <Badge label={player.posicao_abreviacao.toUpperCase()} tone="primary" />
         <Image source={getClubShield(player.escudo_clube)} style={styles.shield} />
       </View>
 
       <View style={styles.rate}>
-        <AppText variant="title" weight="bold" align="center">
+        <AppText variant="title" weight="medium" align="center">
           {rate != null ? `${percentFormat.format(rate)}%` : lineups}
         </AppText>
         {rate != null ? (
           <>
             <View style={[styles.track, { backgroundColor: colors.border }]}>
-              <View style={[styles.fill, { width: `${rate}%`, backgroundColor: colors.brand }]} />
+              <View style={[styles.fill, { width: `${rate}%`, backgroundColor: colors.primary }]} />
             </View>
-            <AppText variant="caption" color="textMuted" align="center" numberOfLines={1}>
+            <AppText variant="caption" color="textSecondary" align="center" numberOfLines={1}>
               {lineups} escalações
             </AppText>
           </>
         ) : (
-          <AppText variant="caption" color="textMuted" align="center">
+          <AppText variant="caption" color="textSecondary" align="center">
             escalações
           </AppText>
         )}

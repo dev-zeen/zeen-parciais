@@ -1,31 +1,25 @@
-import {  ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
-import { useThemeColor } from '@/hooks/useThemeColor';
-import Colors from '@/constants/Colors';
+import { useTokens } from '@/hooks/useTokens';
 
 type LoadingProps = {
   title?: string;
 };
 
 export function Loading({ title }: LoadingProps) {
-  const colorTheme = useThemeColor();
+  const { colors } = useTokens();
 
   return (
     <View
-      className={`flex-1 items-center justify-center ${
-        colorTheme === 'dark' ? 'bg-dark' : 'bg-light'
-      }`}
+      className="flex-1 items-center justify-center"
       style={{
+        backgroundColor: colors.background,
         gap: 8,
       }}>
-      <ActivityIndicator 
-        color={Colors[colorTheme === 'dark' ? 'dark' : 'light'].tint}
-      />
+      <ActivityIndicator color={colors.primary} />
       {title && (
-        <Text 
-          className="font-medium text-sm"
-          style={{ color: colorTheme === 'dark' ? '#d1d5db' : '#374151' }}>
+        <Text className="text-sm" style={{ color: colors.textSecondary }}>
           {title}
         </Text>
       )}

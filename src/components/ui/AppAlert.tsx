@@ -74,10 +74,10 @@ export function AppAlertHost() {
 
   const buttonStyle = (style: AppAlertButton['style']) =>
     style === 'destructive'
-      ? { bg: colors.negativeFill, fg: 'onNegativeFill' as const }
+      ? { bg: colors.danger, fg: 'dangerForeground' as const }
       : style === 'cancel'
-        ? { bg: colors.surfaceAlt, fg: 'text' as const }
-        : { bg: colors.accentFill, fg: 'onAccentFill' as const };
+        ? { bg: colors.surfaceSecondary, fg: 'textPrimary' as const }
+        : { bg: colors.primary, fg: 'primaryForeground' as const };
 
   return (
     <Modal
@@ -110,7 +110,7 @@ export function AppAlertHost() {
               {current.title}
             </AppText>
             {current.message ? (
-              <AppText variant="body" color="textMuted">
+              <AppText variant="body" color="textSecondary">
                 {current.message}
               </AppText>
             ) : null}
@@ -136,7 +136,7 @@ export function AppAlertHost() {
                       opacity: pressed ? 0.8 : 1,
                     },
                   ]}>
-                  <AppText variant="body" weight="bold" color={tone.fg} numberOfLines={1}>
+                  <AppText variant="body" weight="medium" color={tone.fg} numberOfLines={1}>
                     {button.text}
                   </AppText>
                 </Pressable>

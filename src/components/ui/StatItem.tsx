@@ -16,19 +16,19 @@ type StatItemProps = {
 export function StatItem({
   label,
   value,
-  tone = 'text',
+  tone = 'textPrimary',
   hint,
-  hintTone = 'textMuted',
+  hintTone = 'textSecondary',
 }: StatItemProps) {
   return (
     <View
       accessible
       accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ''}`}
       style={{ flex: 1, alignItems: 'center' }}>
-      <AppText variant="label" color="textMuted" numberOfLines={1}>
+      <AppText variant="label" color="textSecondary" numberOfLines={1}>
         {label}
       </AppText>
-      <AppText variant="title" weight="bold" color={tone} numberOfLines={1}>
+      <AppText variant="title" weight="medium" color={tone} numberOfLines={1}>
         {value}
       </AppText>
       {hint ? (
