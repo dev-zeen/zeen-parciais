@@ -1,5 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';
@@ -51,7 +53,7 @@ export function MarketHeader({ subtitle, balance, price, onClose }: MarketHeader
         accessible
         accessibilityLabel={
           isLoaded
-            ? `Saldo C$ ${numberToString(balance)}, valor do time C$ ${numberToString(price)}`
+            ? `Saldo Z$ ${numberToString(balance)}, valor do time Z$ ${numberToString(price)}`
             : 'Carregando saldo'
         }
         style={styles.budget}>
@@ -62,10 +64,10 @@ export function MarketHeader({ subtitle, balance, price, onClose }: MarketHeader
           variant="heading"
           weight="bold"
           color={!isLoaded ? 'textMuted' : balance < 0 ? 'negative' : 'positive'}>
-          {isLoaded ? `C$ ${numberToString(balance)}` : '—'}
+          {isLoaded ? `Z$ ${numberToString(balance)}` : '—'}
         </AppText>
         <AppText variant="label" color="textMuted" style={{ marginLeft: 'auto' }}>
-          Time C$ {numberToString(price)}
+          Time Z$ {numberToString(price)}
         </AppText>
       </View>
     </View>

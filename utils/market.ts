@@ -3,7 +3,7 @@ import { MARKET_STATUS_NAME } from '@/constants/Market';
 type IsLineupLockedParams = {
   /** `status_mercado` da API; undefined enquanto o status carrega */
   status?: number;
-  /** Fechamento do mercado em segundos (formato da API do Cartola) */
+  /** Fechamento do mercado em segundos */
   closingTimestamp?: number;
   nowMs: number;
 };

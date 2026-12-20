@@ -87,7 +87,7 @@ export function MarketStatusCard() {
           <View accessible accessibilityRole="alert" style={styles.status}>
             <Feather name="flag" size={16} color={colors.textMuted} />
             <AppText variant="label" color="textMuted" style={styles.flex}>
-              A temporada {marketStatus.temporada} do Cartola terminou após a{' '}
+              A temporada {marketStatus.temporada} do Fantasy BR terminou após a{' '}
               {roundName.toLowerCase()}. Pontos, escalações e ligas mostram o resultado final; as
               parciais voltam quando o mercado da próxima temporada abrir.
             </AppText>

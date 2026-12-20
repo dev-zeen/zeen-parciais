@@ -3,7 +3,7 @@ import { SCOUTS } from '@/constants/Scouts';
 export type ScoutCode = keyof typeof SCOUTS;
 
 /** Multiplicador do capitão (vale para pontos positivos e negativos). */
-export const CAPTAIN_MULTIPLIER = 1.5;
+export const CAPTAIN_MULTIPLIER = 2;
 
 /** Grupos da tabela de pontuação, na ordem em que aparecem na tela. */
 export const SCOUT_GROUPS: { title: string; icon: string; codes: ScoutCode[] }[] = [

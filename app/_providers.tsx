@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { AuthContextProvider } from '@/contexts/Auth.context';
+import { AuthProvider } from '@/src/features/auth';
 import { ThemeContextProvider } from '@/contexts/Theme.context';
 
 type ProvidersProps = {
@@ -41,7 +41,7 @@ export default function Providers({ children }: ProvidersProps): ReactNode {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <ThemeContextProvider>
-          <AuthContextProvider>{children}</AuthContextProvider>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeContextProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

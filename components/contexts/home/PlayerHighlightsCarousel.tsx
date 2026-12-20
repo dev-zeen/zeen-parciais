@@ -83,7 +83,9 @@ function PlayerHighlightCard({ player, totalTeams }: { player: TopPlayer; totalT
     <View
       accessible
       accessibilityLabel={`${player.Atleta.apelido}, ${player.posicao}, ${player.clube_nome}, ${
-        rate != null ? `escalado por ${percentFormat.format(rate)}% dos times` : `${lineups} escalações`
+        rate != null
+          ? `escalado por ${percentFormat.format(rate)}% dos times`
+          : `${lineups} escalações`
       }`}
       style={[styles.card, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md }]}>
       <Image
@@ -97,7 +99,7 @@ function PlayerHighlightCard({ player, totalTeams }: { player: TopPlayer; totalT
 
       <View style={styles.meta}>
         <Badge label={player.posicao_abreviacao.toUpperCase()} tone="accent" />
-        <Image source={getClubShield(player.clube, player.escudo_clube)} style={styles.shield} />
+        <Image source={getClubShield(player.escudo_clube)} style={styles.shield} />
       </View>
 
       <View style={styles.rate}>
@@ -107,9 +109,7 @@ function PlayerHighlightCard({ player, totalTeams }: { player: TopPlayer; totalT
         {rate != null ? (
           <>
             <View style={[styles.track, { backgroundColor: colors.border }]}>
-              <View
-                style={[styles.fill, { width: `${rate}%`, backgroundColor: colors.brand }]}
-              />
+              <View style={[styles.fill, { width: `${rate}%`, backgroundColor: colors.brand }]} />
             </View>
             <AppText variant="caption" color="textMuted" align="center" numberOfLines={1}>
               {lineups} escalações

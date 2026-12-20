@@ -17,8 +17,8 @@ const stats = (points: Record<number, number>) =>
   }) as unknown as PlayerStats;
 
 describe('onCalculatePartialScore', () => {
-  it('soma quem pontuou e dá metade a mais ao capitão', () => {
-    expect(onCalculatePartialScore([fp(1), fp(2), fp(3)], 2, stats({ 1: 4, 2: 10 }))).toBe(19);
+  it('soma quem pontuou e dobra o capitão', () => {
+    expect(onCalculatePartialScore([fp(1), fp(2), fp(3)], 2, stats({ 1: 4, 2: 10 }))).toBe(24);
   });
 
   it('é zero sem parciais', () => {
@@ -38,8 +38,22 @@ describe('onUpdateTeamWithSubstitutedPlayers', () => {
 });
 
 describe('onGetEffectiveCaptain', () => {
-  it('passa a braçadeira para quem substituiu o capitão (ex.: reserva de luxo)', () => {
-    expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(2), posicao_id: 5 }])).toBe(9);
+  it('passa a braçadeira para o vice quando o capitão não joga', () => {
+    expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(2), posicao_id: 5 }], 4)).toBe(4);
+  });
+
+  it('ninguém dobra sem vice ou com o vice também fora', () => {
+    expect(onGetEffectiveCaptain(2, [{ entrou: fp(9), saiu: fp(2), posicao_id: 5 }])).toBe(0);
+    expect(
+      onGetEffectiveCaptain(
+        2,
+        [
+          { entrou: fp(9), saiu: fp(2), posicao_id: 5 },
+          { entrou: fp(8), saiu: fp(4), posicao_id: 4 },
+        ],
+        4
+      )
+    ).toBe(0);
   });
 
   it('mantém o capitão quando ele não foi substituído', () => {
@@ -50,11 +64,14 @@ describe('onGetEffectiveCaptain', () => {
 });
 
 describe('onApplySubstitutionsToIds', () => {
-  it('troca quem saiu por quem entrou e passa a braçadeira', () => {
-    const result = onApplySubstitutionsToIds([1, 2, 3], 2, [
-      { entrou: fp(9), saiu: fp(2), posicao_id: 5 },
-    ]);
-    expect(result).toEqual({ athletes: [1, 9, 3], captain: 9 });
+  it('troca quem saiu por quem entrou e passa a braçadeira ao vice', () => {
+    const result = onApplySubstitutionsToIds(
+      [1, 2, 3],
+      2,
+      [{ entrou: fp(9), saiu: fp(2), posicao_id: 5 }],
+      3
+    );
+    expect(result).toEqual({ athletes: [1, 9, 3], captain: 3 });
   });
 
   it('sem substituições mantém tudo', () => {

@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import {  Image } from 'react-native';
+import { Image } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
@@ -11,6 +11,7 @@ import { useGetMarket } from '@/queries/market.query';
 import { useGetPositions } from '@/queries/players.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { numberToString } from '@/utils/parseTo';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 export function CaptainCard() {
   const colorTheme = useThemeColor();
@@ -39,11 +40,15 @@ export function CaptainCard() {
   // Estado vazio - quando não tem capitão
   if (!captain) {
     return (
-      <AnimatedCard delay={300} variant="flat" >
+      <AnimatedCard delay={300} variant="flat">
         <View style={{ gap: 12, backgroundColor: 'transparent' }}>
           {/* Header */}
-          <View className="flex-row items-center justify-between" style={{ backgroundColor: 'transparent' }}>
-            <View className="flex-row items-center" style={{ gap: 8, backgroundColor: 'transparent' }}>
+          <View
+            className="flex-row items-center justify-between"
+            style={{ backgroundColor: 'transparent' }}>
+            <View
+              className="flex-row items-center"
+              style={{ gap: 8, backgroundColor: 'transparent' }}>
               <View
                 className="w-8 h-8 rounded-full items-center justify-center"
                 style={{
@@ -51,7 +56,7 @@ export function CaptainCard() {
                 }}>
                 <Feather name="alert-circle" size={16} color="#F59E0B" />
               </View>
-              <Text 
+              <Text
                 className="font-bold text-base"
                 style={{ color: colorTheme === 'dark' ? '#f3f4f6' : '#111827' }}>
                 Seu Capitão
@@ -62,10 +67,10 @@ export function CaptainCard() {
               style={{
                 backgroundColor: colorTheme === 'dark' ? '#FCD34D30' : '#FEF3C7',
               }}>
-              <Text 
+              <Text
                 className="text-xs font-bold"
                 style={{ color: colorTheme === 'dark' ? '#fcd34d' : '#d97706' }}>
-                x1.5
+                x2
               </Text>
             </View>
           </View>
@@ -82,16 +87,20 @@ export function CaptainCard() {
               style={{
                 backgroundColor: colorTheme === 'dark' ? '#FCD34D40' : '#FBBF24',
               }}>
-              <Feather name="info" size={24} color={colorTheme === 'dark' ? '#FCD34D' : '#FFFFFF'} />
+              <Feather
+                name="info"
+                size={24}
+                color={colorTheme === 'dark' ? '#FCD34D' : '#FFFFFF'}
+              />
             </View>
 
             <View className="flex-1" style={{ gap: 2, backgroundColor: 'transparent' }}>
-              <Text 
+              <Text
                 className="font-semibold text-sm"
                 style={{ color: colorTheme === 'dark' ? '#fcd34d' : '#92400e' }}>
                 Capitão não definido
               </Text>
-              <Text 
+              <Text
                 className="text-xs"
                 style={{ color: colorTheme === 'dark' ? '#fbbf24' : '#a16207' }}>
                 Selecione seu capitão ao escalar seu time
@@ -108,14 +117,18 @@ export function CaptainCard() {
   const club =
     market?.clubes?.[String(captain.clube_id)] ?? playerStats?.clubes?.[String(captain.clube_id)];
   const score = playerStats?.atletas?.[String(captain.atleta_id)]?.pontuacao;
-  const captainScore = score ? score * 1.5 : 0;
+  const captainScore = score ? score * CAPTAIN_MULTIPLIER : 0;
 
   return (
     <AnimatedCard delay={300} variant="flat">
       <View style={{ gap: 12, backgroundColor: 'transparent' }}>
         {/* Header */}
-        <View className="flex-row items-center justify-between" style={{ backgroundColor: 'transparent' }}>
-          <View className="flex-row items-center" style={{ gap: 8, backgroundColor: 'transparent' }}>
+        <View
+          className="flex-row items-center justify-between"
+          style={{ backgroundColor: 'transparent' }}>
+          <View
+            className="flex-row items-center"
+            style={{ gap: 8, backgroundColor: 'transparent' }}>
             <View
               className="w-8 h-8 rounded-full items-center justify-center"
               style={{
@@ -124,7 +137,7 @@ export function CaptainCard() {
               <Feather name="award" size={16} color="#F59E0B" />
             </View>
             <View style={{ backgroundColor: 'transparent' }}>
-              <Text 
+              <Text
                 className="font-bold text-base"
                 style={{ color: colorTheme === 'dark' ? '#f3f4f6' : '#111827' }}>
                 Seu Capitão
@@ -136,10 +149,10 @@ export function CaptainCard() {
             style={{
               backgroundColor: colorTheme === 'dark' ? '#FCD34D30' : '#FEF3C7',
             }}>
-            <Text 
+            <Text
               className="text-xs font-bold"
               style={{ color: colorTheme === 'dark' ? '#fcd34d' : '#d97706' }}>
-              x1.5
+              x2
             </Text>
           </View>
         </View>
@@ -172,7 +185,7 @@ export function CaptainCard() {
 
           {/* Details */}
           <View className="flex-1" style={{ gap: 8, backgroundColor: 'transparent' }}>
-            <Text 
+            <Text
               className="font-bold text-lg"
               style={{ color: colorTheme === 'dark' ? '#f3f4f6' : '#111827' }}
               numberOfLines={1}>
@@ -184,12 +197,12 @@ export function CaptainCard() {
                 style={{ gap: 8, backgroundColor: 'transparent' }}>
                 {!!club?.escudos?.['30x30'] && (
                   <Image
-                    source={getClubShield(club.abreviacao, club.escudos['30x30'])}
+                    source={getClubShield(club.escudos['30x30'])}
                     style={{ width: 18, height: 18, borderRadius: 9 }}
                     alt={club.nome_fantasia}
                   />
                 )}
-                <Text 
+                <Text
                   className="text-xs font-semibold"
                   style={{ color: colorTheme === 'dark' ? '#9ca3af' : '#6b7280' }}
                   numberOfLines={1}>
@@ -197,7 +210,9 @@ export function CaptainCard() {
                 </Text>
               </View>
             )}
-            <View className="flex-row items-center" style={{ gap: 8, backgroundColor: 'transparent' }}>
+            <View
+              className="flex-row items-center"
+              style={{ gap: 8, backgroundColor: 'transparent' }}>
               <View
                 className="px-2.5 py-1 rounded-md"
                 style={{ backgroundColor: `${getPositionColor(position?.nome)}25` }}>
@@ -208,28 +223,33 @@ export function CaptainCard() {
                 </Text>
               </View>
               {captain.preco_num && (
-                <Text 
+                <Text
                   className="text-xs font-semibold"
                   style={{ color: colorTheme === 'dark' ? '#9ca3af' : '#6b7280' }}>
-                  C$ {numberToString(captain.preco_num)}
+                  Z$ {numberToString(captain.preco_num)}
                 </Text>
               )}
             </View>
             {isMarketClose && score !== undefined && (
-              <View className="flex-row items-center" style={{ gap: 6, backgroundColor: 'transparent' }}>
-                <Text 
+              <View
+                className="flex-row items-center"
+                style={{ gap: 6, backgroundColor: 'transparent' }}>
+                <Text
                   className="text-xs"
                   style={{ color: colorTheme === 'dark' ? '#9ca3af' : '#6b7280' }}>
-                  {numberToString(score)} × 1.5 =
+                  {numberToString(score)} × 2 =
                 </Text>
                 <Text
                   className="text-base font-bold"
                   style={{
-                    color: captainScore > 0 
-                      ? '#00E094' 
-                      : captainScore < 0 
-                      ? '#ef4444' 
-                      : (colorTheme === 'dark' ? '#6b7280' : '#9ca3af')
+                    color:
+                      captainScore > 0
+                        ? '#00E094'
+                        : captainScore < 0
+                          ? '#ef4444'
+                          : colorTheme === 'dark'
+                            ? '#6b7280'
+                            : '#9ca3af',
                   }}>
                   {numberToString(captainScore)} pts
                 </Text>

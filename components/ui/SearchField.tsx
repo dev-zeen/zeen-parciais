@@ -60,7 +60,12 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 0,
+    minHeight: 40,
     fontFamily,
+    fontWeight: '400',
+    letterSpacing: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 });

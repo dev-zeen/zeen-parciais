@@ -53,6 +53,7 @@ const SKELETON_ROWS = 6;
 export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketProps) => {
   const { colors, spacing, radius } = useTokens();
   const insets = useSafeAreaInsets();
+  const routeTopInset = !handleCloseMarketModal && Platform.OS === 'android' ? insets.top : 0;
   const { getInsight, gatoMestre, matches } = usePlayerInsights();
 
   const { allowRequest, marketStatus } = useMarketStatus();
@@ -244,17 +245,24 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
   // ---------- Estados de tela inteira ----------
 
   const header = (
-    <MarketHeader
-      subtitle={subtitle}
-      balance={myClub ? balance : undefined}
-      price={price}
-      onClose={handleCloseMarket}
-    />
+    <>
+      {handleCloseMarketModal ? null : (
+        <View style={styles.handleArea}>
+          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+        </View>
+      )}
+      <MarketHeader
+        subtitle={subtitle}
+        balance={myClub ? balance : undefined}
+        price={price}
+        onClose={handleCloseMarket}
+      />
+    </>
   );
 
   if (isErrorMarket && !market) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
         {header}
         <StateView
           icon="wifi-off"
@@ -269,7 +277,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 
   if (isLoadingMarket || !market || !lineup) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
         {header}
         <View
           style={{ padding: spacing.md, gap: spacing.xs }}
@@ -283,7 +291,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: routeTopInset }]}>
       {header}
 
       {/* Busca */}
@@ -322,7 +330,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
           <AppText variant="label" style={{ flex: 1 }}>
             O reserva precisa custar menos que{' '}
             <AppText variant="label" weight="bold">
-              C$ {numberToString(playerLowestPrice.preco_num)}
+              Z$ {numberToString(playerLowestPrice.preco_num)}
             </AppText>
             , o titular mais barato da posição ({playerLowestPrice.apelido}).
           </AppText>
@@ -427,6 +435,16 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  handleArea: {
+    alignItems: 'center',
+    paddingTop: 8,
+    paddingBottom: 4,
+  },
+  handle: {
+    width: 36,
+    height: 5,
+    borderRadius: 3,
   },
   banner: {
     flexDirection: 'row',

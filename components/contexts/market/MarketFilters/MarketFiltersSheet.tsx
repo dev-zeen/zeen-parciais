@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import {
   DEFAULT_MARKET_FILTERS,
@@ -46,9 +47,8 @@ export function MarketFiltersSheet({
 }: MarketFiltersSheetProps) {
   const { colors, spacing, radius, minTouch } = useTokens();
   const [draft, setDraft] = useState(filters);
-  // No iOS o sheet vai até a borda da tela; no Android o BottomSheet já reserva a área segura.
-  const insets = useSafeAreaInsets();
-  const bottomInset = Platform.OS === 'ios' ? insets.bottom : 0;
+  // No iOS o page sheet já desconta a área do indicador de início; basta um respiro curto.
+  const bottomInset = Platform.OS === 'ios' ? spacing.xs : 0;
 
   const results = useMemo(() => countResults(draft), [countResults, draft]);
 
@@ -125,7 +125,7 @@ export function MarketFiltersSheet({
             {PRICE_CEILINGS.map((ceiling) => (
               <Chip
                 key={ceiling}
-                label={`Até C$ ${ceiling}`}
+                label={`Até Z$ ${ceiling}`}
                 selected={draft.maxPrice === ceiling}
                 onPress={() => update({ maxPrice: ceiling })}
               />
@@ -133,7 +133,7 @@ export function MarketFiltersSheet({
           </View>
           <View style={styles.wrap}>
             <Chip
-              label={`Cabe no meu saldo (C$ ${numberToString(balance)})`}
+              label={`Cabe no meu saldo (Z$ ${numberToString(balance)})`}
               selected={draft.fitsBalance}
               onPress={() => update({ fitsBalance: !draft.fitsBalance })}
             />
@@ -198,7 +198,7 @@ export function MarketFiltersSheet({
                       ]}>
                       {club?.escudos?.['60x60'] ? (
                         <Image
-                          source={getClubShield(club.abreviacao, club.escudos['60x60'])}
+                          source={getClubShield(club.escudos['60x60'])}
                           style={styles.shield}
                         />
                       ) : null}

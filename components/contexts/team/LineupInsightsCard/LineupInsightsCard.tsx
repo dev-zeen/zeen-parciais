@@ -1,6 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
@@ -14,6 +16,7 @@ import { FullPlayer } from '@/models/Stats';
 import useTeamLineupStore from '@/store/useTeamLineupStore';
 import { buildLineupProjection, suggestCaptain } from '@/utils/insights';
 import { numberToString } from '@/utils/parseTo';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 type LineupInsightsCardProps = {
   lineup: LineupPlayers;
@@ -66,7 +69,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
           label="Projeção"
           value={numberToString(projection.projected)}
           tone="accent"
-          hint={captain ? 'capitão ×1,5' : 'sem capitão'}
+          hint={captain ? 'capitão ×2' : 'sem capitão'}
         />
         <StatItem label="Em casa" value={String(projection.home)} />
         <StatItem label="Fora" value={String(projection.away)} />
@@ -93,8 +96,8 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
               {suggestion.player.apelido}
             </AppText>
             <AppText variant="label" color="textMuted" numberOfLines={1}>
-              Maior projeção do time: {numberToString(suggestion.projected)} pts (×1,5 ={' '}
-              {numberToString(suggestion.projected * 1.5)})
+              Maior projeção do time: {numberToString(suggestion.projected)} pts (×2 ={' '}
+              {numberToString(suggestion.projected * CAPTAIN_MULTIPLIER)})
             </AppText>
           </View>
           {!isSuggestedCaptain ? (

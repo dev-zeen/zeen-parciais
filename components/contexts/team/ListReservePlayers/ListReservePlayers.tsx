@@ -39,7 +39,7 @@ type ListReservePlayersProps = {
 };
 
 const SCREEN_PADDING = 16;
-const CARD_PADDING = 12;
+const CARD_PADDING = 16;
 
 export function ListReservePlayers({
   lineup,
@@ -97,11 +97,7 @@ export function ListReservePlayers({
     <Card padding={CARD_PADDING} style={styles.card}>
       <SectionHeader
         title="Reservas"
-        subtitle={
-          isViewOnly
-            ? undefined
-            : 'Entram se o titular da posição não jogar. Toque em um para escolher o de luxo.'
-        }
+        subtitle={isViewOnly ? undefined : 'Entram se o titular da posição não jogar.'}
         right={
           <Badge
             label={`${reservesCount}/${totalReserves}`}

@@ -21,6 +21,8 @@ export type AddPlayerToLineupProps = {
 type TeamLineupStore = {
   lineup: LineupPlayers | undefined;
   captain: number;
+  /** atleta_id do vice-capitão; 0 = nenhum (a API escolhe o titular mais caro) */
+  viceCaptain: number;
   /** atleta_id do reserva de luxo; 0 = nenhum */
   luxuryReserve: number;
   price: number;
@@ -29,6 +31,7 @@ type TeamLineupStore = {
   updateFieldStat: (fieldStat: FieldStat) => void;
   updateLineup: (lineup: LineupPlayers) => void;
   updateCaptain: (value: number) => void;
+  updateViceCaptain: (value: number) => void;
   updateLuxuryReserve: (value: number) => void;
   updatePrice: (value: number) => void;
   updateFormation: (formation: string) => void;
@@ -40,6 +43,7 @@ type TeamLineupStore = {
 const initialState = {
   lineup: undefined,
   captain: 0,
+  viceCaptain: 0,
   luxuryReserve: 0,
   price: 0,
   formation: '',
@@ -53,8 +57,15 @@ const useTeamLineupStore = create<TeamLineupStore>((set) => ({
     }));
   },
   updateCaptain: (captain: number) => {
-    set((_state) => ({
+    set((state) => ({
       captain,
+      viceCaptain: captain && state.viceCaptain === captain ? state.captain : state.viceCaptain,
+    }));
+  },
+  updateViceCaptain: (viceCaptain: number) => {
+    set((state) => ({
+      viceCaptain,
+      captain: viceCaptain && state.captain === viceCaptain ? state.viceCaptain : state.captain,
     }));
   },
   updateLuxuryReserve: (luxuryReserve: number) => {
@@ -90,6 +101,7 @@ const useTeamLineupStore = create<TeamLineupStore>((set) => ({
       return {
         lineup: lineupUpdated,
         captain: player.atleta_id === state.captain ? 0 : state.captain,
+        viceCaptain: player.atleta_id === state.viceCaptain ? 0 : state.viceCaptain,
         // Vender o reserva (ou o titular, que esvazia o reserva da posição) desfaz o luxo
         luxuryReserve: getLuxuryReserve(lineupUpdated, state.luxuryReserve),
         price: priceUpdated,

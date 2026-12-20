@@ -13,6 +13,7 @@ type AddPlayerProps = {
 type SaveTeamProps = {
   lineup: LineupPlayers;
   captain: number;
+  viceCaptain?: number;
   formation: string;
   /** atleta_id do reserva de luxo; 0 = nenhum */
   luxuryReserve?: number;
@@ -23,6 +24,7 @@ export type SaveTeamPayload = {
   reservas: Record<string, number>;
   esquema: number;
   capitao: number;
+  vice_capitao?: number;
   reserva_luxo_id?: number;
 };
 
@@ -137,6 +139,7 @@ export function onAddPlayerToLineup({ lineup, player, index, isReservePlayer }: 
 export function onGetPayloadSaveTeam({
   lineup,
   captain,
+  viceCaptain,
   formation,
   luxuryReserve,
 }: SaveTeamProps): SaveTeamPayload {
@@ -161,6 +164,7 @@ export function onGetPayloadSaveTeam({
     reservas,
     esquema,
     capitao,
+    ...(viceCaptain && viceCaptain !== captain && atletas.includes(viceCaptain) ? { vice_capitao: viceCaptain } : {}),
     ...(reservaLuxo ? { reserva_luxo_id: reservaLuxo } : {}),
   };
 }

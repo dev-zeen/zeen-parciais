@@ -1,3 +1,6 @@
+import '../global.css';
+import '@/lib/nativewind';
+
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import { useFonts } from 'expo-font';
@@ -7,6 +10,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import Providers from './_providers';
+
+import { AppTour } from '@/src/features/onboarding';
 
 import { AnimatedSplash } from '@/components/structure/AnimatedSplash';
 import { AppAlertHost } from '@/components/ui/AppAlert';
@@ -36,26 +41,29 @@ export default function RootLayout() {
 
   return (
     <View style={{ flex: 1 }}>
-      <RootLayoutNav />
+      <RootLayoutNav ready={!showSplash} />
       {showSplash ? <AnimatedSplash onFinish={() => setShowSplash(false)} /> : null}
     </View>
   );
 }
 
-function RootLayoutNav() {
+function RootLayoutNav({ ready }: { ready: boolean }) {
   const colorScheme = useThemeColor();
 
   return (
     <Providers>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <Stack>
+        <Stack screenOptions={{ gestureEnabled: true, fullScreenGestureEnabled: true }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="auth"
+            options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+          />
           <Stack.Screen name="pontuacao" options={{ headerShown: false }} />
-          <Stack.Screen name="noticias" options={{ headerShown: false }} />
-          <Stack.Screen name="historico-escalacoes" options={{ headerShown: false }} />
         </Stack>
         <AppAlertHost />
+        <AppTour ready={ready} />
       </ThemeProvider>
     </Providers>
   );

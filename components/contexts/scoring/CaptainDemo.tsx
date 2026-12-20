@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
@@ -13,7 +15,7 @@ const EXAMPLES = [
   { name: 'Foi mal', points: -3 },
 ];
 
-/** Liga e desliga o capitão para mostrar o ×1,5 nos pontos positivos e negativos. */
+/** Liga e desliga o capitão para mostrar o ×2 nos pontos positivos e negativos. */
 export function CaptainDemo() {
   const { colors, spacing, radius, minTouch } = useTokens();
   const [isCaptain, setIsCaptain] = useState(false);

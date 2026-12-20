@@ -16,6 +16,7 @@ import { useTokens } from '@/hooks/useTokens';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { numberToString } from '@/utils/parseTo';
 import { fontFamily } from '@/styles/tokens';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 /** Altura da NavigationBar do Material 3 e da barra de abas clássica do iOS (< 26). */
 const ANDROID_NAV_BAR_HEIGHT = 80;
@@ -41,7 +42,10 @@ function useLivePartial() {
     );
     if (!player) return null;
     const points = playerStats?.atletas?.[id]?.pontuacao;
-    return { name: player.apelido, points: points === undefined ? null : points * 1.5 };
+    return {
+      name: player.apelido,
+      points: points === undefined ? null : points * CAPTAIN_MULTIPLIER,
+    };
   }, [captainId, myClub, playerStats]);
 
   return {
@@ -94,7 +98,7 @@ function LivePartialContent({ compact }: ContentProps) {
 
   const score = numberToString(partialScore);
   const valorizationSign = valorization > 0 ? '+' : valorization < 0 ? '−' : '';
-  const valorizationText = `${valorizationSign}C$ ${numberToString(Math.abs(valorization))}`;
+  const valorizationText = `${valorizationSign}Z$ ${numberToString(Math.abs(valorization))}`;
   const valorizationColor =
     valorization > 0 ? colors.positive : valorization < 0 ? colors.negative : colors.textMuted;
   const label = `Parcial ao vivo: ${score} pontos, valorização ${valorizationText}, ${played} de ${total} jogadores já entraram em campo`;

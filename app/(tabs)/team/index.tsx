@@ -1,6 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { AxiosError } from 'axios';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
 import Market from '@/app/(tabs)/team/market';
@@ -18,7 +17,6 @@ import { useMarketSheet } from '@/components/contexts/team/useMarketSheet';
 import {
   emptyCaptain,
   emptyLineupFormation,
-  emptyLuxuryReserve,
   emptyReservePlayers,
   onClearLineup,
   onGetDefaultLineupTeam,
@@ -28,16 +26,20 @@ import {
 import { MaintenanceMarket } from '@/components/contexts/utils/MaintenanceMarket';
 import { BottomSheet } from '@/components/structure/BottomSheet';
 import { LoadingScreen } from '@/components/structure/LoadingScreen';
-import { Login } from '@/components/structure/Login';
+import { SignInRequired, useAuth } from '@/src/features/auth';
+import {
+  CreateTeamScreen,
+  isTeamMissing,
+  teamErrorMessage,
+} from '@/src/features/team';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { Toast } from '@/components/structure/Toast';
+import { SegmentOption, SegmentedControl } from '@/components/ui/SegmentedControl';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
-import { SegmentOption, SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StateView } from '@/components/ui/StateView';
 import { FORMATIONS } from '@/constants/Formations';
 import { MARKET_STATUS_NAME } from '@/constants/Market';
-import { AuthContext } from '@/contexts/Auth.context';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
@@ -45,23 +47,13 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullClubInfo } from '@/models/Club';
 import { LineupPlayer, LineupPlayers } from '@/models/Formations';
 import { FullPlayer } from '@/models/Stats';
-import {
-  useGetCartoletasDonation,
-  useGetMatchSubstitutions,
-  useGetMyClub,
-  useReceiveCartoletasDonation,
-  useSaveTeam,
-} from '@/queries/club.query';
-import useSettingsStore from '@/store/useSettingsStore';
-import { shouldOfferDonation } from '@/utils/donation';
-import { appAlert } from '@/components/ui/AppAlert';
-import { DonationCard } from '@/components/contexts/team/DonationCard';
+import { useGetMatchSubstitutions, useGetMyClub, useSaveTeam } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import useTeamLineupStore, { FieldStat } from '@/store/useTeamLineupStore';
 import { debugLog } from '@/utils/debugLog';
 import { haptics } from '@/utils/haptics';
 import { onGetEffectiveCaptain } from '@/utils/partials';
-import { getLuxuryReserve, onGetPayloadSaveTeam, onGetTeamPrice } from '@/utils/team';
+import { onGetPayloadSaveTeam, onGetTeamPrice } from '@/utils/team';
 
 const FIELD_STAT_OPTIONS: SegmentOption<FieldStat>[] = [
   { value: 'price', label: 'Preço' },
@@ -75,7 +67,7 @@ export default () => {
   const tabBarSpacing = useTabBarSpacing();
   const { colors, spacing } = useTokens();
 
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated } = useAuth();
 
   const {
     marketStatus,
@@ -99,17 +91,9 @@ export default () => {
     data: myClub,
     isRefetching: isRefetchingMyClub,
     isError: isErrorMyClub,
+    error: myClubError,
     refetch: onRefetchMyClub,
   } = useGetMyClub(allowRequest);
-
-  // Doação de cartoletas: só faz sentido com o mercado aberto
-  const { data: donation, refetch: onRefetchDonation } = useGetCartoletasDonation(
-    !!allowRequest && !isMarketClose && !isSeasonOver
-  );
-  const { mutate: receiveDonation, isPending: isReceivingDonation } =
-    useReceiveCartoletasDonation();
-  const donationDismissedRound = useSettingsStore((state) => state.donationDismissedRound);
-  const setDonationDismissedRound = useSettingsStore((state) => state.setDonationDismissedRound);
 
   const { data: substitutions, isLoading: isInitialLoadingSubstitutions } =
     useGetMatchSubstitutions({
@@ -120,12 +104,14 @@ export default () => {
   const lineup = useTeamLineupStore((state) => state.lineup);
   const updateCaptain = useTeamLineupStore((state) => state.updateCaptain);
   const captain = useTeamLineupStore((state) => state.captain);
+  const viceCaptain = useTeamLineupStore((state) => state.viceCaptain);
+  const updateViceCaptain = useTeamLineupStore((state) => state.updateViceCaptain);
   const luxuryReserve = useTeamLineupStore((state) => state.luxuryReserve);
   const updateLuxuryReserve = useTeamLineupStore((state) => state.updateLuxuryReserve);
-  // Com a rodada em andamento, quem substituiu o capitão herda a braçadeira (como no Cartola).
+  // Com a rodada em andamento, o vice herda a braçadeira se o capitão não jogar.
   const effectiveCaptain = useMemo(
-    () => (isMarketClose ? onGetEffectiveCaptain(captain, substitutions) : captain),
-    [captain, isMarketClose, substitutions]
+    () => (isMarketClose ? onGetEffectiveCaptain(captain, substitutions, viceCaptain) : captain),
+    [captain, viceCaptain, isMarketClose, substitutions]
   );
   const updatePrice = useTeamLineupStore((state) => state.updatePrice);
   const price = useTeamLineupStore((state) => state.price);
@@ -167,7 +153,9 @@ export default () => {
   const saveBlocker = useMemo(() => {
     if (!lineup || !myClub) return undefined;
     const isEqualLineups = onGetEqualLineups(lineup, myClub);
-    const isSameCaptain = myClub.capitao_id === captain;
+    const isSameCaptain =
+      myClub.capitao_id === captain &&
+      (!viceCaptain || (myClub.vice_capitao_id ?? 0) === viceCaptain);
     const isSameLuxuryReserve = (myClub.reserva_luxo_id ?? 0) === luxuryReserve;
 
     return getSaveBlocker({
@@ -176,7 +164,7 @@ export default () => {
       hasCaptain: !!captain,
       hasChanges: !isSameCaptain || !isSameLuxuryReserve || !isEqualLineups,
     });
-  }, [lineup, captain, luxuryReserve, myClub, balance]);
+  }, [lineup, captain, viceCaptain, luxuryReserve, myClub, balance]);
 
   const mountLineup = useCallback(
     (myTeam: FullClubInfo) => {
@@ -201,6 +189,7 @@ export default () => {
     const defaultLineup = mountLineup(myClub);
     updateLineup(defaultLineup as LineupPlayers);
     updateCaptain(myClub.capitao_id ?? 0);
+    updateViceCaptain(myClub.vice_capitao_id ?? 0);
     updateLuxuryReserve(myClub.reserva_luxo_id ?? 0);
     updatePrice(onGetTeamPrice(defaultLineup.starting));
     if (!formation) updateFormation(initialLineupTeamFormation);
@@ -213,6 +202,7 @@ export default () => {
     initialLineupTeamFormation,
     updateLineup,
     updateCaptain,
+    updateViceCaptain,
     updateLuxuryReserve,
     updatePrice,
     updateFormation,
@@ -221,8 +211,6 @@ export default () => {
   const onRefresh = useCallback(() => {
     // Force remount of BottomSheet to reset SafeAreaView
     setBottomSheetKey((prev) => prev + 1);
-
-    if (!isMarketClose && !isSeasonOver) onRefetchDonation();
 
     return Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub()])
       .then((results) => {
@@ -241,6 +229,7 @@ export default () => {
 
         updateLineup(defaultLineup);
         updateCaptain(myTeamData?.capitao_id as number);
+        updateViceCaptain(myTeamData?.vice_capitao_id ?? 0);
         updateLuxuryReserve(myTeamData?.reserva_luxo_id ?? 0);
         updatePrice(newPrice);
       })
@@ -306,6 +295,7 @@ export default () => {
 
     updateLineup(lineupWithoutPlayers);
     updateCaptain(0);
+    updateViceCaptain(0);
     updateLuxuryReserve(0);
     updatePrice(newPrice);
   }, [
@@ -314,6 +304,7 @@ export default () => {
     updateFormation,
     updateLineup,
     updateCaptain,
+    updateViceCaptain,
     updateLuxuryReserve,
     updatePrice,
   ]);
@@ -339,6 +330,7 @@ export default () => {
         onGetPayloadSaveTeam({
           lineup: lineup as LineupPlayers,
           captain,
+          viceCaptain,
           formation,
           luxuryReserve,
         }),
@@ -352,73 +344,30 @@ export default () => {
             haptics.error();
             // O mercado pode ter fechado: atualiza o status para a tela bloquear a edição
             onRefetchMarketStatus();
-            showToast(
-              (error as AxiosError<{ mensagem?: string }>).response?.data?.mensagem ??
-                'Não foi possível salvar o time. Tente de novo.',
-              'error'
-            );
+            showToast(teamErrorMessage(error), 'error');
           },
         }
       );
 
-    // Sem reserva de luxo (havendo algum reserva no banco): confirma antes de salvar
-    const confirmLuxuryReserve = () => {
-      const hasReserve = !!lineup?.reserves?.some((item) => item.player);
-      if (hasReserve && !getLuxuryReserve(lineup, luxuryReserve)) {
-        emptyLuxuryReserve(save);
-        return;
-      }
-      save();
-    };
-
-    // Banco incompleto: confirma antes; depois passa pela checagem do luxo
+    // Banco incompleto: confirma antes de salvar
     if (!lineup?.reserves?.every((item) => item.player)) {
-      emptyReservePlayers(confirmLuxuryReserve);
+      emptyReservePlayers(save);
       return;
     }
-    confirmLuxuryReserve();
+    save();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [captain, formation, lineup, luxuryReserve, isLineupLocked]);
-
-  const showDonation =
-    !isMarketClose &&
-    !isSeasonOver &&
-    shouldOfferDonation({
-      allowed: donation?.reset_permitido,
-      patrimony: myClub?.patrimonio,
-      round: marketStatus?.rodada_atual,
-      dismissedRound: donationDismissedRound,
-    });
-
-  const handleReceiveDonation = () =>
-    appAlert('Receber doação?', 'Seu time só pode receber uma doação por temporada.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Receber',
-        onPress: () =>
-          receiveDonation(undefined, {
-            onSuccess: () => {
-              haptics.success();
-              showToast('Doação recebida! Seu patrimônio voltou a C$ 100.', 'success');
-            },
-            onError: (error) => {
-              haptics.error();
-              showToast(
-                error.response?.data?.mensagem ??
-                  'Não foi possível receber a doação. Tente de novo.',
-                'error'
-              );
-            },
-          }),
-      },
-    ]);
+  }, [captain, viceCaptain, formation, lineup, luxuryReserve, isLineupLocked]);
 
   if (!isAutheticated) {
-    return <Login reason="Entre para escalar seu time e acompanhar as parciais." />;
+    return <SignInRequired reason="Entre para escalar seu time e acompanhar as parciais." />;
   }
 
   if (marketStatus?.status_mercado === MARKET_STATUS_NAME.EM_MANUTENCAO) {
     return <MaintenanceMarket />;
+  }
+
+  if (isTeamMissing(myClubError)) {
+    return <CreateTeamScreen />;
   }
 
   if (isErrorMyClub && !myClub) {
@@ -451,20 +400,12 @@ export default () => {
         style={{ flex: 1 }}
         refreshControl={<RefreshControl onRefresh={onPullRefresh} refreshing={pullRefreshing} />}
         contentContainerStyle={{
-          padding: 8,
-          gap: 8,
+          paddingHorizontal: spacing.md,
+          paddingTop: spacing.xs,
+          gap: spacing.sm,
           // Com a barra de salvar, ela já fica entre o conteúdo e a barra de abas
           paddingBottom: isLineupLocked ? tabBarSpacing.contentBottom : 16,
         }}>
-        {showDonation && (
-          <DonationCard
-            patrimony={myClub?.patrimonio ?? 0}
-            isReceiving={isReceivingDonation}
-            onReceive={handleReceiveDonation}
-            onDismiss={() => setDonationDismissedRound(marketStatus.rodada_atual)}
-          />
-        )}
-
         {isLineupLocked && (
           <Card
             accessible
@@ -508,6 +449,7 @@ export default () => {
         <SoccerField
           lineup={lineup}
           captain={effectiveCaptain}
+          viceCaptain={isMarketClose ? undefined : viceCaptain}
           substitutions={substitutions}
           round={marketStatus?.rodada_atual}
           isViewOnly={isLineupLocked}

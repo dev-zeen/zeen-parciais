@@ -64,10 +64,7 @@ export function FixtureTicker({ contentContainerStyle }: FixtureTickerProps) {
       <View style={[styles.row, { gap: 4 }]}>
         <View style={[styles.club, { width: CLUB_COLUMN }]}>
           {club?.escudos?.['30x30'] ? (
-            <Image
-              source={getClubShield(club.abreviacao, club.escudos['30x30'])}
-              style={styles.shield}
-            />
+            <Image source={getClubShield(club.escudos['30x30'])} style={styles.shield} />
           ) : null}
           <AppText variant="label" weight="bold" numberOfLines={1}>
             {club?.abreviacao}

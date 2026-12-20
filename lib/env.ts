@@ -1,20 +1,15 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
-  EXPO_PUBLIC_API_URL: z.string().url(),
-  EXPO_PUBLIC_AUTH_URL: z.string().url(),
-  EXPO_PUBLIC_GLOBOID_BASE_URL: z.string().url(),
-  EXPO_PUBLIC_GLOBOID_CLIENT_ID: z.string().min(1),
-  EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE: z.string().min(1),
+  EXPO_PUBLIC_FANTASY_API_URL: z.string().url(),
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: z.string().optional(),
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse({
-  EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
-  EXPO_PUBLIC_AUTH_URL: process.env.EXPO_PUBLIC_AUTH_URL,
-  EXPO_PUBLIC_GLOBOID_BASE_URL: process.env.EXPO_PUBLIC_GLOBOID_BASE_URL,
-  EXPO_PUBLIC_GLOBOID_CLIENT_ID: process.env.EXPO_PUBLIC_GLOBOID_CLIENT_ID,
-  EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE:
-    process.env.EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE,
+  EXPO_PUBLIC_FANTASY_API_URL: process.env.EXPO_PUBLIC_FANTASY_API_URL,
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined,
 });
 
 if (!parsed.success) {

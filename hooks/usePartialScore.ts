@@ -35,8 +35,8 @@ const usePartialScore = ({ teamId }: PartialScoreProps) => {
 
   // Quem substituiu o capitão herda a braçadeira (1,5x).
   const captainId = useMemo(
-    () => onGetEffectiveCaptain(team?.capitao_id, substitutions),
-    [team?.capitao_id, substitutions]
+    () => onGetEffectiveCaptain(team?.capitao_id, substitutions, team?.vice_capitao_id),
+    [team?.capitao_id, team?.vice_capitao_id, substitutions]
   );
 
   const newPartialScore = useMemo(() => {

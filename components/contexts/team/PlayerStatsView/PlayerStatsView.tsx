@@ -173,20 +173,12 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
               <View
                 className="flex-row items-center justify-between"
                 style={{ backgroundColor: 'transparent' }}>
-                <Text
-                  className="text-xs font-medium"
-                  style={{ color: tk.accent }}>
+                <Text className="text-xs font-medium" style={{ color: tk.accent }}>
                   Total
                 </Text>
-                <Feather
-                  name="award"
-                  size={14}
-                  color={tk.accent}
-                />
+                <Feather name="award" size={14} color={tk.accent} />
               </View>
-              <Text
-                className="text-xl font-bold mt-1"
-                style={{ color: tk.accent }}>
+              <Text className="text-xl font-bold mt-1" style={{ color: tk.accent }}>
                 {numberToString(processedStats.totalPoints)}
               </Text>
             </View>
@@ -343,7 +335,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
                     <Text
                       className="text-sm font-bold"
                       style={{ color: colorTheme === 'dark' ? '#d1d5db' : '#374151' }}>
-                      {hasData && stat.preco ? `C$ ${numberToString(stat.preco)}` : '—'}
+                      {hasData && stat.preco ? `Z$ ${numberToString(stat.preco)}` : '—'}
                     </Text>
                   </View>
                 </View>

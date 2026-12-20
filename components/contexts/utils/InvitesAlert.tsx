@@ -6,9 +6,8 @@ import { TouchableOpacity } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
 import useMarketStatus from '@/hooks/useMarketStatus';
-import usePointsCompetitionInvites from '@/hooks/usePointsCompetitionInvites';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { useGetInvites } from '@/queries/invites.query';
+import { useMyInvitations } from '@/src/features/leagues';
 import { useTokens } from '@/hooks/useTokens';
 
 export function InvitesAlert() {
@@ -16,14 +15,9 @@ export function InvitesAlert() {
   const colorTheme = useThemeColor();
   const { allowRequest } = useMarketStatus();
 
-  const { data: invites } = useGetInvites(allowRequest);
+  const { data: invites } = useMyInvitations(!!allowRequest);
 
-  const { invites: pointsInvites } = usePointsCompetitionInvites();
-
-  const invitesCount = useMemo(
-    () => (invites?.convites?.length ?? 0) + (pointsInvites?.length ?? 0),
-    [invites?.convites?.length, pointsInvites?.length]
-  );
+  const invitesCount = useMemo(() => invites?.length ?? 0, [invites?.length]);
 
   if (invitesCount === 0) {
     return null;

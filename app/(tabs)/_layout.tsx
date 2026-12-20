@@ -94,7 +94,7 @@ export default function TabLayout() {
             src={androidIcon('lightning-bolt-outline', 'lightning-bolt')}
           />
           <Label>Rodada</Label>
-          {isBallRolling ? <Badge>{Platform.OS === 'ios' ? 'AO VIVO' : '•'}</Badge> : null}
+          {isBallRolling ? <Badge>•</Badge> : null}
         </Trigger>
 
         <Trigger name="leagues" disableAutomaticContentInsets={manualInsets}>

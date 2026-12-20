@@ -2,7 +2,9 @@ import { Feather } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
@@ -150,7 +152,7 @@ function Team({
     <View style={[styles.team, { alignItems }]}>
       <View style={[styles.teamName, { flexDirection: align === 'left' ? 'row' : 'row-reverse' }]}>
         <Image
-          source={getClubShield(club?.abreviacao, club?.escudos?.['60x60'])}
+          source={getClubShield(club?.escudos?.['60x60'])}
           style={styles.shield}
           accessibilityIgnoresInvertColors
         />

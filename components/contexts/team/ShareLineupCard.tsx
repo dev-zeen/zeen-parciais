@@ -1,6 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { SoccerField } from '@/components/contexts/team/SoccerField';
 import { AppText } from '@/components/ui/AppText';
@@ -140,7 +142,7 @@ export function ShareLineupCard({
 
             <View style={[styles.inline, { justifyContent: 'space-between' }]}>
               <Info label="Capitão" value={captainName ?? 'Sem capitão'} />
-              <Info label="Valor" value={`C$ ${numberToString(price)}`} />
+              <Info label="Valor" value={`Z$ ${numberToString(price)}`} />
               {projected !== null ? (
                 <Info label="Projeção" value={`${numberToString(projected)} pts`} />
               ) : null}

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';

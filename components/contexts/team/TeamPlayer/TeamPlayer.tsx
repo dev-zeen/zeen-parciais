@@ -1,6 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useMemo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { getClubShield } from '@/constants/ClubShields';
@@ -12,6 +14,7 @@ import { FullPlayer } from '@/models/Stats';
 import type { FieldStat } from '@/store/useTeamLineupStore';
 import type { PlayerInsight } from '@/utils/insights';
 import { numberToString } from '@/utils/parseTo';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 export const PLAYER_SLOT_MAX_WIDTH = 76;
 export const PLAYER_AVATAR_SIZE = 44;
@@ -21,6 +24,7 @@ export const PLAYER_LABEL_HEIGHT = 20;
 type TeamPlayerProps = {
   player?: LineupPlayer | FullPlayer;
   isCaptain?: boolean;
+  isViceCaptain?: boolean;
   isPlayed?: boolean;
   /**
    * Pontuação ao vivo vinda da consulta de parciais. A escalação guarda uma cópia do
@@ -44,6 +48,7 @@ type TeamPlayerProps = {
 export function TeamPlayer({
   player,
   isCaptain,
+  isViceCaptain,
   isPlayed,
   livePoints,
   isReplaced,
@@ -65,7 +70,7 @@ export function TeamPlayer({
   const scoreLabel = useMemo(() => {
     if (isReplaced) return '-';
 
-    const multiplier = isCaptain ? 1.5 : 1;
+    const multiplier = isCaptain ? CAPTAIN_MULTIPLIER : 1;
 
     // Com a temporada encerrada, a rodada atual já terminou: mostra a pontuação final.
     if (round === marketStatus?.rodada_atual && !isSeasonOver) {
@@ -100,7 +105,7 @@ export function TeamPlayer({
         if (!insight?.match) return '-';
         return insight.match.isHome ? 'Casa' : 'Fora';
       default:
-        return `C$ ${numberToString(player?.preco_num)}`;
+        return `Z$ ${numberToString(player?.preco_num)}`;
     }
   }, [fieldStat, insight, player?.media_num, player?.preco_num]);
 
@@ -111,11 +116,12 @@ export function TeamPlayer({
   const isDimmed = isReplaced || (isReservePlayer && !isEnteredInMatch && isMarketClose);
   const label = showScore ? scoreLabel : statLabel;
   const opponent = !showScore && fieldStat === 'match' ? insight?.match?.opponent : undefined;
-  const opponentShield = getClubShield(opponent?.abreviacao, opponent?.escudos?.['30x30']);
+  const opponentShield = getClubShield(opponent?.escudos?.['30x30']);
 
   const accessibilityLabel = [
     player.apelido,
     isCaptain ? 'capitão' : null,
+    isViceCaptain ? 'vice-capitão' : null,
     isLuxuryReserve ? 'reserva de luxo' : null,
     !isViewOnly && status ? status.name : null,
     showScore ? `pontuação ${label}` : accessibleStat(fieldStat, label, insight),
@@ -167,10 +173,10 @@ export function TeamPlayer({
           accessible={false}
         />
 
-        {isCaptain || isLuxuryReserve ? (
+        {isCaptain || isViceCaptain || isLuxuryReserve ? (
           <View style={[styles.badge, styles.badgeTopLeft, { backgroundColor: colors.brand }]}>
             <AppText variant="caption" weight="bold" color="onBrand" maxFontSizeMultiplier={1}>
-              {isCaptain ? 'C' : 'L'}
+              {isCaptain ? 'C' : isViceCaptain ? 'V' : 'L'}
             </AppText>
           </View>
         ) : null}

@@ -26,11 +26,11 @@ const useMyClub = () => {
     live: !!isMarketClose,
   });
 
-  // Com a rodada em andamento, quem substituiu o capitão herda a braçadeira (como no Cartola).
+  // Com a rodada em andamento, o vice herda a braçadeira se o capitão não jogar.
   const defaultCapitainClub = useMemo(() => {
     if (!myClub) return undefined;
     const captainId = isMarketClose
-      ? onGetEffectiveCaptain(myClub.capitao_id, substitutions)
+      ? onGetEffectiveCaptain(myClub.capitao_id, substitutions, myClub.vice_capitao_id)
       : myClub.capitao_id;
     return [...(myClub.atletas ?? []), ...(myClub.reservas ?? [])].find(
       (item) => item.atleta_id === captainId

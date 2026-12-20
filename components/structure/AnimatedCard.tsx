@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Pressable, View, ViewStyle } from 'react-native';
+import { Animated, View, ViewStyle } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { useTokens } from '@/hooks/useTokens';
 

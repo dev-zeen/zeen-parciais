@@ -1,7 +1,5 @@
-import { Redirect } from 'expo-router';
+import { CreateLeagueScreen } from '@/src/features/leagues';
 
-export default function () {
-  // UI de criação desabilitada — rotas existem, mas redirecionam.
-  return <Redirect href="/(tabs)/leagues" />;
+export default function CreatePointsLeague() {
+  return <CreateLeagueScreen format="HEAD_TO_HEAD" />;
 }
-

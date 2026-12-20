@@ -6,9 +6,9 @@
 import type { Club } from '@/models/Club';
 import type { Match, Matches } from '@/models/Matches';
 import type { GatoMestreAtletas } from '@/models/Stats';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 const STATUS_PROVAVEL = 7;
-const CAPTAIN_MULTIPLIER = 1.5;
 
 type InsightPlayer = {
   atleta_id: number;
@@ -88,7 +88,7 @@ export function buildPlayerInsight(
     minToValorize: data?.minimo_para_valorizar ?? null,
     avgMinutes: data?.media_minutos_jogados ?? null,
     scoutsPerGame,
-    hasGatoMestre: !!data,
+    hasGatoMestre: avgHome !== null || avgAway !== null,
   };
 }
 

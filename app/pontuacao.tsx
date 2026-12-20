@@ -16,7 +16,7 @@ const TEAM_RULES: { icon: keyof typeof Feather.glyphMap; title: string; text: st
   {
     icon: 'users',
     title: 'Parcial do time',
-    text: 'É a soma dos pontos dos titulares que entraram em campo, com o capitão valendo ×1,5.',
+    text: 'É a soma dos pontos dos titulares que entraram em campo, com o capitão valendo ×2. Se o capitão não entrar em campo, o vice herda a braçadeira.',
   },
   {
     icon: 'user-x',

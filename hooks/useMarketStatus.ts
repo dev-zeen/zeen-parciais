@@ -1,7 +1,7 @@
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { MARKET_STATUS_NAME } from '@/constants/Market';
-import { AuthContext } from '@/contexts/Auth.context';
+import { useAuth } from '@/src/features/auth';
 import { useNowAfterDeadline } from '@/hooks/useNowAfterDeadline';
 import { useGetMarketStatus } from '@/queries/market.query';
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/utils/market';
 
 const useMarketStatus = () => {
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated } = useAuth();
 
   const {
     data: marketStatus,

@@ -1,8 +1,8 @@
 import { useQueries } from '@tanstack/react-query';
 
-import { GET_CLUB_BY_ID_AND_ROUND } from '@/constants/Endpoits';
+import { GET_CLUB_BY_ID_AND_ROUND } from '@/constants/QueryKeys';
 import { FullClubInfo } from '@/models/Club';
-import api from '@/services/api';
+import { fetchClub } from '@/src/features/team';
 
 export type RoundScore = {
   round: number;
@@ -28,9 +28,9 @@ export type SeasonSummary = {
 const RECENT = 5;
 
 /**
- * Pontuação de um time em cada rodada já encerrada. A API só entrega um time por rodada
- * (/time/id/:id/:rodada), então busca rodada a rodada com a mesma chave de cache da tela
- * de escalação: rodada já vista não é buscada de novo, e rodada encerrada não muda.
+ * Pontuação de um time em cada rodada já encerrada, buscada rodada a rodada com a mesma
+ * chave de cache da tela de escalação: rodada já vista não é buscada de novo, e rodada
+ * encerrada não muda.
  */
 export function useTeamSeason(teamId: number, lastClosedRound: number): SeasonSummary {
   const roundNumbers = Array.from({ length: Math.max(0, lastClosedRound) }, (_, i) => i + 1);
@@ -43,7 +43,7 @@ export function useTeamSeason(teamId: number, lastClosedRound: number): SeasonSu
       );
       return {
         queryKey: [url],
-        queryFn: () => api.get<FullClubInfo>(url).then((r) => r.data),
+        queryFn: () => fetchClub(teamId, round),
         enabled: !!teamId,
         staleTime: Infinity,
         retry: 0,

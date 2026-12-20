@@ -16,14 +16,17 @@ import { LineupPlayer, LineupPlayers, LineupPosition } from '@/models/Formations
 import { FullPlayer } from '@/models/Stats';
 import type { FieldStat } from '@/store/useTeamLineupStore';
 
-const FIELD_MIN_HEIGHT = 430;
+const FIELD_ASPECT = 1.18;
 const FIELD_MAX_WIDTH = 560;
-const SCREEN_PADDING = 16;
+const SCREEN_PADDING = 32;
 const FIELD_PADDING = 8;
+const ROW_GAP = 10;
+const rowGap = (count: number) => (count <= 2 ? 56 : count === 3 ? 28 : ROW_GAP);
 
 type SoccerFieldProps = {
   lineup: LineupPlayers;
   captain: number;
+  viceCaptain?: number;
   substitutions?: Substitutions[];
   isViewOnly?: boolean;
   round: number;
@@ -41,6 +44,7 @@ export function SoccerField({
   lineup,
   substitutions,
   captain,
+  viceCaptain,
   isViewOnly = false,
   round,
   fieldStat = 'price',
@@ -66,6 +70,7 @@ export function SoccerField({
   }, [lineup?.starting]);
 
   const fieldWidth = Math.min(windowWidth - SCREEN_PADDING, FIELD_MAX_WIDTH);
+  const fieldHeight = Math.round(fieldWidth * FIELD_ASPECT);
 
   // A linha mais cheia define a largura de cada jogador, para caber em telas estreitas.
   const slotWidth = useMemo(() => {
@@ -79,7 +84,7 @@ export function SoccerField({
     );
     return Math.min(
       PLAYER_SLOT_MAX_WIDTH,
-      Math.floor((fieldWidth - FIELD_PADDING * 2) / largestRow)
+      Math.floor((fieldWidth - FIELD_PADDING * 2 - ROW_GAP * (largestRow - 1)) / largestRow)
     );
   }, [fieldWidth, rows]);
 
@@ -102,6 +107,7 @@ export function SoccerField({
           isViewOnly={isViewOnly}
           player={player}
           isCaptain={captain === player.atleta_id}
+          isViceCaptain={!!viceCaptain && viceCaptain === player.atleta_id}
           isPlayed={playerStats?.atletas?.[player.atleta_id]?.entrou_em_campo}
           livePoints={playerStats?.atletas?.[player.atleta_id]?.pontuacao}
           isReplaced={substitutions?.some((item) => item.saiu.atleta_id === player.atleta_id)}
@@ -127,6 +133,7 @@ export function SoccerField({
       slotWidth,
       isViewOnly,
       captain,
+      viceCaptain,
       playerStats?.atletas,
       substitutions,
       round,
@@ -139,11 +146,31 @@ export function SoccerField({
 
   return (
     <View style={styles.wrapper}>
-      <View accessibilityLabel="Campinho" style={[styles.field, { width: fieldWidth }]}>
-        <Image source={footballField} resizeMode="stretch" style={styles.image} />
-        <View style={styles.row}>{rows.attack.map(renderItem)}</View>
-        <View style={styles.row}>{rows.midfield.map(renderItem)}</View>
-        <View style={styles.row}>{rows.defense.map(renderItem)}</View>
+      <View
+        accessibilityLabel="Campinho"
+        style={[
+          styles.field,
+          {
+            width: fieldWidth,
+            height: fieldHeight,
+            paddingTop: Math.round(fieldHeight * 0.01),
+            paddingBottom: Math.round(fieldHeight * 0.07),
+          },
+        ]}>
+        <Image
+          source={footballField}
+          resizeMode="stretch"
+          style={[styles.image, { width: fieldWidth, height: fieldHeight }]}
+        />
+        <View style={[styles.row, { gap: rowGap(rows.attack.length) }]}>
+          {rows.attack.map(renderItem)}
+        </View>
+        <View style={[styles.row, { gap: rowGap(rows.midfield.length) }]}>
+          {rows.midfield.map(renderItem)}
+        </View>
+        <View style={[styles.row, { gap: rowGap(rows.defense.length) }]}>
+          {rows.defense.map(renderItem)}
+        </View>
         <View style={styles.row}>
           {rows.goalkeeper.map(renderItem)}
           <View style={styles.coach}>{rows.coach.map(renderItem)}</View>
@@ -160,28 +187,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   field: {
-    minHeight: FIELD_MIN_HEIGHT,
-    paddingVertical: 12,
     paddingHorizontal: FIELD_PADDING,
-    justifyContent: 'space-evenly',
-    gap: 8,
   },
   image: {
     position: 'absolute',
     top: 0,
     left: 0,
-    width: '100%',
-    height: '100%',
     borderRadius: 12,
   },
   row: {
+    flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    alignItems: 'flex-start',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   coach: {
     position: 'absolute',
     left: 4,
     top: 0,
+    bottom: 0,
+    justifyContent: 'center',
   },
 });

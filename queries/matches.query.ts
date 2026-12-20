@@ -1,8 +1,8 @@
 import { UseQueryResult, useQueries, useQuery } from '@tanstack/react-query';
 
-import { MATCHES_ACTUAL_ROUND, MATCHES_BY_ROUND } from '@/constants/Endpoits';
+import { MATCHES_ACTUAL_ROUND, MATCHES_BY_ROUND } from '@/constants/QueryKeys';
 import { Matches } from '@/models/Matches';
-import api from '@/services/api';
+import { fetchRoundMatches } from '@/src/features/game';
 
 /**
  * Partidas da rodada atual. Com o mercado fechado o placar muda durante os jogos.
@@ -13,7 +13,7 @@ import api from '@/services/api';
 export const useGetMatchs = (isMarketClose?: boolean) =>
   useQuery<Matches>({
     queryKey: [MATCHES_ACTUAL_ROUND],
-    queryFn: () => api.get<Matches>(MATCHES_ACTUAL_ROUND).then((r) => r.data),
+    queryFn: () => fetchRoundMatches(),
     refetchInterval: isMarketClose ? 1000 * 30 : false,
     refetchOnWindowFocus: !!isMarketClose,
   });
@@ -36,7 +36,7 @@ export const useGetMatchesByRounds = (rounds: number[]) =>
       const url = MATCHES_BY_ROUND.replace(':round', String(round));
       return {
         queryKey: [url],
-        queryFn: () => api.get<Matches>(url).then((r) => r.data),
+        queryFn: () => fetchRoundMatches(round),
         staleTime: 1000 * 60 * 60,
       };
     }),

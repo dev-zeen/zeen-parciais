@@ -1,4 +1,5 @@
-import { Pressable } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';

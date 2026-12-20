@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { Matches } from '@/models/Matches';
-import { buildStandings, hasLiveScores, zoneOf } from '@/utils/standings';
+import { buildStandings, hasLiveScores } from '@/utils/standings';
 
 type Partial = Matches['partidas'][number];
 
@@ -92,24 +92,5 @@ describe('buildStandings ao vivo', () => {
 
   it('sem placar na rodada atual, mantém a posição oficial', () => {
     expect(hasLiveScores(round(2, [upcoming(1, 2, 1, 2)]))).toBe(false);
-  });
-});
-
-describe('zoneOf', () => {
-  it.each([
-    [1, 'libertadores'],
-    [5, 'libertadores'],
-    [6, 'pre-libertadores'],
-    [7, 'pre-libertadores'],
-    [8, 'possivel-libertadores'],
-    [9, 'sul-americana'],
-    [13, 'sul-americana'],
-    [14, undefined],
-    [16, undefined],
-    [17, 'rebaixamento'],
-    [20, 'rebaixamento'],
-    [0, undefined],
-  ])('posição %i → %s', (position, zone) => {
-    expect(zoneOf(position)).toBe(zone);
   });
 });

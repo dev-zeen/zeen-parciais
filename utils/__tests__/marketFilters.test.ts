@@ -26,7 +26,7 @@ describe('getActiveFilterChips', () => {
     );
     expect(chips.map((chip) => chip.label)).toEqual([
       'Todos os status',
-      'Até C$ 10',
+      'Até Z$ 10',
       'Cabe no saldo',
       'Média 4+',
       'FLA',

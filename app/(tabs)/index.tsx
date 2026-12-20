@@ -1,37 +1,20 @@
-import { router } from 'expo-router';
-import { useCallback, useContext } from 'react';
-import { RefreshControl, ScrollView } from 'react-native';
+import { useCallback } from 'react';
 
-import { View } from '@/components/Themed';
-import { AlertsCard } from '@/components/contexts/home/AlertsCard';
-import { PlayerHighlightsCarousel } from '@/components/contexts/home/PlayerHighlightsCarousel';
-import { SeasonRecap } from '@/components/contexts/home/SeasonRecap';
-import { StatsOverviewCard } from '@/components/contexts/home/StatsOverviewCard';
-import { TeamSummaryCard } from '@/components/contexts/home/TeamSummaryCard';
-import { CaptainCard } from '@/components/contexts/utils/CaptainCard';
-import { InvitesAlert } from '@/components/contexts/utils/InvitesAlert';
 import { MaintenanceMarket } from '@/components/contexts/utils/MaintenanceMarket';
-import { MarketStatusCard } from '@/components/contexts/utils/MarketStatusCard';
 import { ErrorScreen } from '@/components/structure/ErrorScreen';
 import { LoadingScreen } from '@/components/structure/LoadingScreen';
-import { Login } from '@/components/structure/Login';
-import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
-import { LinkRow } from '@/components/ui/LinkRow';
+import { SignInRequired, useAuth } from '@/src/features/auth';
+import { HomeScreen } from '@/src/features/home';
+import { CreateTeamScreen, isTeamMissing } from '@/src/features/team';
 import { MARKET_STATUS_NAME } from '@/constants/Market';
-import { AuthContext } from '@/contexts/Auth.context';
 import useMarketStatus from '@/hooks/useMarketStatus';
-import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
-import { useThemeColor } from '@/hooks/useThemeColor';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useGetMyClub } from '@/queries/club.query';
 import { useGetPositions, useGetTopPlayers } from '@/queries/players.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
-import theme from '@/styles/theme';
 
 export default () => {
-  const colorTheme = useThemeColor();
-  const tabBarSpacing = useTabBarSpacing();
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated, user } = useAuth();
 
   const {
     marketStatus,
@@ -46,6 +29,7 @@ export default () => {
   const {
     data: myClub,
     isLoading: isLoadingMyClub,
+    error: myClubError,
     refetch: onRefetchMyClub,
   } = useGetMyClub(allowRequest);
 
@@ -79,7 +63,7 @@ export default () => {
 
   // Mesmo padrão das demais abas protegidas (Time, Ligas, Perfil)
   if (!isAutheticated) {
-    return <Login />;
+    return <SignInRequired />;
   }
 
   if (marketStatus?.status_mercado === MARKET_STATUS_NAME.EM_MANUTENCAO) {
@@ -88,6 +72,10 @@ export default () => {
 
   if (isLoading) {
     return <LoadingScreen />;
+  }
+
+  if (isTeamMissing(myClubError)) {
+    return <CreateTeamScreen />;
   }
 
   if (isErrorMarketStatus) {
@@ -99,64 +87,16 @@ export default () => {
     );
   }
 
+  if (!myClub) return <LoadingScreen />;
+
   return (
-    <SafeAreaViewContainer edges={['top']}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl onRefresh={onPullRefresh} refreshing={pullRefreshing} />}
-        contentContainerStyle={{ paddingBottom: tabBarSpacing.contentBottom }}
-        className={`rounded-lg ${colorTheme === 'dark' ? 'bg-dark' : 'bg-light'}`}>
-        <View
-          className={`flex-1 rounded-lg ${colorTheme === 'dark' ? 'bg-dark' : 'bg-light'}`}
-          style={{
-            // Padrão das abas: 16 nas laterais, 8 no topo, 12 entre blocos
-            gap: theme.Tokens.SPACING.sm,
-            marginHorizontal: theme.Tokens.SPACING.md,
-            paddingTop: theme.Tokens.SPACING.xs,
-          }}>
-          {/* Market Status Bar */}
-          <MarketStatusCard />
-
-          {/* Invites Alert */}
-          <InvitesAlert />
-
-          {/* Temporada encerrada: resumo do ano no lugar dos cards da rodada */}
-          {myClub && marketStatus && isSeasonOver ? (
-            <SeasonRecap
-              team={myClub}
-              season={marketStatus.temporada}
-              initialPatrimony={marketStatus.cartoleta_inicial ?? 100}
-            />
-          ) : null}
-
-          {myClub && !isSeasonOver ? (
-            <>
-              {/* Team Summary */}
-              <TeamSummaryCard team={myClub} />
-
-              {/* Stats Overview with Chart */}
-              <StatsOverviewCard />
-
-              {/* Captain Card - Only shows if captain exists */}
-              <CaptainCard />
-
-              {/* Alerts & Notices */}
-              <AlertsCard players={myClub.atletas} hasNoCaptain={!myClub.capitao_id} />
-
-              {/* Player Highlights Carousel */}
-              <PlayerHighlightsCarousel />
-
-              {/* Dicas e notícias: só um atalho discreto no fim da tela */}
-              <LinkRow
-                icon="file-text"
-                title="Dicas e notícias"
-                subtitle="Do Cartola e do Gato Mestre"
-                onPress={() => router.push('/noticias')}
-              />
-            </>
-          ) : null}
-        </View>
-      </ScrollView>
-    </SafeAreaViewContainer>
+    <HomeScreen
+      team={myClub}
+      firstName={user?.fullName.split(' ')[0] ?? null}
+      seasonLabel={`${marketStatus?.campeonato ?? 'Temporada'} ${marketStatus?.temporada ?? ''}`.trim()}
+      isSeasonOver={isSeasonOver}
+      refreshing={pullRefreshing}
+      onRefresh={onPullRefresh}
+    />
   );
 };

@@ -39,7 +39,9 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
       }`}
       style={styles.formRow}>
       {form.map((item, index) => (
-        <View key={`${item}-${index}`} style={[styles.formDot, { backgroundColor: formColors[item].bg }]}>
+        <View
+          key={`${item}-${index}`}
+          style={[styles.formDot, { backgroundColor: formColors[item].bg }]}>
           <AppText variant="caption" weight="bold" color={formColors[item].text}>
             {FORM_LABEL[item]}
           </AppText>
@@ -62,10 +64,7 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
             <View style={styles.matchRow}>
               {match.opponent?.escudos?.['60x60'] ? (
                 <Image
-                  source={getClubShield(
-                    match.opponent.abreviacao,
-                    match.opponent.escudos['60x60'],
-                  )}
+                  source={getClubShield(match.opponent.escudos['60x60'])}
                   style={styles.shield}
                   accessible={false}
                 />
@@ -115,8 +114,18 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
             <View style={styles.venueRow}>
               {(
                 [
-                  { key: 'home', label: 'Em casa', value: insight.avgHome, active: match?.isHome === true },
-                  { key: 'away', label: 'Fora', value: insight.avgAway, active: match?.isHome === false },
+                  {
+                    key: 'home',
+                    label: 'Em casa',
+                    value: insight.avgHome,
+                    active: match?.isHome === true,
+                  },
+                  {
+                    key: 'away',
+                    label: 'Fora',
+                    value: insight.avgAway,
+                    active: match?.isHome === false,
+                  },
                 ] as const
               ).map((venue) => (
                 <View
@@ -157,14 +166,19 @@ export function PlayerInsights({ insight, clubName }: PlayerInsightsProps) {
               </AppText>
               <View style={styles.scouts}>
                 {insight.scoutsPerGame.slice(0, MAX_SCOUTS).map((scout) => {
-                  const info = (SCOUTS as Record<string, { name: string; points: number }>)[scout.code];
+                  const info = (SCOUTS as Record<string, { name: string; points: number }>)[
+                    scout.code
+                  ];
                   const isPositive = (info?.points ?? 0) >= 0;
                   return (
                     <View key={scout.code} style={styles.scout}>
                       <AppText variant="body" numberOfLines={1} style={{ flex: 1 }}>
                         {info?.name ?? scout.code}
                       </AppText>
-                      <AppText variant="body" weight="bold" color={isPositive ? 'positive' : 'negative'}>
+                      <AppText
+                        variant="body"
+                        weight="bold"
+                        color={isPositive ? 'positive' : 'negative'}>
                         {numberToString(scout.value)}
                       </AppText>
                     </View>

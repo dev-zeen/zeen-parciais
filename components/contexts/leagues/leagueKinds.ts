@@ -42,5 +42,5 @@ const pointsFormat = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 });
 
-/** Pontuação fantasy (sempre duas casas, como no Cartola). */
+/** Pontuação fantasy (sempre duas casas). */
 export const formatPoints = (value?: number | null) => pointsFormat.format(value ?? 0);

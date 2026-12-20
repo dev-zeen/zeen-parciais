@@ -1,5 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { Card } from '@/components/ui/Card';
 import { StatItem } from '@/components/ui/StatItem';
@@ -69,7 +71,7 @@ export function TeamStatsCard({
     <Card style={styles.card}>
       <View style={styles.stats}>
         <StatItem label="Patrimônio" value={numberToString(patrimonio)} />
-        <StatItem label="Valor do time" value={numberToString(price)} />
+        <StatItem label="Valor" value={numberToString(price)} />
         <StatItem
           label="Saldo"
           value={numberToString(balance)}
@@ -90,12 +92,12 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
   },
   stats: {
     flex: 1,
     flexDirection: 'row',
-    gap: 4,
+    gap: 8,
   },
   iconButton: {
     alignItems: 'center',

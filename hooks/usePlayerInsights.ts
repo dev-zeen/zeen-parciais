@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useGetMatchs } from '@/queries/matches.query';
-import { useGetGatoMestreAtletas } from '@/queries/players.query';
+import { useGetPlayerAnalytics } from '@/queries/players.query';
 import { buildPlayerInsight } from '@/utils/insights';
 
 type InsightPlayer = Parameters<typeof buildPlayerInsight>[0];
@@ -14,7 +14,7 @@ type InsightPlayer = Parameters<typeof buildPlayerInsight>[0];
  */
 export function usePlayerInsights() {
   const { allowRequest } = useMarketStatus();
-  const { data: gatoMestre, isLoading: isLoadingGatoMestre } = useGetGatoMestreAtletas(
+  const { data: gatoMestre, isLoading: isLoadingGatoMestre } = useGetPlayerAnalytics(
     !!allowRequest
   );
   const { data: matches, isLoading: isLoadingMatches } = useGetMatchs();

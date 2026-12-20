@@ -5,7 +5,7 @@ import { formatCountdown } from '@/utils/insights';
 const ONE_HOUR = 60 * 60 * 1000;
 
 /**
- * Contagem regressiva até um timestamp em segundos (formato da API do Cartola).
+ * Contagem regressiva até um timestamp em segundos.
  * Atualiza a cada minuto e, na última hora, a cada segundo.
  */
 export function useCountdown(timestampSeconds?: number) {

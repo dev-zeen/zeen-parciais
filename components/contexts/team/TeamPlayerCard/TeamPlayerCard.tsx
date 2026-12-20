@@ -1,6 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useCallback } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { PlayerInsights } from '@/components/contexts/team/PlayerInsights';
 import { PlayerStatsView } from '@/components/contexts/team/PlayerStatsView';
@@ -51,8 +53,9 @@ export function TeamPlayerCard({
 
   const captain = useTeamLineupStore((state) => state.captain);
   const updateCaptain = useTeamLineupStore((state) => state.updateCaptain);
+  const viceCaptain = useTeamLineupStore((state) => state.viceCaptain);
+  const updateViceCaptain = useTeamLineupStore((state) => state.updateViceCaptain);
   const luxuryReserve = useTeamLineupStore((state) => state.luxuryReserve);
-  const updateLuxuryReserve = useTeamLineupStore((state) => state.updateLuxuryReserve);
   const removePlayerFromLineup = useTeamLineupStore((state) => state.removePlayerFromLineup);
 
   const { data: positions } = useGetPositions();
@@ -63,6 +66,7 @@ export function TeamPlayerCard({
 
   const canEdit = !isViewOnly && !isLineupLocked;
   const isCaptain = !isViewOnly && captain === player.atleta_id;
+  const isViceCaptain = !isViewOnly && viceCaptain === player.atleta_id;
   const canBeCaptain = !isReservePlayer && player.posicao_id !== Positions.TECNICO;
   const isLuxuryReserve = !isViewOnly && isReservePlayer && luxuryReserve === player.atleta_id;
 
@@ -71,10 +75,10 @@ export function TeamPlayerCard({
     updateCaptain(player.atleta_id);
   }, [player.atleta_id, updateCaptain]);
 
-  const handleSelectLuxuryReserve = useCallback(() => {
+  const handleSelectViceCaptain = useCallback(() => {
     haptics.selection();
-    updateLuxuryReserve(player.atleta_id);
-  }, [player.atleta_id, updateLuxuryReserve]);
+    updateViceCaptain(player.atleta_id);
+  }, [player.atleta_id, updateViceCaptain]);
 
   const handleSell = useCallback(() => {
     removePlayerFromLineup(player);
@@ -109,6 +113,7 @@ export function TeamPlayerCard({
               <Badge label={status.name} tone={STATUS_TONE[player.status_id] ?? 'neutral'} />
             ) : null}
             {isCaptain ? <Badge label="Capitão" tone="brand" /> : null}
+            {isViceCaptain ? <Badge label="Vice" tone="brand" /> : null}
             {isReservePlayer ? <Badge label="Reserva" /> : null}
             {isLuxuryReserve ? <Badge label="Luxo" tone="brand" /> : null}
           </View>
@@ -150,14 +155,14 @@ export function TeamPlayerCard({
                 radius={radius.md}
               />
             ) : null}
-            {isReservePlayer ? (
+            {canBeCaptain ? (
               <ActionButton
-                icon="star"
-                label={isLuxuryReserve ? 'É o reserva de luxo' : 'Reserva de luxo'}
-                onPress={handleSelectLuxuryReserve}
-                disabled={isLuxuryReserve}
-                background={isLuxuryReserve ? colors.brandContainer : colors.brand}
-                foreground={isLuxuryReserve ? colors.text : colors.onBrand}
+                icon="shield"
+                label={isViceCaptain ? 'É o vice' : 'Vice'}
+                onPress={handleSelectViceCaptain}
+                disabled={isViceCaptain}
+                background={isViceCaptain ? colors.brandContainer : colors.surfaceAlt}
+                foreground={colors.text}
                 minHeight={minTouch}
                 radius={radius.md}
               />
@@ -193,7 +198,7 @@ export function TeamPlayerCard({
             label="Mín. valorizar"
             value={insight.minToValorize != null ? numberToString(insight.minToValorize) : '-'}
           />
-          <StatItem label="Preço" value={`C$ ${numberToString(player.preco_num)}`} tone="accent" />
+          <StatItem label="Preço" value={`Z$ ${numberToString(player.preco_num)}`} tone="accent" />
         </Card>
 
         <PlayerInsights insight={insight} clubName={club?.nome} />

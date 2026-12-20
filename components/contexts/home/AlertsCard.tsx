@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { Text, View } from '@/components/Themed';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
@@ -35,9 +36,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
   const tokens = useTokens();
   const { marketStatus, currentRoundInfo } = useMarketStatus();
   const isMarketOpen = marketStatus?.status_mercado === MARKET_STATUS_NAME.ABERTO;
-  const countdown = useCountdown(
-    isMarketOpen ? currentRoundInfo?.fechamento.timestamp : undefined
-  );
+  const countdown = useCountdown(isMarketOpen ? currentRoundInfo?.fechamento.timestamp : undefined);
   const { data: matches } = useGetMatchs();
 
   const alerts: Alert[] = useMemo(() => {
@@ -62,7 +61,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
           id: 'no-captain',
           type: 'error',
           title: 'Time sem capitão',
-          message: 'O capitão pontua 1,5×. Escolha um antes do fechamento.',
+          message: 'O capitão pontua em dobro. Escolha um antes do fechamento.',
           icon: 'award',
         });
       }

@@ -40,7 +40,7 @@ export const getSortedOptions = (gatoMestre?: GatoMestreAtletas): SortOption[] =
   },
 ];
 
-/** Status do Cartola que o mercado permite filtrar. */
+/** Status de atleta que o mercado permite filtrar. */
 export const statusPlayerOptions = [
   { id: STATUS_PROVAVEL, title: 'Provável' },
   { id: 2, title: 'Dúvida' },
@@ -49,7 +49,7 @@ export const statusPlayerOptions = [
   { id: 6, title: 'Sem status' },
 ] as const;
 
-/** Faixas de preço máximo oferecidas no filtro (C$). */
+/** Faixas de preço máximo oferecidas no filtro (Z$). */
 export const PRICE_CEILINGS = [5, 10, 15, 20] as const;
 /** Médias mínimas oferecidas no filtro. */
 export const MIN_AVERAGES = [2, 4, 6] as const;
@@ -58,7 +58,7 @@ export type MarketFilterState = {
   sortId: number;
   statuses: number[];
   clubs: number[];
-  /** Preço máximo escolhido (C$); null = sem limite */
+  /** Preço máximo escolhido (Z$); null = sem limite */
   maxPrice: number | null;
   /** Só jogadores que cabem no saldo atual */
   fitsBalance: boolean;
@@ -160,7 +160,7 @@ export function getActiveFilterChips(
     });
   }
   if (filters.maxPrice !== null)
-    chips.push({ key: 'price', label: `Até C$ ${filters.maxPrice}`, remove: { maxPrice: null } });
+    chips.push({ key: 'price', label: `Até Z$ ${filters.maxPrice}`, remove: { maxPrice: null } });
   if (filters.fitsBalance)
     chips.push({ key: 'balance', label: 'Cabe no saldo', remove: { fitsBalance: false } });
   if (filters.minAverage !== null)

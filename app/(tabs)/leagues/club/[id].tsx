@@ -1,7 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useContext, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { LeagueSummaryCard } from '@/components/contexts/leagues/LeagueSummaryCard';
 import { RivalDiffCard } from '@/components/contexts/leagues/RivalDiffCard';
@@ -16,7 +18,7 @@ import { ScreenHeader } from '@/components/structure/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { AuthContext } from '@/contexts/Auth.context';
+import { useAuth } from '@/src/features/auth';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import usePartialScore from '@/hooks/usePartialScore';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
@@ -51,7 +53,7 @@ const toneOf = (value?: number): keyof Palette =>
 export default function ClubScreen() {
   const { colors, spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated } = useAuth();
   const params = useLocalSearchParams<{ id: string; posicao?: string; liga?: string }>();
   const teamId = Number(params.id);
 
@@ -80,10 +82,10 @@ export default function ClubScreen() {
     round,
   });
   const partial = usePartialScore({ teamId });
-  // Quem substituiu o capitão herda a braçadeira (como no Cartola).
+  // O vice herda a braçadeira se o capitão não jogar.
   const captain = useMemo(
-    () => onGetEffectiveCaptain(team?.capitao_id, substitutions),
-    [substitutions, team?.capitao_id]
+    () => onGetEffectiveCaptain(team?.capitao_id, substitutions, team?.vice_capitao_id),
+    [substitutions, team?.capitao_id, team?.vice_capitao_id]
   );
   const season = useTeamSeason(teamId, marketRound - 1);
 
@@ -140,12 +142,12 @@ export default function ClubScreen() {
         ? (playerStats?.atletas[player.atleta_id]?.pontuacao ?? 0)
         : (player.pontos_num ?? 0);
     // Compara quem de fato jogou: reservas que entraram no lugar dos titulares e,
-    // se alguém substituiu o capitão, ele herda a braçadeira (como no Cartola).
+    // se o capitão não jogou, o vice herda a braçadeira.
     return compareLineups(
       onUpdateTeamWithSubstitutedPlayers(myTeamInRound, mySubstitutions).playersUpdated,
       onUpdateTeamWithSubstitutedPlayers(team, substitutions).playersUpdated,
-      onGetEffectiveCaptain(myTeamInRound.capitao_id, mySubstitutions),
-      onGetEffectiveCaptain(team.capitao_id, substitutions),
+      onGetEffectiveCaptain(myTeamInRound.capitao_id, mySubstitutions, myTeamInRound.vice_capitao_id),
+      onGetEffectiveCaptain(team.capitao_id, substitutions, team.vice_capitao_id),
       pointsOf
     );
   }, [isLiveRound, isMine, myTeamInRound, mySubstitutions, playerStats, substitutions, team]);
@@ -432,7 +434,7 @@ export default function ClubScreen() {
 
         {!isLiveRound && team.patrimonio != null ? (
           <AppText variant="caption" color="textMuted" align="center">
-            Patrimônio na rodada {round}: C$ {formatPoints(team.patrimonio)}
+            Patrimônio na rodada {round}: Z$ {formatPoints(team.patrimonio)}
           </AppText>
         ) : null}
       </ScrollView>

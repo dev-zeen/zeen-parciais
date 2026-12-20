@@ -1,5 +1,5 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, ListRenderItemInfo, RefreshControl, View } from 'react-native';
 
 import { MarketPlayerCard } from '@/components/contexts/market/MarketPlayerCard';
@@ -11,7 +11,7 @@ import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContai
 import { ScreenHeader } from '@/components/structure/ScreenHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ENUM_STATUS_MARKET_PLAYER } from '@/constants/StatusPlayer';
-import { AuthContext } from '@/contexts/Auth.context';
+import { useAuth } from '@/src/features/auth';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
@@ -48,7 +48,7 @@ export default () => {
   const { spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
 
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated } = useAuth();
 
   const { id } = useLocalSearchParams();
 

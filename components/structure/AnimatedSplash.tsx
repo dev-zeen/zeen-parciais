@@ -1,20 +1,26 @@
 import { SplashScreen } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import {
-  SPLASH_LOGO_BOX,
-  SPLASH_MARK,
-  SPLASH_PILLS,
-  SPLASH_VIEWBOX,
-  SPLASH_WORDMARK,
-} from '@/constants/SplashArt';
+import { fontFamily } from '@/styles/tokens';
+
+import { SPLASH_MARK, SPLASH_PILLS, SPLASH_VIEWBOX } from '@/constants/SplashArt';
 
 /** Cores da arte (as mesmas do splash nativo em app.json). */
 const SPLASH_BACKGROUND = '#F8F9FA';
 const SPLASH_ORANGE = '#FF8A00';
 const SPLASH_TEXT = '#1A1C1E';
+const MARK_BOX = { x: 167, y: 390, width: 59.1, height: 26.3 };
+const MARK_SCALE = 1.2;
 
 /**
  * Direção do eixo das cápsulas, do topo arredondado para a cauda (vetor 3-4-5,
@@ -107,11 +113,9 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
       }),
     ]);
 
-    Animated.sequence([
-      Animated.parallel([pillsIn, logoPulse]),
-      Animated.delay(350),
-      exit,
-    ]).start(() => onFinish());
+    Animated.sequence([Animated.parallel([pillsIn, logoPulse]), Animated.delay(350), exit]).start(
+      () => onFinish()
+    );
   }, [logoScale, onFinish, opacity, progress]);
 
   // Garantia: se o layout não disparar, a splash não prende o usuário.
@@ -123,7 +127,7 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
   return (
     <Animated.View
       accessible
-      accessibilityLabel="Zeen Parciais"
+      accessibilityLabel="Fantasy BR"
       onLayout={start}
       style={[StyleSheet.absoluteFill, styles.container, { opacity }]}>
       {/* Cápsulas: arte de 393x852 escalada para cobrir a tela */}
@@ -159,30 +163,30 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
       </View>
 
       {/* Logo fora da escala da arte: mesmo tamanho e posição do splash nativo */}
-      <Animated.View style={{ transform: [{ scale: logoScale }] }}>
+      <Animated.View style={[styles.logo, { transform: [{ scale: logoScale }] }]}>
         <Svg
-          width={SPLASH_LOGO_BOX.width}
-          height={SPLASH_LOGO_BOX.height}
-          viewBox={`${SPLASH_LOGO_BOX.x} ${SPLASH_LOGO_BOX.y} ${SPLASH_LOGO_BOX.width} ${SPLASH_LOGO_BOX.height}`}>
+          width={MARK_BOX.width * MARK_SCALE}
+          height={MARK_BOX.height * MARK_SCALE}
+          viewBox={`${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${MARK_BOX.height}`}>
           {SPLASH_MARK.map((d, index) => (
             <Path key={`mark-${index}`} d={d} fill={SPLASH_ORANGE} />
           ))}
-          {SPLASH_WORDMARK.map(({ d, evenOdd }, index) => (
-            <Path
-              key={`word-${index}`}
-              d={d}
-              fill={SPLASH_TEXT}
-              fillRule={evenOdd ? 'evenodd' : 'nonzero'}
-              clipRule={evenOdd ? 'evenodd' : 'nonzero'}
-            />
-          ))}
         </Svg>
+        <Text style={styles.wordmark}>Fantasy BR</Text>
       </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  logo: { alignItems: 'center', gap: 8 },
+  wordmark: {
+    fontFamily,
+    fontSize: 31,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    color: SPLASH_TEXT,
+  },
   container: {
     backgroundColor: SPLASH_BACKGROUND,
     alignItems: 'center',

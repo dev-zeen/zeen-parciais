@@ -1,5 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { getClubShield } from '@/constants/ClubShields';
@@ -58,7 +60,7 @@ export function MarketPlayerCard({
   const matchInfo = insight?.match ?? findPlayerMatch(player.clube_id, matches);
   const club = market?.clubes?.[player.clube_id];
   const position = positions?.[player.posicao_id]?.abreviacao?.toUpperCase();
-  const price = `C$ ${numberToString(player.preco_num)}`;
+  const price = `Z$ ${numberToString(player.preco_num)}`;
 
   const disabled = isLineupLocked || (!isSellPlayer && isButtonDisabled);
   const actionLabel = isLineupLocked
@@ -150,10 +152,7 @@ export function MarketPlayerCard({
                 {matchInfo.isHome ? 'vs' : '@'}
               </AppText>
               {opponent?.escudos?.['30x30'] ? (
-                <Image
-                  source={getClubShield(opponent.abreviacao, opponent.escudos['30x30'])}
-                  style={styles.shield}
-                />
+                <Image source={getClubShield(opponent.escudos['30x30'])} style={styles.shield} />
               ) : null}
               <AppText variant="label" color="textMuted" numberOfLines={1}>
                 {opponent?.abreviacao}

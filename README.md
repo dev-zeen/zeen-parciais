@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="assets/images/icon.png" alt="Parciais FC" width="160"/>
+  <img src="assets/images/icon.png" alt="Fantasy BR" width="160"/>
 
-# Zeen Parciais FC
+# Fantasy BR
 
-**Parciais ao vivo e ferramentas de decisão para o Cartola FC**
+**O fantasy game do Brasileirão da DevZeen: escalação, parciais ao vivo e ligas**
 
 ![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-61dafb.svg)
@@ -17,8 +17,9 @@
 
 ## Sobre
 
-App iOS e Android para cartoleiros: acompanhar a rodada ao vivo, escalar melhor e
-disputar ligas com os amigos. Ele usa a API do Cartola FC com a conta Globo do usuário.
+App iOS e Android do Fantasy BR: montar o time, acompanhar a rodada ao vivo e disputar ligas
+(clássica, pontos corridos e mata-mata) com os amigos. Login, mercado, escalação, parciais e
+ligas vêm da API do Fantasy BR; o app não depende mais do Cartola.
 
 As regras de negócio (pontuação, capitão, reservas, ligas, polling, autenticação) estão em
 **[docs/funcionalidades-e-regras.md](docs/funcionalidades-e-regras.md)**.
@@ -69,9 +70,9 @@ As regras de negócio (pontuação, capitão, reservas, ligas, polling, autentic
 | Área             | Bibliotecas                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Base             | Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router (rotas por arquivo, abas nativas)                |
-| Dados            | TanStack Query 5, Zustand 4 (com `persist`), Axios, AsyncStorage, Zod (variáveis de ambiente)                        |
-| UI               | Design tokens próprios (`styles/tokens.ts`, `useTokens`), NativeWind 2 em telas antigas, FlashList, react-native-svg |
-| Recursos nativos | expo-notifications, expo-sharing, react-native-view-shot, expo-haptics, react-native-webview (login)                 |
+| Dados            | TanStack Query 5, Zustand 5 (com `persist`), Axios, AsyncStorage, Zod (variáveis de ambiente)                        |
+| UI               | Design tokens próprios (`styles/tokens.ts`, `useTokens`), NativeWind 4 em telas antigas (componentes fora do núcleo do RN são registrados em `lib/nativewind.ts`), FlashList, react-native-svg |
+| Recursos nativos | expo-notifications, expo-sharing, react-native-view-shot, expo-haptics, expo-secure-store, expo-apple-authentication, google-signin |
 | Qualidade        | ESLint 9, Prettier, Jest (testes das funções puras)                                                                  |
 
 ## Como rodar
@@ -86,11 +87,12 @@ npm run ios               # ou: npm run android
 
 | Variável                                      | Uso                                                                |
 | --------------------------------------------- | ------------------------------------------------------------------ |
-| `EXPO_PUBLIC_API_URL`                         | API do Cartola                                                     |
-| `EXPO_PUBLIC_AUTH_URL`                        | Página de login do Cartola (também define a origem dos cabeçalhos) |
-| `EXPO_PUBLIC_GLOBOID_BASE_URL`                | API do GloboID (refresh de sessão)                                 |
-| `EXPO_PUBLIC_GLOBOID_CLIENT_ID`               | `client_id` do GloboID                                             |
-| `EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE` | Chave dos tokens no `localStorage` da página de login              |
+| `EXPO_PUBLIC_FANTASY_API_URL`       | API do Fantasy BR (login, sessão, mercado, time e ligas)      |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`  | Opcional: client ID iOS do Google                             |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`  | Opcional: client ID web do Google (gera o idToken no Android) |
+| `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME` | Opcional: liga o plugin do Google no build (`app.config.js`)  |
+
+Sem os IDs do Google, o botão do Google não aparece. O botão da Apple só aparece no iOS.
 
 As variáveis são validadas na inicialização (`lib/env.ts`). Se faltar alguma, o app não abre.
 
@@ -118,15 +120,16 @@ app/                 Rotas (Expo Router)
   _providers.tsx     QueryClient, foco do app, tema, auth
 components/
   ui/                Primitivos: AppText, Card, Chip, Badge, StateView, AppAlert...
-  structure/         Layout: ScreenHeader, BottomSheet, LoadingScreen, Login...
+  structure/         Layout: ScreenHeader, BottomSheet, LoadingScreen...
   contexts/<área>/   Componentes de cada área (home, team, market, leagues, matches)
 hooks/               Hooks de tela e de domínio (useMarketStatus, usePlayerInsights...)
 queries/             Hooks do React Query, um arquivo por recurso da API
-utils/               Regras puras e testadas (insights, partials, rivals, fixtures, globoid...)
+src/features/<nome>/ Features (auth, game, team, leagues), cada uma com index.ts como API pública
+src/lib/http/        Cliente da API do Fantasy BR (token, refresh, erros)
+utils/               Regras puras e testadas (insights, partials, rivals, fixtures...)
 store/               Zustand: escalação em edição, preferências
-lib/                 Auth (GloboID), lembretes, env
-services/api.ts      Axios: token, refresh com fila, logs em dev
-models/              Tipos da API
+lib/                 Lembretes, env, NativeWind
+models/              Modelos usados pelas telas (convertidos dos DTOs da API em src/features)
 docs/                Regras do app e plano de melhorias
 ```
 
@@ -142,7 +145,7 @@ docs/                Regras do app e plano de melhorias
 | ------------------------------------------- | ----------------------------------------------------------------- |
 | App fecha ao abrir com "[env] Variáveis..." | Preencha o `.env` (veja `.env.example`)                           |
 | Erro de módulo nativo após `npm install`    | `npm run rebuild` e rode de novo                                  |
-| Deslogado com frequência                    | Confira o refresh em `lib/core/auth.ts` (usa `/v2/refresh-token`) |
+| Deslogado com frequência                    | Confira o refresh em `src/lib/http/fantasyApi.ts` (`/v1/app/auth/refresh`) |
 | `npm test` falha em `expo-modules-core`     | Problema conhecido do preset `jest-expo`; use `npm run test:unit` |
 | Metro com comportamento estranho            | `npm start` (já limpa o cache)                                    |
 

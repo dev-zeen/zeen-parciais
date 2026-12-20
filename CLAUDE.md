@@ -1,7 +1,8 @@
-# Parciais FC — contexto para agentes
+# Fantasy BR — contexto para agentes
 
-App Expo/React Native companheiro do Cartola FC: parciais ao vivo, escalação, mercado e ligas.
-Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 · Zustand 4.
+App Expo/React Native do Fantasy BR (DevZeen): parciais ao vivo, escalação, mercado e ligas.
+Branch `feat/fantasy`: todos os dados vêm da API do Fantasy BR (`/v1/app`, `/v1/`); não há mais dependência do Cartola.
+Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 · Zustand 5 · NativeWind 4 (Tailwind 3.4, `global.css`).
 
 - **Idioma:** responda, comente o código e escreva textos de UI em **português do Brasil**.
 - **Regras de negócio** (pontuação, capitão, reservas, ligas, polling, auth): leia
@@ -20,12 +21,22 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
 | Precisa de | Vá em |
 | --- | --- |
 | Tela / rota | `app/(tabs)/<aba>/` (index=Início, team (+market), rodada, leagues, profile) |
-| Chamada de API | `queries/<recurso>.query.ts` (endpoints em `constants/Endpoits.ts`) |
+| Chamada de API | `api/` da feature (`gameApi`, `authApi`...) com `fantasyApi`; hooks antigos em `queries/<recurso>.query.ts` |
 | Regra pura / cálculo | `utils/*.ts`, testado em `utils/__tests__` |
 | Estado de tela compartilhado | `store/` (Zustand; preferências com `persist`) |
 | Componente de área | `components/contexts/<área>/` |
 | Primitivo de UI | `components/ui/` (AppText, Card, Chip, Badge, StateView, AppAlert) |
-| Auth / refresh | `lib/core/auth.ts`, `services/api.ts`, `utils/globoid.ts` |
+| Feature nova (padrão) | `src/features/<nome>/` com `api/`, `components/`, `hooks/`, `utils/`, `types.ts` e `index.ts` |
+| Login, cadastro, sessão | `src/features/auth` (`useAuth`, `AuthScreen`, `AuthProvider`) |
+| Mercado, partidas, parciais, valorização | `src/features/game` (API `/v1`; converte para os modelos antigos em `utils/legacyModels.ts`) |
+| Time, escalação, histórico por rodada | `src/features/team` (`/v1/app/team`, `/v1/app/lineup`; `CreateTeamScreen` quando falta o time) |
+| Ligas, presidente, convites | `src/features/leagues` (telas prontas usadas pelas rotas de `app/(tabs)/leagues`; não existem ligas abertas nem pedidos de entrada) |
+| Início, Perfil | `src/features/home`, `src/features/profile` |
+| Tutorial do primeiro acesso | `src/features/onboarding` (`AppTour`, roteiro em `steps.ts`) |
+| Confirmação de e-mail | `EmailVerificationCard` em `src/features/auth` |
+| Classificação e zonas | `utils/standings.ts` + `hooks/useStandingZones.ts` (`GET /v1/standings/zones`) |
+| Escudos | `getClubShield(url)` em `constants/ClubShields.ts` (só a URL da API) |
+| HTTP da API própria | `src/lib/http` (`fantasyApi`, refresh único e token no SecureStore) |
 | Status do mercado / `allowRequest` | `hooks/useMarketStatus.ts` |
 
 ## Convenções do projeto
@@ -34,12 +45,19 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
   - Cores, espaçamento e raio vêm de `useTokens()` (`styles/tokens.ts`). Não fixe hex nem crie paletas.
   - Texto com `<AppText variant weight color>`; alertas com `appAlert()`, nunca `Alert` nativo.
   - Telas antigas usam NativeWind e `Themed`; não migre telas fora do escopo.
+  - **Pressable:** use sempre o de `@/components/ui/Pressable`. O NativeWind 4 descarta `style` em função (`({ pressed }) => ...`) no Pressable do React Native.
+  - **Escudos:** só da API, via `getClubShield(url)`. Não adicione escudos ao bundle.
+  - **Campeonato:** nada fixo de um campeonato (nome, zonas, número de clubes). Tudo vem da temporada ativa na API.
+  - **Tutorial:** ao criar, renomear ou reorganizar uma aba ou tela principal, atualize `src/features/onboarding/steps.ts`.
+  - **Navegação:** o login fica em `/auth`, fora das abas. As pilhas usam `fullScreenGestureEnabled` (voltar arrastando de qualquer ponto); o mercado abre como sheet (`presentation: 'modal'`).
 - **Dados:**
   - Só React Query para dados remotos; sem `useEffect` + `fetch`. Consultas autenticadas usam `enabled: allowRequest`.
   - `select` deve ser puro e estável (fora do componente). Efeito colateral vai no `queryFn`.
-- **Lógica:** cálculo novo vai em `utils/` como função pura, com teste. Componentes só montam a UI.
+- **Lógica:** cálculo novo vai em `utils/` da feature como função pura, com teste. Componentes só montam a UI.
+- **Features:** de fora, importe só pelo `index.ts` (`@/src/features/<nome>`); o ESLint barra imports internos. Código novo vai em `src/features`, e as telas antigas migram por fase.
 - **Listas:** FlatList/FlashList com `keyExtractor`, `renderItem` em `useCallback` e `extraData` quando o item depende de estado externo.
 - **Bibliotecas:** não adicione dependência para problema simples. Módulo nativo novo exige build novo; avise o usuário.
+- **Patches:** `patches/` é aplicado pelo `patch-package` no `postinstall`. O do `react-native-css-interop` evita o aviso de depreciação do `ImageBackground`; o `metro.config.js` redireciona esse import para o `react-native-web` na web.
 - **RN 0.88:** ref de View é `useRef<ComponentRef<typeof View>>`. `RefreshControl.onRefresh` não pode retornar Promise (`() => { refetch(); }`).
 - **Hooks (lint):** não leia `ref.current` durante o render; use `useState(() => valor)` para objetos estáveis (`Animated.Value`). Não chame `setState` síncrono em effect; derive o valor.
 - **Fins de linha:** sempre LF (`.gitattributes`). Um hook formata e passa o lint em cada arquivo editado; corrija os erros que ele apontar.

@@ -1,5 +1,14 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTokens } from '@/hooks/useTokens';
@@ -37,23 +46,50 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
   ({ children, onClose, onDismissed, size = 'large' }, ref) => {
     const { colors, radius } = useTokens();
     const insets = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
     const [visible, setVisible] = useState(false);
+    const progress = useRef(new Animated.Value(0)).current;
+    const isNativeSheet = Platform.OS === 'ios' && size === 'large';
+
+    const animateIn = useCallback(() => {
+      progress.setValue(0);
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 320,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    }, [progress]);
 
     const handleClose = useCallback(() => {
-      setVisible(false);
       if (onClose) onClose();
-      // Android não tem evento de fim de fechamento.
-      if (Platform.OS !== 'ios' && onDismissed) onDismissed();
-    }, [onClose, onDismissed]);
+      if (isNativeSheet) {
+        setVisible(false);
+        return;
+      }
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: 240,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => {
+        setVisible(false);
+        if (Platform.OS !== 'ios' && onDismissed) onDismissed();
+      });
+    }, [isNativeSheet, onClose, onDismissed, progress]);
 
     useImperativeHandle(ref, () => ({
       snapToIndex: (index: number) => {
         if (index >= 0) {
           setVisible(true);
+          if (!isNativeSheet) animateIn();
         }
       },
       close: handleClose,
     }));
+
+    const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [windowHeight, 0] });
+    const backdropOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] });
 
     const handle = (
       <View style={styles.handleArea}>
@@ -61,7 +97,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       </View>
     );
 
-    if (Platform.OS === 'ios' && size === 'large') {
+    if (isNativeSheet) {
       return (
         <Modal
           animationType="slide"
@@ -79,21 +115,26 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
 
     return (
       <Modal
-        animationType="slide"
+        animationType="none"
         transparent
         visible={visible}
         statusBarTranslucent
         onRequestClose={handleClose}
         onDismiss={onDismissed}>
         <View style={styles.overlay}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: backdropOpacity }]}
+          />
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={handleClose}
             accessibilityRole="button"
             accessibilityLabel="Fechar"
           />
-          <View
+          <Animated.View
             style={[
+              { transform: [{ translateY }] },
               size === 'compact' ? styles.compact : styles.container,
               {
                 backgroundColor: colors.bg,
@@ -106,7 +147,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
             ]}>
             {handle}
             {children}
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     );

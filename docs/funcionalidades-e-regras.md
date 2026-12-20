@@ -1,9 +1,9 @@
 # Funcionalidades e regras do app
 
-Referência das regras de negócio do Parciais FC. Quando uma regra muda no código, este
+Referência das regras de negócio do Fantasy BR. Quando uma regra muda no código, este
 documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](plano-melhorias.md).
 
-## Domínio (Cartola FC)
+## Domínio (Fantasy BR)
 
 ### Status do mercado — `constants/Market.ts`
 
@@ -13,9 +13,9 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 | 2 | Fechado | Rodada em andamento: parciais ao vivo, escalação só leitura |
 | 3 | Em atualização | Tratado como fechado |
 | 4 | Em manutenção | Telas protegidas mostram `MaintenanceMarket`; nenhuma consulta autenticada |
-| 6 | Fim de temporada | Vem com `game_over: true` e `rodada_atual` = última rodada. Aviso "Temporada encerrada" no card de status e na aba Time; telas mostram o resultado final (como entre rodadas), sem polling de parciais nem doação; ligas aparecem encerradas |
+| 6 | Fim de temporada | Vem com `game_over: true` e `rodada_atual` = última rodada. Aviso "Temporada encerrada" no card de status e na aba Time; telas mostram o resultado final (como entre rodadas), sem polling de parciais; a Início mostra o aviso de temporada encerrada |
 
-- `isSeasonOver` = status 6 **ou** `game_over` (`utils/market.ts`). Nesse estado `/atletas/pontuados` responde 204 (vazio) e o status é buscado a cada 10 min.
+- `isSeasonOver` = status 6 **ou** `game_over` (`utils/market.ts`). Nesse estado não há parciais (o `GET /v1/partials` responde 204) e o status é buscado a cada 10 min.
 - `isMarketClose` = status ≠ 1 **e** temporada não encerrada (rodada em andamento).
 - Com a temporada encerrada, a "última rodada" é a própria `rodada_atual` (não `rodada_atual − 1`).
 - `allowRequest` = autenticado **e** status ≠ 4. Toda consulta autenticada depende dele.
@@ -27,13 +27,12 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 
 ### Pontuação
 
-- **Parcial do time** = soma da pontuação de quem entrou em campo + **50% do capitão** (capitão vale ×1,5). Ver `utils/partials.ts`.
+- **Parcial do time** = soma da pontuação de quem entrou em campo, com o **capitão em dobro** (×2, `CAPTAIN_MULTIPLIER` em `utils/scoring.ts`). Ver `utils/partials.ts`.
 - **Ligas `sem_capitao`** não somam o bônus do capitão.
-- **Capitão substituído**: quem entra no lugar do capitão (reserva comum ou de luxo) herda a braçadeira e o ×1,5, como no cartola.com. A API mantém o `capitao_id` original; o app resolve com `/time/substituicoes` em `onGetEffectiveCaptain` (`utils/partials.ts`), usado na parcial, no campo, nos reservas, na barra ao vivo e nos Diferenciais (que também comparam os reservas que entraram).
+- **Vice-capitão**: escolhido na ficha do jogador (botão Vice, selo "V" no campinho). Se o capitão não entra em campo, o **vice herda a braçadeira** e o ×2; se o vice também não joga, ninguém dobra. O app resolve em `onGetEffectiveCaptain` (`utils/partials.ts`). Sem vice escolhido, o app envia o titular mais caro que não é técnico nem capitão.
 - **Valor de cada scout** em `constants/Scouts.ts` (temporada 2026). Os valores 2026 corrigidos foram FF +0,8, DE +1,3 e DS +1,5, e entraram GC −3, PP −4 e DP +7. A parcial vem pronta da API; a tabela só serve para exibição.
-- **Tela "Como funciona a pontuação"** (`app/pontuacao.tsx`, `components/contexts/scoring/`, `utils/scoring.ts`): replay animado de lances, demonstração do capitão ×1,5, tabela de scouts e regras do time. Abre pela aba Rodada (aba Jogadores, acima da lista) e pelo Perfil. Respeita "reduzir movimento" do sistema.
-- **Substituições automáticas** vêm da API (`/time/substituicoes`): o reserva que entrou ocupa o lugar do titular nas parciais.
-- **Parcial ao vivo da liga** (`utils/leagues.ts`): soma a parcial a rodada, mês, turno e campeonato. Na rodada 20 o turno recomeça (vale só a parcial).
+- **Tela "Como funciona a pontuação"** (`app/pontuacao.tsx`, `components/contexts/scoring/`, `utils/scoring.ts`): replay animado de lances, demonstração do capitão ×2, tabela de scouts e regras do time. Abre pela aba Rodada (aba Jogadores, acima da lista) e pelo Perfil. Respeita "reduzir movimento" do sistema.
+- **Substituições automáticas** vêm da API: o reserva que entrou ocupa o lugar do titular nas parciais.
 
 ### Escalação — `utils/team.ts`, `store/useTeamLineupStore.ts`
 
@@ -42,20 +41,7 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 - **Reserva** precisa custar **menos que o titular mais barato** da posição.
 - A escalação editada fica no store até salvar. A aba Time mostra o badge "1" quando a escalação na tela é diferente da salva.
 - **Salvar** envia `atletas`, `reservas` (por posição), `esquema`, `capitao` e, se houver, `reserva_luxo_id` (`SAVE_TEAM`).
-- **Reserva de luxo** (`luxuryReserve` na store; `getLuxuryReserve` em `utils/team.ts`):
-  - É um dos reservas já escalados; só existe 1 por rodada. Escolhido na ficha do reserva e marcado com "L" no banco.
-  - Salvar com algum reserva no banco e sem luxo mostra um alerta com as opções "Voltar e escolher" e "Salvar sem". Ele vem depois do aviso de banco incompleto.
-  - Só é enviado se o jogador ainda estiver no banco. Vender o reserva, ou o titular da posição (que esvazia o reserva), desfaz o luxo.
-  - Regra da Globo: substitui o titular da posição com a pior pontuação, se pontuar mais que ele, e só se todos os titulares da posição jogarem. No empate da pior nota, o capitão sai primeiro.
-  - A substituição é feita pela Globo e chega em `/time/substituicoes`; o app não a calcula.
-
-### Doação de cartoletas — `utils/donation.ts`, `components/contexts/team/DonationCard.tsx`
-
-- **Endpoints:** `GET /auth/reset/cartoletas` devolve `{ resets[], reset_permitido }`. `POST` no mesmo caminho, sem corpo, recebe a doação.
-- A doação leva o patrimônio de volta a **C$ 100** e vale **uma vez por temporada**. Quando já foi usada, a API devolve `reset_permitido: false`.
-- **Quando aparece:** um card na aba Time, só com o mercado aberto, se `reset_permitido` for verdadeiro, o patrimônio estiver abaixo de C$ 100 e a oferta não tiver sido adiada nesta rodada.
-- **Receber doação:** pede confirmação antes. No sucesso, atualiza o time e o status. No erro, mostra a `mensagem` da API.
-- **Não receber ainda:** guarda a rodada no aparelho (`donationDismissedRound` na settings store), e a oferta volta na rodada seguinte.
+- **Reservas:** 1 por posição, sem técnico, cada um custando no máximo o titular mais barato da posição, fora do custo do time. A substituição automática é feita pela API ao processar a rodada. O Fantasy BR não tem reserva de luxo.
 
 ### Mercado — `components/contexts/market/MarketFilters/filters.helper.ts`
 
@@ -66,32 +52,39 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 
 ### Insights — `utils/insights.ts`
 
-- **Projeção** = média do jogador no mando da rodada (Gato Mestre); sem esse dado, a média geral.
-- **Mínimo para valorizar** vem do Gato Mestre (recurso PRO; sem PRO o dado fica vazio).
+- **Projeção** = média geral do jogador (a média por mando ainda não existe na API).
+- **Mínimo para valorizar** vem do `GET /v1/market` (`minimumToAppreciate`).
 - **"Valorizam X/Y"** = titulares cuja projeção cobre o mínimo para valorizar.
 - **Capitão sugerido** = titular provável, com jogo na rodada e maior projeção.
-- **% de escalação** = `escalacoes / times_escalados`. Só existe para quem está na lista de mais escalados.
+- **% de escalação** = `selections / lineups` do `GET /v1/market`.
 
 ### Ligas
 
 | Modalidade | Classificação | Arquivo |
 | --- | --- | --- |
-| Clássica | Por período (rodada, mês, turno, campeonato, capitão, patrimônio); desempate pelo patrimônio | `app/(tabs)/leagues/league/[id].tsx` |
-| Mata-mata | Fases P (1ª fase), O, Q, S, T (3º lugar), F; vencedor por confronto | `components/contexts/leagues/Cup` |
-| Pontos corridos | 3 pontos a vitória, 1 o empate. Critérios: pontos, vitórias, saldo, pontuação feita | `utils/pointsStandings.ts` |
+| Clássica | Soma dos pontos das rodadas processadas | `src/features/leagues` (aba Classificação) |
+| Pontos corridos | Turno e returno sorteados ao começar; 3 pontos a vitória, 1 o empate. Critérios: pontos, vitórias, pontos feitos, saldo | `src/features/leagues` (abas Classificação e Confrontos) |
+| Mata-mata | Chaveamento sorteado ao começar, completado com folgas até a potência de 2. Cada fase vale uma rodada; avança quem pontua mais e, no empate, o melhor cabeça de chave | `src/features/leagues` (aba Chaveamento) |
 
-- Com a rodada ao vivo, a clássica mostra ▲▼ de posições ganhas na rodada (mês, turno e campeonato). Com o mercado aberto, mostra a variação oficial.
+- **Sem ligas abertas:** o app mostra só as ligas de que o usuário participa. Não há busca de ligas nem pedido de entrada; só se entra por convite do presidente.
+- **E-mail confirmado:** criar liga e aceitar convite exigem o e-mail confirmado (`EmailVerificationCard`, código de 6 dígitos por e-mail).
 - **Diferenciais** contra um rival (`utils/rivals.ts`): os jogadores em comum se anulam; a diferença vem dos exclusivos e dos capitães.
-- **Encerradas** (seção da tela de Ligas): junta `/auth/competicoes/classica/publicas/finalizados`, `/classica/privadas/finalizados`, `/mata-mata/finalizados` e `/pontoscorridos/finalizadas`.
-  - Cada lista devolve `[]` quando não há liga encerrada.
-  - Uma liga encerrada sai das seções ativas, e a chave evita que ela apareça duas vezes.
-  - O filtro de cada modalidade também mostra as encerradas dela. O mata-mata mostra o campeão (`vencedor.nome`).
 
-### Notícias, histórico de escalações e nível
+### Destaques da rodada
 
-- **Notícias e dicas:** `GET /auth/noticias` (Cartola) e `/auth/noticias/gatomestre`. Ficam 30 min em cache. A Início só tem um atalho no fim, de propósito, para não poluir a tela. O link abre no navegador interno.
-- **Histórico de escalações** (`utils/lineupHistory.ts`): `GET /auth/time/historico/:rodada` lista cada salvamento, do mais recente ao mais antigo. O mais recente leva o selo "Valendo". Cada card mostra quem entrou, quem saiu e as trocas de capitão e de reserva de luxo em relação ao salvamento anterior. O seletor vai da rodada 1 à atual.
-- **Nível do cartoleiro** (`utils/rankingLevel.ts`): `GET /rankings` traz os 11 níveis. O nível atual é `ranking.atual.ranking_id` e o melhor é `ranking.melhor_ranking_id`. Antes, o Perfil mostrava esse id como se fosse "melhor posição"; agora mostra o nome do nível.
+- **Mais escalados, capitães e reservas** vêm do `GET /v1/market`: cada atleta traz `selections`, `captainSelections` e `reserveSelections` das escalações salvas na rodada, e o quadro traz o total `lineups`. A Início mostra os 5 primeiros; o mercado usa o mapa completo.
+- **Mínimo para valorizar** também vem do `/v1/market` (`minimumToAppreciate`). As médias em casa e fora ainda não existem, então o Raio-X usa a média geral.
+
+### Classificação — `utils/standings.ts`, `hooks/useStandingZones.ts`
+
+- **Tabela:** somada a partir dos placares das partidas. Com a rodada em andamento, os jogos com placar entram na soma e a tabela é reordenada (pontos, vitórias, saldo, gols pró; a posição de antes da rodada desempata).
+- **Zonas e legenda:** vêm de `GET /v1/standings/zones` (regras da classificação da Sportmonks para a temporada vinculada). Nada de faixas fixas no app. Sem vínculo ou sem regras, a tabela aparece sem cores.
+- **Troca de campeonato:** a consulta das zonas usa o campeonato e o ano da temporada ativa como chave, então muda sozinha quando o admin troca o campeonato.
+- **Nome do campeonato:** sempre o da temporada ativa (`marketStatus.campeonato`), nunca um nome fixo.
+
+### Escudos — `constants/ClubShields.ts`
+
+Todos os escudos vêm da API (`getClubShield(url)`, com cache e prefetch). O app não guarda escudos locais.
 
 ### Calendário — `utils/fixtures.ts`
 
@@ -101,12 +94,12 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 
 | Aba | O que tem |
 | --- | --- |
-| **Início** | Status do mercado, convites, resumo do time, estatísticas, capitão, alertas (fechamento em menos de 24h, sem capitão, titular sem jogo, jogador com problema) e destaques da rodada; no fim, atalho discreto para **Dicas e notícias** (`app/noticias.tsx`); com a **temporada encerrada**, troca os cards da rodada pelo resumo do ano (`SeasonRecap`): pontos no campeonato, você x média geral por rodada, melhor/pior rodada, turno x returno, patrimônio, nível mês a mês, reservas, craques e campeões do Cartola (endpoints `gameover`/`logged` em `queries/season.query.ts`) |
+| **Início** | Status do mercado, convites, resumo do time, estatísticas, capitão, alertas (fechamento em menos de 24h, sem capitão, titular sem jogo, jogador com problema) e destaques da rodada; com a **temporada encerrada**, troca os cards da rodada por um aviso |
 | **Time** | Campinho editável, formação, banco, Raio-X (projeção, mando, valorização, capitão sugerido, jogadores em risco com "Trocar"), salvar e compartilhar a escalação |
 | **Mercado** (modal da aba Time) | Filtros, ordenação, mínimo para valorizar, % de escalação, comparar 2 jogadores (segurar o card) |
 | **Rodada** | Jogadores pontuados (ao vivo ou da última rodada), partidas e calendário de dificuldade |
-| **Ligas** | Clássica, mata-mata e pontos corridos; criação, convites, pedidos; tela do adversário com temporada, confronto direto e diferenciais; compartilhar qualquer liga |
-| **Perfil** | Dados do cartoleiro, nível (Inicial … Diamante), histórico da temporada (gráfico, melhor e pior rodada), atalhos para pontuação e **Histórico de escalações** (`app/historico-escalacoes.tsx`), tema e lembrete de fechamento |
+| **Ligas** | Só as ligas do usuário: clássica, pontos corridos e mata-mata; criação, convites, presidência; tela do adversário com temporada e diferenciais |
+| **Perfil** | Conta (com a confirmação de e-mail), estatísticas do time, histórico por rodada, ranking, atalho para a pontuação, rever o tutorial, tema e lembrete de fechamento |
 
 ## Regras técnicas
 
@@ -116,14 +109,22 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 - **Polling:** ciclo de 30 s para parciais, partidas da rodada (e a tabela, que usa os placares ao vivo) e status do mercado. Cada busca de parciais também busca as partidas. Com o mercado aberto, o status é buscado no horário de fechamento e a cada 5 s depois dele até a API virar. A barra de progresso no card de status mostra o ciclo (mercado aberto, ou fechado com bola rolando). Atualização automática não mostra o spinner do puxar para atualizar (`usePullToRefresh`). Tudo pausa em segundo plano (`focusManager` + `AppState`) e atualiza ao voltar ao app.
 - **Última parcial** fica gravada em `@current_stats` para abrir o app com dados (gravada no `queryFn`, uma vez por resposta).
 
-### Autenticação — `lib/core/auth.ts`, `services/api.ts`, `utils/globoid.ts`
+### Autenticação — `src/features/auth`, `src/lib/http`
 
-- **Login:** WebView com o login da Globo; os tokens (`access`, `refresh`, `id`) são lidos do `localStorage` da página e gravados em `@access_token`.
-- **Requisições:** toda requisição envia `Bearer access_token`, `X-GLB-App: cartola_web` e `X-GLB-Auth: oidc`, como o site.
-- **Erro 401:** um único refresh é compartilhado por todas as requisições pendentes, e cada uma é repetida **uma vez**.
-- **Refresh:** `POST {GLOBOID_BASE_URL}/v2/refresh-token` com `{ client_id, globo_id, tokens: [...] }`; os tokens novos vêm em `results[].tokens`. O `globo_id` vem dos claims do JWT.
-- **Logout automático** quando o refresh é impossível ou recusado (4xx). Erros de rede e 5xx **não** deslogam.
-- **`optionalAuth: true`** marca rotas em que o 401 não significa sessão expirada (recursos PRO).
+- **Login próprio** na API do Fantasy BR (`/v1/app/auth`): e-mail e senha, Apple (iOS) ou Google. Se a conta tem 2FA, o login pede o código de 6 dígitos (`/login/code`).
+- **Cadastro:** e-mail, nome, nome do time no Fantasy, nascimento (18+), time do coração (lista da API em `GET /v1/clubs/favorites`: primeiro os clubes da Série A da temporada, depois os outros clubes brasileiros, com busca sem acento) e aceite dos termos; CPF, celular, estado e cidade (listas do IBGE em `src/features/auth/data/brazil.json`) são opcionais. O time é criado junto com a conta quando há temporada ativa, e o @apelido é sugerido a partir do nome do time. Não há senha no cadastro: a senha inicial é a data de nascimento só com números (DDMMAAAA) e o primeiro acesso exige criar uma senha nova. No Apple ou Google sem conta, o app abre o cadastro já preenchido com o que o provedor mandou; ao concluir, volta para o login. O nome e o e-mail da Apple (que só vêm na primeira autorização) ficam guardados no SecureStore até o cadastro terminar.
+- **Telas de entrada:** ficam na rota `/auth`, fora das abas. As abas que exigem login redirecionam para lá (`SignInRequired`).
+- **Tokens:** `accessToken` (1h) e `refreshToken` (30 dias) no SecureStore (`localStorage` no web).
+- **Erro 401:** um único refresh (`/v1/app/auth/refresh`) é compartilhado pelas requisições pendentes, e cada uma é repetida **uma vez**. Refresh recusado encerra a sessão; erro de rede e 5xx não.
+- **Sessão nova a cada refresh:** o token antigo não vale mais. Reusar um token já trocado derruba todas as sessões daquela família.
+
+### Tutorial do primeiro acesso — `src/features/onboarding`
+
+- **Quando abre:** uma vez por conta, logo depois da splash, quando o usuário está logado (`AppTour` no `app/_layout.tsx`). As contas que já viram ficam em `@onboarding-tour` (AsyncStorage).
+- **Roteiro** (`steps.ts`): Início → Time → Mercado → Rodada (Jogadores, Partidas, Tabela, Calendário) → Ligas → Perfil. Cada passo navega até a tela e mostra um cartão com Voltar, Próximo e Pular.
+- **Aba da Rodada:** fica em `store/useRoundTabStore.ts` para o tutorial poder trocá-la.
+- **Rever:** Perfil → "Rever o tutorial".
+- **Ao criar ou renomear uma aba**, atualize o roteiro.
 
 ### Notificações — `hooks/useMarketCloseReminders.ts`
 

@@ -1,20 +1,14 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useCallback, useContext, useMemo, useState } from 'react';
-import {
-  FlatList,
-  ListRenderItemInfo,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { FixtureTicker } from '@/components/contexts/matches/FixtureTicker';
 import { MatchCard } from '@/components/contexts/matches/MatchCard';
 import { Standings } from '@/components/contexts/matches/Standings';
 import { PlayerCard } from '@/components/contexts/players/PlayerCard/PlayerCard';
-import { ScoringGuideLink } from '@/components/contexts/scoring/ScoringGuideLink';
 import { onGetPlayersPlayed } from '@/components/contexts/players/_players.helper';
 import { MarketStatusCard } from '@/components/contexts/utils/MarketStatusCard';
 import { ErrorScreen } from '@/components/structure/ErrorScreen';
@@ -23,8 +17,9 @@ import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContai
 import { AppText } from '@/components/ui/AppText';
 import { SearchField } from '@/components/ui/SearchField';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import useRoundTabStore from '@/store/useRoundTabStore';
 import { StateView } from '@/components/ui/StateView';
-import { AuthContext } from '@/contexts/Auth.context';
+import { useAuth } from '@/src/features/auth';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
@@ -39,8 +34,6 @@ import { useGetMarket } from '@/queries/market.query';
 import { useGetMatchs } from '@/queries/matches.query';
 import { normalizeQuery } from '@/utils/format';
 
-type ActiveTab = 'jogadores' | 'partidas' | 'tabela' | 'calendario';
-
 export interface ScorePlayersProps extends Player {
   valorization?: number;
 }
@@ -52,8 +45,9 @@ const keyExtractorMatch = (item: Match) => String(item.partida_id);
 export default function RodadaScreen() {
   const { colors, spacing, radius, minTouch } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
-  const { isAutheticated } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('jogadores');
+  const { isAuthenticated: isAutheticated } = useAuth();
+  const activeTab = useRoundTabStore((state) => state.tab);
+  const setActiveTab = useRoundTabStore((state) => state.setTab);
   const [searchQuery, setSearchQuery] = useState('');
 
   const {
@@ -171,12 +165,33 @@ export default function RodadaScreen() {
           onChange={setActiveTab}
         />
         {isPlayers && players?.length ? (
-          <SearchField
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Buscar jogador"
-            accessibilityLabel="Buscar jogador pontuado pelo nome"
-          />
+          <View style={styles.searchRow}>
+            <View style={styles.searchField}>
+              <SearchField
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Buscar jogador"
+                accessibilityLabel="Buscar jogador pontuado pelo nome"
+              />
+            </View>
+            <Pressable
+              onPress={() => router.push('/pontuacao')}
+              accessibilityRole="button"
+              accessibilityLabel="Como funciona a pontuação"
+              accessibilityHint="Abre a explicação dos pontos de cada lance"
+              style={({ pressed }) => [
+                styles.guideButton,
+                {
+                  width: minTouch,
+                  height: minTouch,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.surfaceAlt,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}>
+              <Feather name="help-circle" size={20} color={colors.textMuted} />
+            </Pressable>
+          </View>
         ) : null}
       </View>
 
@@ -205,7 +220,6 @@ export default function RodadaScreen() {
           ListHeaderComponent={
             filteredPlayers?.length ? (
               <View style={{ gap: spacing.xs, marginBottom: spacing.xs }}>
-                <ScoringGuideLink />
                 <AppText variant="label" weight="bold" color="textMuted">
                   {isMarketClose ? 'PARCIAIS AO VIVO' : 'PONTUAÇÃO DA ÚLTIMA RODADA'}
                 </AppText>
@@ -288,6 +302,9 @@ export default function RodadaScreen() {
 }
 
 const styles = StyleSheet.create({
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchField: { flex: 1 },
+  guideButton: { alignItems: 'center', justifyContent: 'center' },
   hint: {
     flexDirection: 'row',
     alignItems: 'center',

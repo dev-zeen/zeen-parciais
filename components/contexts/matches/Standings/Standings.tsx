@@ -14,18 +14,13 @@ import { getClubShield } from '@/constants/ClubShields';
 import { useTokens } from '@/hooks/useTokens';
 import { IClub } from '@/models/Club';
 import { Matches } from '@/models/Matches';
-import { useGetGeStandings } from '@/queries/geStandings.query';
 import { useGetMatchesByRounds } from '@/queries/matches.query';
 import { clubName } from '@/utils/clubName';
-import {
-  Form,
-  StandingRow,
-  ZONES,
-  Zone,
-  buildStandings,
-  hasLiveScores,
-  zoneOf,
-} from '@/utils/standings';
+import useMarketStatus from '@/hooks/useMarketStatus';
+import { useStandingZones } from '@/hooks/useStandingZones';
+import type { StandingTone } from '@/src/features/game';
+import { Form, StandingRow, buildStandings, hasLiveScores } from '@/utils/standings';
+import { zoneLabel } from '@/utils/standingZones';
 
 const POSITION_COLUMN = 22;
 const STAT_COLUMN = 28;
@@ -36,58 +31,57 @@ const keyExtractor = (item: StandingRow) => String(item.clubId);
 type StandingsProps = {
   /** Partidas da rodada atual: dão a posição oficial e os últimos jogos */
   current?: Matches;
-  /** Mercado fechado (rodada em andamento): a tabela do ge atualiza a cada 30 s */
   isMarketClose?: boolean;
   contentContainerStyle?: object;
 };
 
 /**
- * Classificação do Brasileirão. A fonte principal é a tabela do ge: ao vivo, com as
- * faixas (vagas) da temporada. Se o ge falhar ou mudar o formato, a tabela sai da
- * soma dos placares das partidas do Cartola, com as faixas fixas de ZONES.
- * Os ids de clube do ge são os mesmos do Cartola (nomes e escudos vêm do Cartola).
+ * Classificação do campeonato ativo, somada a partir dos placares das partidas de cada rodada.
+ * As faixas e a legenda vêm das regras da classificação no provedor (GET /v1/standings/zones).
  */
-export function Standings({ current, isMarketClose, contentContainerStyle }: StandingsProps) {
+export function Standings({ current, contentContainerStyle }: StandingsProps) {
   const { colors, spacing, radius } = useTokens();
 
-  const ge = useGetGeStandings(isMarketClose);
-  // Só busca as rodadas do Cartola quando o ge falhou
-  const fallback = ge.isError && !ge.data;
-
   const rounds = useMemo(() => {
-    if (!fallback) return [];
     const last = (current?.rodada ?? 1) - 1;
     return Array.from({ length: Math.max(last, 0) }, (_, i) => i + 1);
-  }, [current?.rodada, fallback]);
+  }, [current?.rodada]);
 
-  const cartola = useGetMatchesByRounds(rounds);
-  const { data } = cartola;
+  const previous = useGetMatchesByRounds(rounds);
+  const { data } = previous;
 
   const { rows, clubs } = useMemo(() => {
     const merged: IClub = Object.assign({}, ...data.map((round) => round.clubes), current?.clubes);
-    return { rows: ge.data?.rows ?? buildStandings(data, current), clubs: merged };
-  }, [ge.data, data, current]);
+    return { rows: buildStandings(data, current), clubs: merged };
+  }, [data, current]);
 
-  const fromGe = !!ge.data;
-  const isLoading = fromGe ? false : ge.isLoading || cartola.isLoading;
-  const isError = fromGe ? false : fallback && cartola.isError;
-  const refetch = () => (fromGe || !fallback ? ge.refetch() : cartola.refetch());
+  const isLoading = previous.isLoading;
+  const isError = previous.isError;
+  const refetch = () => previous.refetch();
 
-  const zoneColor: Record<Zone, string> = {
-    libertadores: colors.positiveFill,
-    'pre-libertadores': colors.info,
-    'possivel-libertadores': colors.info,
-    'sul-americana': colors.warningFill,
-    rebaixamento: colors.negativeFill,
+  const { marketStatus } = useMarketStatus();
+  const championship = marketStatus?.campeonato ?? 'Campeonato';
+  const seasonKey = marketStatus
+    ? `${marketStatus.campeonato ?? ''}|${marketStatus.temporada}`
+    : undefined;
+  const { data: zoneData } = useStandingZones(seasonKey);
+  const toneColor: Record<StandingTone, string> = {
+    positive: colors.positiveFill,
+    info: colors.info,
+    accent: colors.accentFill,
+    warning: colors.warningFill,
+    negative: colors.negativeFill,
+    neutral: colors.textMuted,
   };
-  // Vaga que ainda depende de outros resultados: mesma cor, mais apagada
-  const zoneOpacity = (zone?: Zone) => (zone === 'possivel-libertadores' ? 0.4 : 1);
-  const legend = ge.data
-    ? ge.data.zones
-    : [
-        ...ZONES.map(({ zone, label }) => ({ zone: zone as Zone, label })),
-        { zone: 'rebaixamento' as Zone, label: 'Rebaixamento' },
-      ];
+  const zoneByPosition = useMemo(
+    () => new Map((zoneData?.zones ?? []).map((zone) => [zone.position, zone.tone])),
+    [zoneData]
+  );
+  const legend = (zoneData?.legend ?? []).map((item) => ({
+    code: item.code,
+    label: zoneLabel(item.code, item.name),
+    color: toneColor[item.tone],
+  }));
   const formColor: Record<Form, string> = {
     v: colors.positiveFill,
     e: colors.textMuted,
@@ -97,7 +91,7 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
 
   const renderItem = ({ item }: ListRenderItemInfo<StandingRow>) => {
     const club = clubs[item.clubId];
-    const zone = fromGe ? item.zone : zoneOf(item.position, rows.length);
+    const tone = zoneByPosition.get(item.position);
     const name = club ? clubName(club) : (item.name ?? '?');
     return (
       <View
@@ -119,8 +113,7 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
           style={[
             styles.zone,
             {
-              backgroundColor: zone ? zoneColor[zone] : 'transparent',
-              opacity: zoneOpacity(zone),
+              backgroundColor: tone ? toneColor[tone] : 'transparent',
             },
           ]}
         />
@@ -129,10 +122,7 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
         </AppText>
         <View style={[styles.club, { gap: spacing.xxs }]}>
           {club?.escudos?.['30x30'] ? (
-            <Image
-              source={getClubShield(club.abreviacao, club.escudos['30x30'])}
-              style={styles.shield}
-            />
+            <Image source={getClubShield(club.escudos['30x30'])} style={styles.shield} />
           ) : null}
           <AppText variant="label" weight="medium" numberOfLines={1} style={styles.flex}>
             {name}
@@ -164,15 +154,11 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
   const header = (
     <View style={{ gap: spacing.xs, marginBottom: spacing.xs }}>
       <AppText variant="label" color="textMuted">
-        {fromGe
-          ? isMarketClose
-            ? `Brasileirão ao vivo, rodada ${ge.data?.round ?? current?.rodada}. Fonte: ge.`
-            : 'Brasileirão. Fonte: ge.'
-          : hasLiveScores(current)
-            ? `Brasileirão com os placares ao vivo da rodada ${current?.rodada}.`
-            : rounds.length
-              ? `Brasileirão até a rodada ${rounds.length}.`
-              : 'O campeonato ainda não começou.'}
+        {hasLiveScores(current)
+          ? `${championship} com os placares ao vivo da rodada ${current?.rodada}.`
+          : rounds.length
+            ? `${championship} até a rodada ${rounds.length}.`
+            : 'O campeonato ainda não começou.'}
       </AppText>
       <View style={[styles.row, { gap: spacing.xxs, paddingRight: spacing.sm }]}>
         <View style={styles.zone} />
@@ -212,11 +198,9 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
 
   const footer = (
     <View style={[styles.legend, { gap: spacing.sm, marginTop: spacing.sm }]}>
-      {legend.map(({ zone, label }) => (
-        <View key={zone} style={[styles.row, { gap: 4 }]}>
-          <View
-            style={[styles.dot, { backgroundColor: zoneColor[zone], opacity: zoneOpacity(zone) }]}
-          />
+      {legend.map(({ code, label, color }) => (
+        <View key={code} style={[styles.row, { gap: 4 }]}>
+          <View style={[styles.dot, { backgroundColor: color }]} />
           <AppText variant="caption" color="textMuted">
             {label}
           </AppText>
@@ -255,7 +239,7 @@ export function Standings({ current, isMarketClose, contentContainerStyle }: Sta
         />
       }
       ListHeaderComponent={header}
-      ListFooterComponent={rows.length && !isLoading ? footer : undefined}
+      ListFooterComponent={rows.length && !isLoading && legend.length ? footer : undefined}
       ListEmptyComponent={
         isLoading ? (
           <AppText variant="body" color="textMuted" align="center">

@@ -1,14 +1,13 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useContext } from 'react';
 
 import { Text, View } from '@/components/Themed';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
-import { AuthContext } from '@/contexts/Auth.context';
+import { useAuth } from '@/src/features/auth';
 
 export default () => {
   const { id } = useLocalSearchParams();
 
-  const { isAutheticated } = useContext(AuthContext);
+  const { isAuthenticated: isAutheticated } = useAuth();
 
   if (!isAutheticated) return <Redirect href="/(tabs)/leagues" />;
 

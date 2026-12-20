@@ -46,7 +46,7 @@ describe('buildLineupProjection', () => {
       1,
       insightFor({ 1: { minToValorize: 5 }, 2: { minToValorize: 5 } })
     );
-    expect(result.projected).toBe(6 * 1.5 + 4);
+    expect(result.projected).toBe(6 * 2 + 4);
     expect(result.filled).toBe(2);
     expect(result.withMinimum).toBe(2);
     expect(result.likelyToValorize).toBe(1);

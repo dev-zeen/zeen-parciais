@@ -1,5 +1,5 @@
 /**
- * Classificação do campeonato montada a partir das partidas do Cartola.
+ * Classificação do campeonato montada a partir das partidas da nossa API.
  * A API não tem tabela pronta: somamos os placares das rodadas já jogadas e
  * ordenamos pela posição oficial que vem nas partidas da rodada atual. Funções puras.
  */
@@ -21,43 +21,9 @@ export type StandingRow = {
   goalDiff: number;
   /** Últimos 5 jogos, como a API devolve */
   form: Form[];
-  /** Faixa informada pela fonte (ge); sem ela, vale `zoneOf(position)` */
-  zone?: Zone;
-  /** Nome do clube na fonte, para quando o Cartola não traz o clube */
+  /** Nome do clube na fonte, para quando a rodada não traz o clube */
   name?: string;
 };
-
-export type Zone =
-  | 'libertadores'
-  | 'pre-libertadores'
-  | 'possivel-libertadores'
-  | 'sul-americana'
-  | 'rebaixamento';
-
-/**
- * Faixas da tabela do Brasileirão 2026 (vagas para 2027), num lugar só.
- * As vagas mudam com os títulos da Copa do Brasil e da Libertadores e com
- * rebaixamentos: ajuste aqui quando a situação mudar.
- * Situação em 03/12/2026: G7 (Palmeiras campeão da Libertadores); o 8º vira
- * vaga se o Grêmio, finalista da Copa do Brasil, for rebaixado.
- * `until`: última posição da faixa; as faixas vêm em ordem.
- */
-export const ZONES: { zone: Exclude<Zone, 'rebaixamento'>; until: number; label: string }[] = [
-  { zone: 'libertadores', until: 5, label: 'Libertadores' },
-  { zone: 'pre-libertadores', until: 7, label: 'Pré-Libertadores' },
-  { zone: 'possivel-libertadores', until: 8, label: 'Pode virar Libertadores' },
-  { zone: 'sul-americana', until: 13, label: 'Sul-Americana' },
-];
-
-/** Últimas posições, que caem para a Série B */
-export const RELEGATED = 4;
-
-/** Faixa da posição numa liga de `total` clubes (20 no Brasileirão). */
-export function zoneOf(position: number, total = 20): Zone | undefined {
-  if (position <= 0) return undefined;
-  if (position > total - RELEGATED) return 'rebaixamento';
-  return ZONES.find((item) => position <= item.until)?.zone;
-}
 
 const score = (value: unknown): number | undefined => {
   if (value === null || value === undefined || value === '') return undefined;

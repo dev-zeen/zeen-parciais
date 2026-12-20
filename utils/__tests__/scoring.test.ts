@@ -25,9 +25,9 @@ describe('sumScoutPoints', () => {
 });
 
 describe('captainPoints', () => {
-  it('multiplica por 1,5, inclusive pontos negativos', () => {
-    expect(captainPoints(10)).toBe(15);
-    expect(captainPoints(-3)).toBe(-4.5);
+  it('dobra os pontos, inclusive os negativos', () => {
+    expect(captainPoints(10)).toBe(20);
+    expect(captainPoints(-3)).toBe(-6);
   });
 });
 

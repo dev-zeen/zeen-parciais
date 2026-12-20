@@ -14,6 +14,8 @@ export type Palette = {
   /** Chips, campos e áreas rebaixadas */
   surfaceAlt: string;
   border: string;
+  /** Contorno de botões e campos, visível sobre o fundo (3:1) */
+  outline: string;
   text: string;
   textMuted: string;
   /** Laranja da marca, usado como preenchimento */
@@ -46,10 +48,18 @@ export type Palette = {
   warningFill: string;
   onWarningFill: string;
   warningContainer: string;
+  /** Card de destaque da marca (topo do login) */
+  hero: string;
+  onHero: string;
+  heroAccent: string;
+  heroChip: string;
+  onHeroMuted: string;
   /** Botão desabilitado */
   disabledFill: string;
   onDisabledFill: string;
   overlay: string;
+  /** Escurecimento leve: deixa a tela de trás legível (tutorial). */
+  scrim: string;
 };
 
 export const palette: Record<ThemeName, Palette> = {
@@ -58,6 +68,7 @@ export const palette: Record<ThemeName, Palette> = {
     surface: '#FFFFFF',
     surfaceAlt: '#ECEEF1',
     border: '#E5E7EB',
+    outline: '#7B828E',
     text: '#111111',
     textMuted: '#565E6A',
     brand: '#FF8A00',
@@ -83,15 +94,23 @@ export const palette: Record<ThemeName, Palette> = {
     warningFill: '#FBBF24',
     onWarningFill: '#2B1D00',
     warningContainer: '#FFEDC7',
+    // Tema claro: destaque suave (pêssego claro com texto escuro), sem bloco escuro.
+    hero: '#FFF3E4',
+    onHero: '#2A1700',
+    heroAccent: '#A04E00',
+    heroChip: '#FFE2C2',
+    onHeroMuted: '#7A4A16',
     disabledFill: '#D7DAE0',
     onDisabledFill: '#565E6A',
     overlay: 'rgba(0, 0, 0, 0.5)',
+    scrim: 'rgba(0, 0, 0, 0.22)',
   },
   dark: {
     bg: '#0D1117',
     surface: '#161B22',
     surfaceAlt: '#21262D',
     border: '#30363D',
+    outline: '#6E7681',
     text: '#F5F5F5',
     textMuted: '#9CA3AF',
     brand: '#FF8A00',
@@ -116,9 +135,15 @@ export const palette: Record<ThemeName, Palette> = {
     warningFill: '#FBBF24',
     onWarningFill: '#2B1D00',
     warningContainer: '#453200',
+    hero: '#4A2B00',
+    onHero: '#FFFFFF',
+    heroAccent: '#FFA940',
+    heroChip: '#5C3600',
+    onHeroMuted: '#F2D3AE',
     disabledFill: '#30363D',
     onDisabledFill: '#9CA3AF',
     overlay: 'rgba(0, 0, 0, 0.6)',
+    scrim: 'rgba(0, 0, 0, 0.35)',
   },
 };
 
@@ -129,6 +154,8 @@ export const field = {
   chipBorder: '#D7DAE0',
   slotBg: 'rgba(255, 255, 255, 0.92)',
   slotBorder: '#FFFFFF',
+  slotRing: '#C8D5CC',
+  slotIcon: '#8FA597',
 } as const;
 
 export const spacing = {
@@ -209,4 +236,16 @@ export const contrastPairs: [keyof Palette, keyof Palette, number][] = [
   ['onWarningFill', 'warningFill', 4.5],
   ['warning', 'warningContainer', 4.5],
   ['onDisabledFill', 'disabledFill', 3],
+  ['outline', 'bg', 3],
+  ['outline', 'surface', 3],
+  ['outline', 'surfaceAlt', 3],
+  ['surface', 'heroAccent', 3],
+  ['onHero', 'hero', 4.5],
+  ['heroAccent', 'hero', 4.5],
+
+  ['onHero', 'heroChip', 4.5],
+  ['onHeroMuted', 'hero', 4.5],
+  ['positive', 'hero', 3],
+  ['negative', 'hero', 3],
+  ['heroAccent', 'heroChip', 3],
 ];

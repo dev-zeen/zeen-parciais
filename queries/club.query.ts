@@ -2,27 +2,20 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { AxiosError } from 'axios';
 
 import {
-  CARTOLETAS_DONATION,
   GET_CLUB_BY_ID,
   GET_CLUB_BY_ID_AND_ROUND,
   GET_CLUB_HISTORY,
-  GET_LINEUP_HISTORY,
-  GET_RANKING_LEVELS,
   GET_MATCH_SUBSTITUTIONS,
   GET_MATCH_SUBSTITUTIONS_BY_ROUND,
   GET_MY_CLUB,
-  SAVE_TEAM,
-} from '@/constants/Endpoits';
+} from '@/constants/QueryKeys';
 import {
-  CartoletasDonationStatus,
   FullClubInfo,
-  LineupHistoryEntry,
-  RankingLevel,
   Substitutions,
   TeamHistoryRound,
 } from '@/models/Club';
 import { SCORED_PLAYERS_REFETCH_MS } from '@/queries/stats.query';
-import api from '@/services/api';
+import { fetchClub, fetchMyClub, fetchMyHistory, fetchSubstitutions, isTeamMissing, saveMyLineup } from '@/src/features/team';
 import { SaveTeamPayload } from '@/utils/team';
 
 interface SubstitutionsParams {
@@ -36,8 +29,9 @@ interface SubstitutionsParams {
 export const useGetMyClub = (allowRequest?: boolean) =>
   useQuery<FullClubInfo>({
     queryKey: [GET_MY_CLUB],
-    queryFn: () => api.get<FullClubInfo>(GET_MY_CLUB).then((r) => r.data),
+    queryFn: fetchMyClub,
     enabled: !!allowRequest,
+    retry: (count, error) => !isTeamMissing(error) && count < 2,
     select: (data) => {
       // Se não tem atletas (time não escalado), retorna dados com arrays vazios
       if (!data?.atletas) {
@@ -71,7 +65,7 @@ export const useGetClub = (id?: number | string, round?: number) => {
 
   return useQuery<FullClubInfo>({
     queryKey: [resolvedUrl],
-    queryFn: () => api.get<FullClubInfo>(resolvedUrl).then((r) => r.data),
+    queryFn: () => fetchClub(id as number | string, round),
     enabled: !!id,
     select: (data) => {
       // Se não tem atletas (time não escalado), retorna dados como vieram
@@ -98,7 +92,7 @@ export const useGetClub = (id?: number | string, round?: number) => {
 export const useGetHistoricMyClub = (allowRequest: boolean) =>
   useQuery<TeamHistoryRound[]>({
     queryKey: [GET_CLUB_HISTORY],
-    queryFn: () => api.get<TeamHistoryRound[]>(GET_CLUB_HISTORY).then((r) => r.data),
+    queryFn: fetchMyHistory,
     enabled: !!allowRequest,
   });
 
@@ -112,7 +106,7 @@ export const useGetMatchSubstitutions = ({ id, round, live }: SubstitutionsParam
 
   return useQuery<Substitutions[]>({
     queryKey: [resolvedUrl],
-    queryFn: () => api.get<Substitutions[]>(resolvedUrl).then((r) => r.data),
+    queryFn: () => fetchSubstitutions(id as number | string, round),
     enabled: round ? !!id && !!round : !!id,
     refetchInterval: live ? SCORED_PLAYERS_REFETCH_MS : false,
   });
@@ -129,7 +123,7 @@ export const useGetTeamsSubstitutions = (ids: number[], live: boolean) =>
       const url = GET_MATCH_SUBSTITUTIONS.replace(':clubId', String(id));
       return {
         queryKey: [url],
-        queryFn: () => api.get<Substitutions[]>(url).then((r) => r.data),
+        queryFn: () => fetchSubstitutions(id),
         enabled: live && !!id,
         staleTime: SCORED_PLAYERS_REFETCH_MS,
         refetchInterval: live ? SCORED_PLAYERS_REFETCH_MS : (false as const),
@@ -155,7 +149,7 @@ export const useSaveTeam = (callbacks?: SaveTeamCallbacks) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: SaveTeamPayload) => api.post(SAVE_TEAM, data),
+    mutationFn: (data: SaveTeamPayload) => saveMyLineup(data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [GET_MY_CLUB],
@@ -167,46 +161,3 @@ export const useSaveTeam = (callbacks?: SaveTeamCallbacks) => {
     },
   });
 };
-
-/** Status da doação de cartoletas (uma por temporada). */
-export const useGetCartoletasDonation = (enabled: boolean) =>
-  useQuery<CartoletasDonationStatus>({
-    queryKey: [CARTOLETAS_DONATION],
-    queryFn: () => api.get<CartoletasDonationStatus>(CARTOLETAS_DONATION).then((r) => r.data),
-    enabled,
-  });
-
-/** Recebe a doação: o patrimônio volta a C$ 100. */
-export const useReceiveCartoletasDonation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation<unknown, AxiosError<{ mensagem?: string }>>({
-    mutationFn: () => api.post(CARTOLETAS_DONATION),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [GET_MY_CLUB] });
-      queryClient.invalidateQueries({ queryKey: [CARTOLETAS_DONATION] });
-    },
-  });
-};
-
-/** Cada salvamento do time na rodada, do mais recente ao mais antigo. */
-export const useGetLineupHistory = (round: number | undefined, enabled: boolean) => {
-  const url = GET_LINEUP_HISTORY.replace(':round', String(round));
-  return useQuery<LineupHistoryEntry[]>({
-    queryKey: [url],
-    queryFn: () =>
-      api.get<LineupHistoryEntry[] | null>(url).then((r) => (Array.isArray(r.data) ? r.data : [])),
-    enabled: enabled && !!round,
-  });
-};
-
-/** Níveis do cartoleiro; tabela fixa da temporada. */
-export const useGetRankingLevels = () =>
-  useQuery<RankingLevel[]>({
-    queryKey: [GET_RANKING_LEVELS],
-    queryFn: () =>
-      api
-        .get<RankingLevel[] | null>(GET_RANKING_LEVELS)
-        .then((r) => (Array.isArray(r.data) ? r.data : [])),
-    staleTime: Infinity,
-  });

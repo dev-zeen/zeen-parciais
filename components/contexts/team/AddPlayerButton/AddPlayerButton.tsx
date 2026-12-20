@@ -1,5 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import {
   PLAYER_AVATAR_SIZE,
@@ -41,7 +43,9 @@ export function AddPlayerButton({
       disabled={isViewOnly}
       onPress={() => onPurchasePlayerOnMarket(positionLineup)}
       accessibilityRole="button"
-      accessibilityLabel={isViewOnly ? `Vaga de ${positionName} vazia` : `Adicionar ${positionName}`}
+      accessibilityLabel={
+        isViewOnly ? `Vaga de ${positionName} vazia` : `Adicionar ${positionName}`
+      }
       accessibilityHint={isViewOnly ? undefined : 'Abre o mercado nesta posição'}
       style={({ pressed }) => [
         styles.slot,
@@ -50,12 +54,13 @@ export function AddPlayerButton({
       {/* Reserva o espaço da etiqueta do jogador para as vagas alinharem com os avatares */}
       <View style={{ height: PLAYER_LABEL_HEIGHT }} />
 
-      <View
-        style={[
-          styles.circle,
-          { backgroundColor: field.slotBg, borderColor: field.chipText },
-        ]}>
-        {isViewOnly ? null : <Feather name="plus" size={20} color={field.chipText} />}
+      <View style={[styles.circle, { backgroundColor: field.slotBg, borderColor: field.slotRing }]}>
+        <Feather
+          name="plus"
+          size={18}
+          color={field.slotIcon}
+          style={isViewOnly ? { opacity: 0.6 } : undefined}
+        />
       </View>
 
       <View style={[styles.name, { backgroundColor: field.chipBg }]}>
@@ -82,8 +87,7 @@ const styles = StyleSheet.create({
     width: PLAYER_AVATAR_SIZE,
     height: PLAYER_AVATAR_SIZE,
     borderRadius: PLAYER_AVATAR_SIZE / 2,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

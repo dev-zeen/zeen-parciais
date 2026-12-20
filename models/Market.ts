@@ -18,6 +18,7 @@ export interface MarketStatus {
   max_atletas_favoritos_pro: number;
   game_over: boolean;
   temporada: number;
+  campeonato?: string;
   reativar: boolean;
   exibe_sorteio_pro: boolean;
   fechamento: {

@@ -1,5 +1,7 @@
 import { Feather } from '@expo/vector-icons';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Pressable } from '@/components/ui/Pressable';
 
 import { PlayersToSell } from '@/components/contexts/team/_team.helpers';
 import { AppText } from '@/components/ui/AppText';
@@ -110,7 +112,7 @@ export const FormationChangeModal = ({
                     }}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isSelected }}
-                    accessibilityLabel={`Remover ${player.apelido}, C$ ${numberToString(player.preco_num)}`}
+                    accessibilityLabel={`Remover ${player.apelido}, Z$ ${numberToString(player.preco_num)}`}
                     android_ripple={{ color: colors.border, foreground: true }}
                     style={({ pressed }) => [
                       styles.row,
@@ -135,7 +137,7 @@ export const FormationChangeModal = ({
                         {player.apelido}
                       </AppText>
                       <AppText variant="label" color="textMuted">
-                        C$ {numberToString(player.preco_num)}
+                        Z$ {numberToString(player.preco_num)}
                       </AppText>
                     </View>
                     <View

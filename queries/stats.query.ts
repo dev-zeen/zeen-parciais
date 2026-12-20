@@ -1,9 +1,9 @@
 import { QueryFunctionContext, useQuery } from '@tanstack/react-query';
 
-import { GET_SCORED_PLAYERS, MATCHES_ACTUAL_ROUND } from '@/constants/Endpoits';
+import { GET_SCORED_PLAYERS, MATCHES_ACTUAL_ROUND } from '@/constants/QueryKeys';
 import { CURRENT_STATS } from '@/constants/Keys';
 import { Player, PlayerStats } from '@/models/Stats';
-import api from '@/services/api';
+import { fetchScoredPlayers as fetchFantasyScoredPlayers } from '@/src/features/game';
 import { onSaveStorage } from '@/utils/asyncStorage';
 
 // Filtra e grava uma vez por resposta. No `select` (inline, um por observer) isso
@@ -11,7 +11,7 @@ import { onSaveStorage } from '@/utils/asyncStorage';
 // A cada parcial nova, busca também as partidas da rodada (placar e tabela ao vivo),
 // no mesmo ciclo da barra de atualização. Só refaz as consultas em uso na tela.
 const fetchScoredPlayers = async ({ client }: QueryFunctionContext): Promise<PlayerStats> => {
-  const { data } = await api.get<PlayerStats>(GET_SCORED_PLAYERS);
+  const data = await fetchFantasyScoredPlayers();
   client
     .invalidateQueries({ queryKey: [MATCHES_ACTUAL_ROUND] }, { cancelRefetch: false })
     .catch(() => {});

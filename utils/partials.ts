@@ -1,5 +1,6 @@
 import { FullClubInfo, Substitutions } from '@/models/Club';
 import { FullPlayer, Player, PlayerStats } from '@/models/Stats';
+import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 type ClubsWithRoundPartial = {
   club: string;
@@ -53,7 +54,7 @@ export function onCalculatePartialScore(
 
   const captain = playerStats[captainId];
   const captainPoints = captain?.pontuacao || 0;
-  const totalPoints = points + captainPoints * 0.5;
+  const totalPoints = points + captainPoints * (CAPTAIN_MULTIPLIER - 1);
 
   return totalPoints;
 }
@@ -70,23 +71,21 @@ export function onGetPlayersHaveAlreadyPlayed(players: FullPlayer[], stats: Play
 }
 
 /**
- * Capitão efetivo da rodada. No Cartola, quem entra no lugar do capitão (reserva comum ou
- * reserva de luxo) herda a braçadeira e o multiplicador. A API mantém o capitao_id original
- * e informa a troca só em /time/substituicoes, então o app resolve aqui.
+ * Capitão efetivo da rodada no Fantasy BR. Se o capitão não entra em campo (o reserva
+ * entrou no lugar dele), a braçadeira e o ×2 passam para o vice, desde que o vice tenha
+ * jogado. Sem vice, ou com o vice também substituído, ninguém dobra.
  */
 export function onGetEffectiveCaptain(
   captainId: number | null | undefined,
-  replaces?: Substitutions[]
+  replaces?: Substitutions[],
+  viceCaptainId?: number | null
 ): number {
-  let captain = captainId ?? 0;
+  const captain = captainId ?? 0;
   if (!captain || !replaces?.length) return captain;
-  // Encadeia por segurança, mas cada jogador sai no máximo uma vez.
-  for (let i = 0; i < replaces.length; i += 1) {
-    const replace = replaces.find((item) => item.saiu?.atleta_id === captain);
-    if (!replace?.entrou?.atleta_id || replace.entrou.atleta_id === captain) break;
-    captain = replace.entrou.atleta_id;
-  }
-  return captain;
+  const left = (id: number) => replaces.some((item) => item.saiu?.atleta_id === id);
+  if (!left(captain)) return captain;
+  const vice = viceCaptainId ?? 0;
+  return vice && !left(vice) ? vice : 0;
 }
 
 /**
@@ -96,14 +95,15 @@ export function onGetEffectiveCaptain(
 export function onApplySubstitutionsToIds(
   athletes: number[],
   captainId: number | null | undefined,
-  replaces?: Substitutions[]
+  replaces?: Substitutions[],
+  viceCaptainId?: number | null
 ): { athletes: number[]; captain: number } {
   const swap = new Map(
     (replaces ?? []).map((item) => [item.saiu?.atleta_id, item.entrou?.atleta_id] as const)
   );
   return {
     athletes: athletes.map((id) => swap.get(id) ?? id),
-    captain: onGetEffectiveCaptain(captainId, replaces),
+    captain: onGetEffectiveCaptain(captainId, replaces, viceCaptainId),
   };
 }
 
