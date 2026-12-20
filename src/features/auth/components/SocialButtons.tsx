@@ -29,7 +29,11 @@ export function SocialButtons({ busy, onPress }: SocialButtonsProps) {
 
   const look = (provider: SocialProvider) =>
     provider === 'apple'
-      ? { background: '#000000', foreground: '#FFFFFF', border: isDark ? colors.outline : '#000000' }
+      ? {
+          background: '#000000',
+          foreground: '#FFFFFF',
+          border: isDark ? colors.outline : '#000000',
+        }
       : { background: colors.surface, foreground: colors.text, border: colors.outline };
 
   return (

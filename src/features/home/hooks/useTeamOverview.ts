@@ -48,5 +48,7 @@ export function useTeamOverview() {
     };
   }, [history]);
 
-  return { myClub, stats, chart, playedRounds: history.length };
+  const rank = myClub?.ranking?.atual.posicao || null;
+
+  return { myClub, stats, rank, chart, playedRounds: history.length };
 }

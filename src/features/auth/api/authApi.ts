@@ -1,4 +1,4 @@
-import { fantasyApi } from '@/src/lib/http';
+import { fantasyApi } from '@/lib/http';
 
 import type {
   AuthSession,
@@ -71,6 +71,16 @@ export const authApi = {
       { email, code, newPassword },
       PUBLIC
     );
+  },
+  async changePassword(currentPassword: string, newPassword: string): Promise<AuthSession> {
+    const { data } = await fantasyApi.put<AuthSession>('/v1/app/me/password', {
+      currentPassword,
+      newPassword,
+    });
+    return data;
+  },
+  async deleteAccount(password: string): Promise<void> {
+    await fantasyApi.delete('/v1/app/me', { data: { password } });
   },
   async sendEmailVerification(): Promise<void> {
     await fantasyApi.post('/v1/app/me/email-verification');

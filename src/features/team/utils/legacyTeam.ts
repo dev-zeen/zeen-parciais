@@ -2,7 +2,7 @@ import { LINEUPS_DEFAULT_OBJECT } from '@/constants/Formations';
 import type { FullClubInfo, MyClubDetails, Substitutions, TeamHistoryRound } from '@/models/Club';
 import type { FullPlayer } from '@/models/Stats';
 import { POSITION_ID, STATUS_ID } from '@/constants/FantasyIds';
-import type { FantasyMarketBoard } from '@/src/features/game';
+import type { FantasyMarketBoard } from '@/features/game';
 import type { SaveTeamPayload } from '@/utils/team';
 
 import type {

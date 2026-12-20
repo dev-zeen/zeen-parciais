@@ -1,4 +1,4 @@
-import { fantasyApi } from '@/src/lib/http';
+import { fantasyApi } from '@/lib/http';
 
 import type {
   FantasyLivePartials,
@@ -7,11 +7,16 @@ import type {
   FantasyMatch,
   FantasyPlayerRound,
   FantasyPlayerScore,
+  FantasyRoundCalendarEntry,
   FantasyStandingZones,
   FantasyValuationPreview,
 } from '../types';
 
 export const gameApi = {
+  async rounds(): Promise<FantasyRoundCalendarEntry[]> {
+    const { data } = await fantasyApi.get<FantasyRoundCalendarEntry[]>('/v1/rounds');
+    return data;
+  },
   async standingZones(): Promise<FantasyStandingZones> {
     const { data } = await fantasyApi.get<FantasyStandingZones>('/v1/standings/zones');
     return data;

@@ -12,6 +12,8 @@ export type LeagueSummary = {
   started: boolean;
   acceptsRequests: boolean;
   createdAt: string;
+  myPosition: number | null;
+  myPoints: number | null;
 };
 
 export type LeagueMember = {

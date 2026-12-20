@@ -12,7 +12,10 @@ import { authErrorMessage } from '../utils/errorMessages';
 import { passwordProblem } from '../utils/password';
 import { PasswordRules } from './PasswordRules';
 
-type NewPasswordFormProps = { challengeId: string; onResult: (result: LoginResult) => Promise<void> | void };
+type NewPasswordFormProps = {
+  challengeId: string;
+  onResult: (result: LoginResult) => Promise<void> | void;
+};
 
 export function NewPasswordForm({ challengeId, onResult }: NewPasswordFormProps) {
   const { spacing } = useTokens();

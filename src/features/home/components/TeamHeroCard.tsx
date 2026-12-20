@@ -13,10 +13,14 @@ type TeamHeroCardProps = {
   name: string;
   subtitle: string;
   stats: OverviewStat[];
+  rank?: number | null;
 };
 
-export function TeamHeroCard({ name, subtitle, stats }: TeamHeroCardProps) {
+export function TeamHeroCard({ name, subtitle, stats, rank }: TeamHeroCardProps) {
   const { colors, radius, spacing } = useTokens();
+  const headline = stats[1];
+  const secondary = [stats[0], stats[2]].filter(Boolean);
+  if (!headline) return null;
 
   return (
     <Pressable
@@ -53,8 +57,47 @@ export function TeamHeroCard({ name, subtitle, stats }: TeamHeroCardProps) {
         <Feather name="chevron-right" size={20} color={colors.onHeroMuted} />
       </View>
 
+      <View style={[styles.row, styles.headline]}>
+        <View
+          accessible
+          accessibilityLabel={`${headline.label}: ${formatPoints(headline.value)} pontos`}>
+          <AppText variant="caption" weight="medium" color="onHeroMuted">
+            {headline.label.toUpperCase()}
+          </AppText>
+          <View style={[styles.row, { gap: spacing.xxs, alignItems: 'baseline' }]}>
+            <AppText variant="display" weight="bold" color="onHero">
+              {formatPoints(headline.value)}
+            </AppText>
+            <AppText variant="label" weight="medium" color="onHeroMuted">
+              pts
+            </AppText>
+          </View>
+        </View>
+        {rank ? (
+          <View
+            style={[
+              styles.rank,
+              {
+                backgroundColor: colors.heroChip,
+                borderRadius: radius.md,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: spacing.xs,
+              },
+            ]}
+            accessible
+            accessibilityLabel={`Posição no ranking geral: ${rank}º`}>
+            <AppText variant="caption" weight="medium" color="onHeroMuted">
+              RANKING
+            </AppText>
+            <AppText variant="title" weight="bold" color="onHero">
+              {rank.toLocaleString('pt-BR')}º
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+
       <View style={[styles.stats, { borderTopColor: colors.heroChip, paddingTop: spacing.sm }]}>
-        {stats.map((stat, index) => (
+        {secondary.map((stat, index) => (
           <View
             key={stat.label}
             accessible
@@ -64,35 +107,32 @@ export function TeamHeroCard({ name, subtitle, stats }: TeamHeroCardProps) {
               index > 0 && {
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderLeftColor: colors.heroChip,
+                paddingLeft: spacing.sm,
               },
-              { paddingHorizontal: spacing.xs },
             ]}>
             <AppText variant="caption" weight="medium" color="onHeroMuted" numberOfLines={1}>
               {stat.label.toUpperCase()}
             </AppText>
-            <AppText
-              variant="title"
-              weight="bold"
-              color="onHero"
-              numberOfLines={1}
-              adjustsFontSizeToFit>
-              {stat.money ? formatMoney(stat.value) : formatPoints(stat.value)}
-            </AppText>
-            {stat.variation !== 0 ? (
-              <View style={styles.variation}>
-                <Feather
-                  name={stat.variation > 0 ? 'trending-up' : 'trending-down'}
-                  size={12}
-                  color={stat.variation > 0 ? colors.positive : colors.negative}
-                />
-                <AppText
-                  variant="caption"
-                  weight="bold"
-                  color={stat.variation > 0 ? colors.positive : colors.negative}>
-                  {formatPoints(Math.abs(stat.variation))}
-                </AppText>
-              </View>
-            ) : null}
+            <View style={[styles.row, { gap: spacing.xs }]}>
+              <AppText variant="body" weight="bold" color="onHero" numberOfLines={1}>
+                {stat.money ? formatMoney(stat.value) : formatPoints(stat.value)}
+              </AppText>
+              {stat.variation !== 0 ? (
+                <View style={styles.variation}>
+                  <Feather
+                    name={stat.variation > 0 ? 'trending-up' : 'trending-down'}
+                    size={12}
+                    color={stat.variation > 0 ? colors.positive : colors.negative}
+                  />
+                  <AppText
+                    variant="caption"
+                    weight="bold"
+                    color={stat.variation > 0 ? colors.positive : colors.negative}>
+                    {formatPoints(Math.abs(stat.variation))}
+                  </AppText>
+                </View>
+              ) : null}
+            </View>
           </View>
         ))}
       </View>
@@ -108,5 +148,7 @@ const styles = StyleSheet.create({
   crest: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   stat: { flex: 1, gap: 2 },
+  headline: { justifyContent: 'space-between', alignItems: 'flex-end' },
+  rank: { alignItems: 'flex-end' },
   variation: { flexDirection: 'row', alignItems: 'center', gap: 2 },
 });

@@ -13,7 +13,15 @@ import { ClubPicker } from './ClubPicker';
 import { SelectField } from './SelectField';
 import { FormSection } from './FormSection';
 
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+function Toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
   const { colors, spacing } = useTokens();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -35,7 +43,9 @@ type ProfileFieldsProps = { form: ProfileForm; emailLocked?: boolean };
 export function ProfileFields({ form, emailLocked = false }: ProfileFieldsProps) {
   const { spacing } = useTokens();
   const { values, setters, errors } = form;
-  const anchor = (field: ProfileField, child: ReactNode) => <View ref={form.anchor(field)}>{child}</View>;
+  const anchor = (field: ProfileField, child: ReactNode) => (
+    <View ref={form.anchor(field)}>{child}</View>
+  );
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -126,10 +136,15 @@ export function ProfileFields({ form, emailLocked = false }: ProfileFieldsProps)
             error={errors.teamName}
           />
         )}
-        {anchor('club', <ClubPicker value={values.clubId} onChange={setters.setClubId} error={errors.club} />)}
+        {anchor(
+          'club',
+          <ClubPicker value={values.clubId} onChange={setters.setClubId} error={errors.club} />
+        )}
       </FormSection>
 
-      <FormSection title="Onde você mora" description="Opcional. Ajuda a montar rankings por região.">
+      <FormSection
+        title="Onde você mora"
+        description="Opcional. Ajuda a montar rankings por região.">
         {anchor(
           'state',
           <SelectField

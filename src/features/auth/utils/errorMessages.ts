@@ -1,4 +1,4 @@
-import { apiErrorCode, isNetworkError } from '@/src/lib/http';
+import { apiErrorCode, isNetworkError } from '@/lib/http';
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
@@ -26,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   code_expired: 'O código expirou. Peça um novo.',
   code_recently_sent: 'Aguarde um pouco antes de pedir outro código.',
   too_many_attempts: 'Muitas tentativas. Peça um novo código.',
+  wrong_password: 'A senha atual não confere.',
   email_already_verified: 'Seu e-mail já está confirmado.',
 };
 

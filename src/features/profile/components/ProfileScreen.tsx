@@ -1,22 +1,19 @@
-import { Feather } from '@expo/vector-icons';
-import { EmailVerificationCard } from '@/src/features/auth';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { EmailVerificationCard } from '@/features/auth';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { appAlert } from '@/components/ui/AppAlert';
 import { AppText } from '@/components/ui/AppText';
-import { Pressable } from '@/components/ui/Pressable';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
-import type { AuthUser } from '@/src/features/auth';
-import { ScoreHistoryCard, useTeamOverview } from '@/src/features/home';
+import type { AuthUser } from '@/features/auth';
+import { ScoreHistoryCard, useTeamOverview } from '@/features/home';
 
 import { useProfileOverview } from '../hooks/useProfileOverview';
 import { AccountCard } from './AccountCard';
-import { RankingCard } from './RankingCard';
+import { SeasonCard } from './SeasonCard';
 import { SettingsList } from './SettingsList';
-import { StatGrid } from './StatGrid';
 
 type ProfileScreenProps = {
   user: AuthUser | null;
@@ -33,7 +30,7 @@ export function ProfileScreen({
   onRefresh,
   onSignOut,
 }: ProfileScreenProps) {
-  const { colors, radius, spacing, minTouch } = useTokens();
+  const { colors, spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
   const { stats, ranking, leagues } = useProfileOverview();
   const { chart, playedRounds } = useTeamOverview();
@@ -65,63 +62,32 @@ export function ProfileScreen({
         </AppText>
 
         {user ? (
-          <AccountCard
-            fullName={user.fullName}
-            handle={user.handle}
-            email={user.email}
-            emailVerified={user.emailVerified}
-            teamName={teamName}
-          />
+          <AccountCard fullName={user.fullName} handle={user.handle} teamName={teamName} />
         ) : null}
 
         <EmailVerificationCard />
 
         <View style={{ gap: spacing.sm }}>
           <SectionHeader title="Temporada" subtitle="Seus números nas rodadas já disputadas" />
-          <StatGrid stats={stats} />
-          {ranking ? (
-            <RankingCard position={ranking.position} variation={ranking.variation} />
+          <SeasonCard stats={stats} ranking={ranking} />
+          {playedRounds > 0 ? (
+            <ScoreHistoryCard
+              points={chart.points}
+              labels={chart.labels}
+              playedRounds={playedRounds}
+            />
           ) : null}
         </View>
 
-        {playedRounds > 0 ? (
-          <ScoreHistoryCard
-            points={chart.points}
-            labels={chart.labels}
-            playedRounds={playedRounds}
+        {user ? (
+          <SettingsList
+            email={user.email}
+            emailVerified={user.emailVerified}
+            leagues={leagues}
+            onSignOut={confirmSignOut}
           />
         ) : null}
-
-        <View style={{ gap: spacing.sm }}>
-          <SectionHeader title="Preferências" />
-          <SettingsList leagues={leagues} />
-        </View>
-
-        <Pressable
-          onPress={confirmSignOut}
-          accessibilityRole="button"
-          accessibilityLabel="Sair da conta"
-          style={({ pressed }) => [
-            styles.signOut,
-            {
-              minHeight: minTouch + spacing.xs,
-              borderRadius: radius.lg,
-              borderColor: colors.outline,
-              backgroundColor: colors.surface,
-              gap: spacing.xs,
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}>
-          <Feather name="log-out" size={18} color={colors.negative} />
-          <AppText variant="body" weight="bold" color="negative">
-            Sair da conta
-          </AppText>
-        </Pressable>
       </ScrollView>
     </SafeAreaViewContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-});

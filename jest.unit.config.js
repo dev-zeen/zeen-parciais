@@ -4,10 +4,10 @@
  */
 module.exports = {
   testEnvironment: 'node',
-  testMatch: [
-    '<rootDir>/utils/**/__tests__/**/*.test.ts',
-    '<rootDir>/src/**/__tests__/**/*.test.ts',
-  ],
+  testMatch: ['<rootDir>/src/**/__tests__/**/*.test.ts'],
   transform: { '^.+\\.[jt]sx?$': 'babel-jest' },
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/$1' },
+  moduleNameMapper: {
+    '^@/assets/(.*)$': '<rootDir>/assets/$1',
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
 };

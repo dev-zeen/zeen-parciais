@@ -2,7 +2,6 @@ import { Feather } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { Badge } from '@/components/ui/Badge';
 import { Pressable } from '@/components/ui/Pressable';
 import { useTokens } from '@/hooks/useTokens';
 
@@ -15,48 +14,72 @@ export const FORMAT_ICON: Record<LeagueFormat, keyof typeof Feather.glyphMap> = 
   KNOCKOUT: 'git-merge',
 };
 
+const formatPoints = (league: LeagueSummary) =>
+  league.myPoints === null
+    ? null
+    : league.format === 'HEAD_TO_HEAD'
+      ? `${league.myPoints} pts`
+      : `${league.myPoints.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts`;
+
 type LeagueCardProps = { league: LeagueSummary; onPress: () => void };
 
 export function LeagueCard({ league, onPress }: LeagueCardProps) {
   const { colors, radius, spacing } = useTokens();
   const teams = `${league.memberCount} ${league.memberCount === 1 ? 'time' : 'times'}`;
+  const points = formatPoints(league);
+  const details = [teams, league.owner ? 'Presidente' : null, league.started ? null : 'Não começou']
+    .filter(Boolean)
+    .join(' · ');
+  const standing = league.myPosition
+    ? `, você está em ${league.myPosition}º${points ? ` com ${points}` : ''}`
+    : '';
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Liga ${league.name}, ${FORMAT_LABEL[league.format]}, ${teams}${league.owner ? ', você é o presidente' : ''}`}
+      accessibilityLabel={`Liga ${league.name}, ${FORMAT_LABEL[league.format]}, ${details}${standing}`}
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: colors.surface,
-          borderRadius: radius.lg,
-          padding: spacing.sm,
+          paddingHorizontal: spacing.sm,
+          paddingVertical: spacing.xs,
           gap: spacing.sm,
-          opacity: pressed ? 0.8 : 1,
+          backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
         },
       ]}>
       <View
         style={[styles.icon, { backgroundColor: colors.brandContainer, borderRadius: radius.md }]}>
-        <Feather name={FORMAT_ICON[league.format]} size={20} color={colors.brandText} />
+        <Feather name={FORMAT_ICON[league.format]} size={18} color={colors.brandText} />
       </View>
       <View style={styles.flex}>
-        <AppText variant="title" weight="bold" numberOfLines={1}>
+        <AppText variant="body" weight="bold" numberOfLines={1}>
           {league.name}
         </AppText>
         <AppText variant="label" color="textMuted" numberOfLines={1}>
-          {FORMAT_LABEL[league.format]} · {teams}
-          {league.started ? '' : ' · não começou'}
+          {details}
         </AppText>
       </View>
-      {league.owner ? <Badge label="Presidente" tone="accent" /> : null}
+      {league.myPosition ? (
+        <View style={styles.standing}>
+          <AppText variant="title" weight="bold">
+            {league.myPosition}º
+          </AppText>
+          {points ? (
+            <AppText variant="caption" color="textMuted">
+              {points}
+            </AppText>
+          ) : null}
+        </View>
+      ) : null}
       <Feather name="chevron-right" size={18} color={colors.textMuted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 72 },
-  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 64 },
+  icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
+  standing: { alignItems: 'flex-end' },
 });

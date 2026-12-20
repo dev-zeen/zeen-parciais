@@ -4,7 +4,7 @@ import type {
   FantasyPosition,
   FantasyRound,
   FantasyScouts,
-} from '@/src/features/game';
+} from '@/features/game';
 
 export type Crest = { shape: string; primaryColor: string; secondaryColor: string; symbol: string };
 

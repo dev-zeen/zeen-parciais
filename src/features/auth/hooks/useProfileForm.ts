@@ -25,7 +25,18 @@ export type ProfileField =
 
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-const ORDER: ProfileField[] = ['email', 'fullName', 'birthDate', 'cpf', 'phone', 'teamName', 'club', 'state', 'city', 'terms'];
+const ORDER: ProfileField[] = [
+  'email',
+  'fullName',
+  'birthDate',
+  'cpf',
+  'phone',
+  'teamName',
+  'club',
+  'state',
+  'city',
+  'terms',
+];
 
 type Initial = { fullName?: string; email?: string };
 
@@ -66,7 +77,8 @@ export function useProfileForm(initial: Initial = {}) {
     if (fullName.trim().split(/\s+/).length < 2) next.fullName = 'Digite o seu nome e sobrenome.';
     if (!isoBirthDate) next.birthDate = 'Use o formato DD/MM/AAAA.';
     if (cpf && !isValidCpf(cpf)) next.cpf = 'CPF inválido. Confira os números.';
-    if (phone && ![10, 11].includes(digitsOf(phone).length)) next.phone = 'Digite o DDD e o número.';
+    if (phone && ![10, 11].includes(digitsOf(phone).length))
+      next.phone = 'Digite o DDD e o número.';
     if (cleanTeamName.length < TEAM_NAME_MIN || cleanTeamName.length > TEAM_NAME_MAX)
       next.teamName = `Use de ${TEAM_NAME_MIN} a ${TEAM_NAME_MAX} caracteres.`;
     if (uf && !isState(uf)) next.state = 'Escolha um estado da lista.';
@@ -98,7 +110,19 @@ export function useProfileForm(initial: Initial = {}) {
   };
 
   return {
-    values: { email, fullName, teamName, birthDate, cpf, phone, state, city, clubId, acceptedTerms, marketingOptIn },
+    values: {
+      email,
+      fullName,
+      teamName,
+      birthDate,
+      cpf,
+      phone,
+      state,
+      city,
+      clubId,
+      acceptedTerms,
+      marketingOptIn,
+    },
     setters: {
       setEmail,
       setFullName,

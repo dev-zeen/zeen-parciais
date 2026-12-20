@@ -1,11 +1,12 @@
 import { Feather } from '@expo/vector-icons';
-import { useTourStore } from '@/src/features/onboarding';
+import { useTourStore } from '@/features/onboarding';
 import { router } from 'expo-router';
 import { useCallback, type ReactNode } from 'react';
 import { Linking, StyleSheet, Switch, View } from 'react-native';
 
 import { appAlert } from '@/components/ui/AppAlert';
 import { AppText } from '@/components/ui/AppText';
+import { Badge } from '@/components/ui/Badge';
 import { Pressable } from '@/components/ui/Pressable';
 import { useTheme } from '@/contexts/Theme.context';
 import { useTokens } from '@/hooks/useTokens';
@@ -23,12 +24,14 @@ function Row({
   title,
   subtitle,
   right,
+  tone = 'text',
   onPress,
 }: {
   icon: keyof typeof Feather.glyphMap;
   title: string;
   subtitle?: string;
   right?: ReactNode;
+  tone?: 'text' | 'negative';
   onPress?: () => void;
 }) {
   const { colors, radius, spacing, minTouch } = useTokens();
@@ -39,14 +42,14 @@ function Row({
         { gap: spacing.sm, minHeight: minTouch + spacing.sm, paddingVertical: spacing.xs },
       ]}>
       <View style={[styles.icon, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md }]}>
-        <Feather name={icon} size={18} color={colors.text} />
+        <Feather name={icon} size={18} color={colors[tone]} />
       </View>
       <View style={styles.flex}>
-        <AppText variant="body" weight="bold">
+        <AppText variant="body" weight="bold" color={tone}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="caption" color="textMuted">
+          <AppText variant="caption" color="textMuted" numberOfLines={1}>
             {subtitle}
           </AppText>
         ) : null}
@@ -66,7 +69,38 @@ function Row({
   );
 }
 
-export function SettingsList({ leagues }: { leagues: { classic: number; knockout: number } }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const { colors, radius, spacing } = useTokens();
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <AppText
+        variant="caption"
+        weight="bold"
+        color="textMuted"
+        accessibilityRole="header"
+        style={{ paddingHorizontal: spacing.xxs, letterSpacing: 0.6 }}>
+        {title.toUpperCase()}
+      </AppText>
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
+          paddingHorizontal: spacing.md,
+        }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+type SettingsListProps = {
+  email: string;
+  emailVerified: boolean;
+  leagues: { classic: number; knockout: number };
+  onSignOut: () => void;
+};
+
+export function SettingsList({ email, emailVerified, leagues, onSignOut }: SettingsListProps) {
   const { colors, radius, spacing, minTouch } = useTokens();
   const { themeMode, setThemeMode } = useTheme();
   const marketReminders = useSettingsStore((state) => state.marketReminders);
@@ -94,18 +128,39 @@ export function SettingsList({ leagues }: { leagues: { classic: number; knockout
     [setMarketReminders]
   );
 
-  const divider = <View style={[styles.divider, { backgroundColor: colors.border }]} />;
+  const divider = (
+    <View
+      style={[styles.divider, { backgroundColor: colors.border, marginLeft: 36 + spacing.sm }]}
+    />
+  );
   const chevron = <Feather name="chevron-right" size={20} color={colors.textMuted} />;
   const totalLeagues = leagues.classic + leagues.knockout;
 
   return (
     <View style={{ gap: spacing.lg }}>
-      <View
-        style={{
-          backgroundColor: colors.surface,
-          borderRadius: radius.lg,
-          paddingHorizontal: spacing.md,
-        }}>
+      <Group title="Conta e segurança">
+        <Row
+          icon="mail"
+          title="E-mail"
+          subtitle={email}
+          right={
+            <Badge
+              label={emailVerified ? 'Confirmado' : 'Não confirmado'}
+              tone={emailVerified ? 'positive' : 'warning'}
+            />
+          }
+        />
+        {divider}
+        <Row
+          icon="lock"
+          title="Trocar senha"
+          subtitle="Desconecta os outros aparelhos"
+          right={chevron}
+          onPress={() => router.push('/(tabs)/profile/password')}
+        />
+      </Group>
+
+      <Group title="Jogo">
         <Row
           icon="award"
           title="Minhas ligas"
@@ -133,53 +188,56 @@ export function SettingsList({ leagues }: { leagues: { classic: number; knockout
           right={chevron}
           onPress={() => useTourStore.getState().start()}
         />
-      </View>
+      </Group>
 
-      <View
-        style={{
-          backgroundColor: colors.surface,
-          borderRadius: radius.lg,
-          padding: spacing.md,
-          gap: spacing.sm,
-        }}>
-        <AppText variant="body" weight="bold">
-          Tema
-        </AppText>
-        <View
-          accessibilityRole="radiogroup"
-          style={[
-            styles.segment,
-            { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: spacing.xxs },
-          ]}>
-          {THEMES.map((option) => {
-            const selected = themeMode === option.mode;
-            return (
-              <Pressable
-                key={option.mode}
-                onPress={() => setThemeMode(option.mode)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`Tema ${option.label}`}
-                style={[
-                  styles.segmentItem,
-                  {
-                    minHeight: minTouch,
-                    borderRadius: radius.sm,
-                    gap: spacing.xxs,
-                    backgroundColor: selected ? colors.brand : 'transparent',
-                  },
-                ]}>
-                <Feather
-                  name={option.icon}
-                  size={16}
-                  color={selected ? colors.onBrand : colors.textMuted}
-                />
-                <AppText variant="label" weight="bold" color={selected ? 'onBrand' : 'textMuted'}>
-                  {option.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
+      <Group title="Preferências">
+        <View style={{ paddingVertical: spacing.sm, gap: spacing.xs }}>
+          <AppText variant="body" weight="bold">
+            Tema
+          </AppText>
+          <View
+            accessibilityRole="radiogroup"
+            style={[
+              styles.segment,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderRadius: radius.full,
+                padding: spacing.xxs,
+              },
+            ]}>
+            {THEMES.map((option) => {
+              const selected = themeMode === option.mode;
+              return (
+                <Pressable
+                  key={option.mode}
+                  onPress={() => setThemeMode(option.mode)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Tema ${option.label}`}
+                  style={[
+                    styles.segmentItem,
+                    {
+                      minHeight: minTouch - spacing.xs,
+                      borderRadius: radius.full,
+                      gap: spacing.xxs,
+                      backgroundColor: selected ? colors.surface : 'transparent',
+                    },
+                  ]}>
+                  <Feather
+                    name={option.icon}
+                    size={16}
+                    color={selected ? colors.brandText : colors.textMuted}
+                  />
+                  <AppText
+                    variant="label"
+                    weight={selected ? 'bold' : 'medium'}
+                    color={selected ? 'brandText' : 'textMuted'}>
+                    {option.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
         {divider}
         <Row
@@ -195,7 +253,20 @@ export function SettingsList({ leagues }: { leagues: { classic: number; knockout
             />
           }
         />
-      </View>
+      </Group>
+
+      <Group title="Sessão e privacidade">
+        <Row icon="log-out" title="Sair da conta" right={chevron} onPress={onSignOut} />
+        {divider}
+        <Row
+          icon="trash-2"
+          title="Excluir conta"
+          subtitle="Apaga seus dados e o seu time"
+          tone="negative"
+          right={chevron}
+          onPress={() => router.push('/(tabs)/profile/delete-account')}
+        />
+      </Group>
     </View>
   );
 }

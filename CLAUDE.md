@@ -12,7 +12,7 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
 ## Comandos
 
 - `npm run check`: typecheck + lint + testes unitários. **Precisa passar antes de concluir qualquer tarefa.**
-- `npm run test:unit`: testes de `utils/__tests__` (Node, sem o preset).
+- `npm run test:unit`: testes de `src/**/__tests__` (Node, sem o preset).
 - **Não use** `npm test` / `jest-expo`: o preset está quebrado (`expo-modules-core` aninhado em `expo/`).
 - **Nada roda no aparelho daqui.** Diga ao usuário o que validar manualmente.
 
@@ -20,29 +20,29 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
 
 | Precisa de | Vá em |
 | --- | --- |
-| Tela / rota | `app/(tabs)/<aba>/` (index=Início, team (+market), rodada, leagues, profile) |
-| Chamada de API | `api/` da feature (`gameApi`, `authApi`...) com `fantasyApi`; hooks antigos em `queries/<recurso>.query.ts` |
-| Regra pura / cálculo | `utils/*.ts`, testado em `utils/__tests__` |
-| Estado de tela compartilhado | `store/` (Zustand; preferências com `persist`) |
-| Componente de área | `components/contexts/<área>/` |
-| Primitivo de UI | `components/ui/` (AppText, Card, Chip, Badge, StateView, AppAlert) |
+| Tela / rota | `src/app/(tabs)/<aba>/` (index=Início, team (+market), rodada, leagues, profile) |
+| Chamada de API | `api/` da feature (`gameApi`, `authApi`...) com `fantasyApi`; hooks antigos em `src/queries/<recurso>.query.ts` |
+| Regra pura / cálculo | `src/utils/*.ts`, testado em `src/utils/__tests__` |
+| Estado de tela compartilhado | `src/store/` (Zustand; preferências com `persist`) |
+| Componente de área | `src/components/contexts/<área>/` |
+| Primitivo de UI | `src/components/ui/` (AppText, Card, Chip, Badge, StateView, AppAlert) |
 | Feature nova (padrão) | `src/features/<nome>/` com `api/`, `components/`, `hooks/`, `utils/`, `types.ts` e `index.ts` |
 | Login, cadastro, sessão | `src/features/auth` (`useAuth`, `AuthScreen`, `AuthProvider`) |
 | Mercado, partidas, parciais, valorização | `src/features/game` (API `/v1`; converte para os modelos antigos em `utils/legacyModels.ts`) |
 | Time, escalação, histórico por rodada | `src/features/team` (`/v1/app/team`, `/v1/app/lineup`; `CreateTeamScreen` quando falta o time) |
-| Ligas, presidente, convites | `src/features/leagues` (telas prontas usadas pelas rotas de `app/(tabs)/leagues`; não existem ligas abertas nem pedidos de entrada) |
+| Ligas, presidente, convites | `src/features/leagues` (telas prontas usadas pelas rotas de `src/app/(tabs)/leagues`; não existem ligas abertas nem pedidos de entrada) |
 | Início, Perfil | `src/features/home`, `src/features/profile` |
 | Tutorial do primeiro acesso | `src/features/onboarding` (`AppTour`, roteiro em `steps.ts`) |
 | Confirmação de e-mail | `EmailVerificationCard` em `src/features/auth` |
-| Classificação e zonas | `utils/standings.ts` + `hooks/useStandingZones.ts` (`GET /v1/standings/zones`) |
-| Escudos | `getClubShield(url)` em `constants/ClubShields.ts` (só a URL da API) |
+| Classificação e zonas | `src/utils/standings.ts` + `src/hooks/useStandingZones.ts` (`GET /v1/standings/zones`) |
+| Escudos | `getClubShield(url)` em `src/constants/ClubShields.ts` (só a URL da API) |
 | HTTP da API própria | `src/lib/http` (`fantasyApi`, refresh único e token no SecureStore) |
-| Status do mercado / `allowRequest` | `hooks/useMarketStatus.ts` |
+| Status do mercado / `allowRequest` | `src/hooks/useMarketStatus.ts` |
 
 ## Convenções do projeto
 
 - **UI:**
-  - Cores, espaçamento e raio vêm de `useTokens()` (`styles/tokens.ts`). Não fixe hex nem crie paletas.
+  - Cores, espaçamento e raio vêm de `useTokens()` (`src/styles/tokens.ts`). Não fixe hex nem crie paletas.
   - Texto com `<AppText variant weight color>`; alertas com `appAlert()`, nunca `Alert` nativo.
   - Telas antigas usam NativeWind e `Themed`; não migre telas fora do escopo.
   - **Pressable:** use sempre o de `@/components/ui/Pressable`. O NativeWind 4 descarta `style` em função (`({ pressed }) => ...`) no Pressable do React Native.
@@ -54,7 +54,8 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
   - Só React Query para dados remotos; sem `useEffect` + `fetch`. Consultas autenticadas usam `enabled: allowRequest`.
   - `select` deve ser puro e estável (fora do componente). Efeito colateral vai no `queryFn`.
 - **Lógica:** cálculo novo vai em `utils/` da feature como função pura, com teste. Componentes só montam a UI.
-- **Features:** de fora, importe só pelo `index.ts` (`@/src/features/<nome>`); o ESLint barra imports internos. Código novo vai em `src/features`, e as telas antigas migram por fase.
+- **Features:** de fora, importe só pelo `index.ts` (`@/features/<nome>`); o ESLint barra imports internos. Código novo vai em `src/features`, e as telas antigas migram por fase.
+- **Pastas:** todo o código fica em `src/` (o alias `@/` aponta para `src/`). As rotas do Expo Router ficam em `src/app/`. Na raiz ficam só `assets/` (`@/assets/...`, usado também pelo `app.json`), `patches/` (patch-package), `plugins/` (config plugins do Expo), `scripts/`, `docs/` e as configurações.
 - **Listas:** FlatList/FlashList com `keyExtractor`, `renderItem` em `useCallback` e `extraData` quando o item depende de estado externo.
 - **Bibliotecas:** não adicione dependência para problema simples. Módulo nativo novo exige build novo; avise o usuário.
 - **Patches:** `patches/` é aplicado pelo `patch-package` no `postinstall`. O do `react-native-css-interop` evita o aviso de depreciação do `ImageBackground`; o `metro.config.js` redireciona esse import para o `react-native-web` na web.

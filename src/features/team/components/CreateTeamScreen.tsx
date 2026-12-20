@@ -9,7 +9,7 @@ import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { TextField } from '@/components/ui/TextField';
 import { GET_MY_CLUB } from '@/constants/QueryKeys';
 import { useTokens } from '@/hooks/useTokens';
-import { apiErrorCode, isNetworkError } from '@/src/lib/http';
+import { apiErrorCode, isNetworkError } from '@/lib/http';
 
 import { teamApi } from '../api/teamApi';
 

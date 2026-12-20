@@ -13,7 +13,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              group: ['@/src/features/*/*', '!@/src/features/*/index'],
+              group: ['@/features/*/*', '!@/features/*/index'],
               message: 'Importe a feature pelo index.ts (src/features/<nome>).',
             },
           ],

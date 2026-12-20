@@ -12,7 +12,9 @@ export function PasswordRules({ password }: { password: string }) {
   return (
     <View style={{ gap: spacing.xxs }} accessibilityRole="summary">
       {passwordRules(password).map((rule) => (
-        <View key={rule.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        <View
+          key={rule.label}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
           <Feather
             name={rule.ok ? 'check-circle' : 'circle'}
             size={16}

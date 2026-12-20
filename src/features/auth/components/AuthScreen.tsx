@@ -47,16 +47,21 @@ function header(mode: Exclude<Mode, { name: 'login' }>): { title: string; descri
             title: 'Complete o cadastro',
             description: `Já preenchemos o que veio da sua conta ${PROVIDER_NAME[mode.credential.provider]}. Falta pouco.`,
           }
-        : { title: 'Criar conta', description: 'Leva menos de um minuto. Depois é só montar o seu time.' };
+        : {
+            title: 'Criar conta',
+            description: 'Leva menos de um minuto. Depois é só montar o seu time.',
+          };
     case 'forgot':
       return {
         title: 'Recuperar senha',
-        description: 'Digite o e-mail da conta. Vamos enviar um código para você criar uma senha nova.',
+        description:
+          'Digite o e-mail da conta. Vamos enviar um código para você criar uma senha nova.',
       };
     case 'password':
       return {
         title: 'Crie a sua senha',
-        description: 'Você entrou com a senha inicial. Por segurança, crie uma senha nova para continuar.',
+        description:
+          'Você entrou com a senha inicial. Por segurança, crie uma senha nova para continuar.',
       };
     case 'code':
       return {
@@ -95,7 +100,8 @@ export function AuthScreen({ reason }: { reason?: string }) {
   const finish = (session: AuthSession) => signIn(session);
 
   const handleLogin = async (result: LoginResult) => {
-    if (result.step === 'PASSWORD_CHANGE') go({ name: 'password', challengeId: result.challengeId });
+    if (result.step === 'PASSWORD_CHANGE')
+      go({ name: 'password', challengeId: result.challengeId });
     else if (result.step === 'MFA') go({ name: 'code', challengeId: result.challengeId });
     else await finish(result.session);
   };
@@ -124,7 +130,9 @@ export function AuthScreen({ reason }: { reason?: string }) {
       return;
     }
     if (provider === 'google' && !social.googleAvailable) {
-      setSocialError('O login com Google ainda não está disponível nesta versão. Use a Apple ou o e-mail.');
+      setSocialError(
+        'O login com Google ainda não está disponível nesta versão. Use a Apple ou o e-mail.'
+      );
       return;
     }
     setSocialBusy(provider);
@@ -164,11 +172,17 @@ export function AuthScreen({ reason }: { reason?: string }) {
               <View
                 style={[
                   styles.hero,
-                  { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.hero },
+                  {
+                    gap: spacing.sm,
+                    padding: spacing.lg,
+                    borderRadius: radius.lg,
+                    backgroundColor: colors.hero,
+                  },
                 ]}>
                 <Logo variant="with-name" size={34} onHero />
                 <AppText variant="body" color="onHero" align="center">
-                  {reason ?? 'Monte o seu time, acompanhe as parciais ao vivo e dispute as ligas com os amigos.'}
+                  {reason ??
+                    'Monte o seu time, acompanhe as parciais ao vivo e dispute as ligas com os amigos.'}
                 </AppText>
                 <View style={[styles.features, { gap: spacing.xs }]}>
                   {FEATURES.map((feature) => (
@@ -202,7 +216,10 @@ export function AuthScreen({ reason }: { reason?: string }) {
                       gap: spacing.sm,
                       padding: spacing.md,
                       borderRadius: radius.lg,
-                      backgroundColor: mode.notice.tone === 'positive' ? colors.positiveContainer : colors.infoContainer,
+                      backgroundColor:
+                        mode.notice.tone === 'positive'
+                          ? colors.positiveContainer
+                          : colors.infoContainer,
                     },
                   ]}>
                   <Feather
@@ -242,7 +259,12 @@ export function AuthScreen({ reason }: { reason?: string }) {
               <View
                 style={[
                   styles.footer,
-                  { gap: spacing.xs, paddingTop: spacing.md, borderTopColor: colors.border, marginTop: 'auto' },
+                  {
+                    gap: spacing.xs,
+                    paddingTop: spacing.md,
+                    borderTopColor: colors.border,
+                    marginTop: 'auto',
+                  },
                 ]}>
                 <View style={styles.row}>
                   <AppText variant="body" color="textMuted">
@@ -276,7 +298,12 @@ export function AuthScreen({ reason }: { reason?: string }) {
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={({ pressed }) => [
                     styles.row,
-                    { alignSelf: 'flex-start', minHeight: minTouch, gap: spacing.xxs, opacity: pressed ? 0.6 : 1 },
+                    {
+                      alignSelf: 'flex-start',
+                      minHeight: minTouch,
+                      gap: spacing.xxs,
+                      opacity: pressed ? 0.6 : 1,
+                    },
                   ]}>
                   <Feather name="chevron-left" size={20} color={colors.accent} />
                   <AppText variant="body" weight="bold" color="accent">
@@ -308,7 +335,9 @@ export function AuthScreen({ reason }: { reason?: string }) {
               {mode.name === 'password' ? (
                 <NewPasswordForm challengeId={mode.challengeId} onResult={handleLogin} />
               ) : null}
-              {mode.name === 'code' ? <CodeForm challengeId={mode.challengeId} onSession={finish} /> : null}
+              {mode.name === 'code' ? (
+                <CodeForm challengeId={mode.challengeId} onSession={finish} />
+              ) : null}
 
               {mode.name === 'register' ? (
                 <View style={[styles.row, { marginTop: 'auto' }]}>
@@ -333,7 +362,10 @@ function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      style={({ pressed }) => [styles.row, { minHeight: minTouch - 12, opacity: pressed ? 0.6 : 1 }]}>
+      style={({ pressed }) => [
+        styles.row,
+        { minHeight: minTouch - 12, opacity: pressed ? 0.6 : 1 },
+      ]}>
       <AppText variant="body" weight="bold" color="accent">
         {label}
       </AppText>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { EmailVerificationCard } from '@/src/features/auth';
+import { EmailVerificationCard } from '@/features/auth';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 

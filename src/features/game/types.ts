@@ -117,3 +117,16 @@ export type FantasyPlayerRound = {
   priceAfterCents: number | null;
   variationCents: number | null;
 };
+
+export type FantasyRoundMarketStatus = 'FUTURE' | 'OPEN' | 'CLOSED' | 'REVIEW' | 'CONSOLIDATED';
+
+export type FantasyRoundCalendarEntry = {
+  number: number;
+  marketStatus: FantasyRoundMarketStatus;
+  marketClosesAt: string | null;
+  firstKickoffAt: string | null;
+  lastKickoffAt: string | null;
+  matchCount: number;
+  finishedCount: number;
+  liveCount: number;
+};

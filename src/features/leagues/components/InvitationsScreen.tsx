@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
-import { EmailVerificationCard } from '@/src/features/auth';
+import { EmailVerificationCard } from '@/features/auth';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { ScreenHeader } from '@/components/structure/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';

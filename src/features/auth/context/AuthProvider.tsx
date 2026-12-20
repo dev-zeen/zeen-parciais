@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ReactNode, createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { apiErrorCode, isNetworkError, onSessionEnded, tokenStore } from '@/src/lib/http';
+import { apiErrorCode, isNetworkError, onSessionEnded, tokenStore } from '@/lib/http';
 import useTeamLineupStore from '@/store/useTeamLineupStore';
 
 import { authApi } from '../api/authApi';

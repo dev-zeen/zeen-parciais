@@ -1,5 +1,5 @@
 /**
- * Confere utils/insights.ts com as respostas reais capturadas em docs/requests.json.
+ * Confere src/utils/insights.ts com as respostas reais capturadas em docs/requests.json.
  * Lê só os corpos das respostas; nenhum cabeçalho (token, cookie) é usado.
  * A captura não inclui /partidas, então a rodada é montada com clubes reais do mercado.
  *
@@ -13,7 +13,7 @@ import {
   buildPlayerInsight,
   formatCountdown,
   selectionRate,
-} from '../utils/insights.ts';
+} from '../src/utils/insights.ts';
 
 const capturePath = new URL('../docs/requests.json', import.meta.url);
 if (!existsSync(capturePath)) {

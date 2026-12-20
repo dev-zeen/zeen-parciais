@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { env } from '@/lib/env';
 
 import { tokenStore, type StoredTokens } from './tokenStore';
+import { apiErrorCode } from './apiError';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -83,7 +84,8 @@ fantasyApi.interceptors.response.use(
       !config ||
       config.skipAuth ||
       config._retried ||
-      !config.headers?.Authorization
+      !config.headers?.Authorization ||
+      apiErrorCode(error) === 'invalid_credentials'
     ) {
       return Promise.reject(error);
     }

@@ -15,7 +15,10 @@ const cityOptions = new Map<string, SelectOption[]>();
 
 export function citiesOf(uf: string): SelectOption[] {
   if (!cityOptions.has(uf)) {
-    cityOptions.set(uf, (brazil.cities[uf] ?? []).map((name) => ({ value: name, label: name })));
+    cityOptions.set(
+      uf,
+      (brazil.cities[uf] ?? []).map((name) => ({ value: name, label: name }))
+    );
   }
   return cityOptions.get(uf) ?? [];
 }

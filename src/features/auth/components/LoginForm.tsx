@@ -81,7 +81,10 @@ export function LoginForm({ initialEmail = '', onResult, onForgotPassword }: Log
           onPress={onForgotPassword}
           accessibilityRole="button"
           hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
-          style={({ pressed }) => [styles.forgot, { minHeight: minTouch - 12, marginTop: spacing.xxs, opacity: pressed ? 0.6 : 1 }]}>
+          style={({ pressed }) => [
+            styles.forgot,
+            { minHeight: minTouch - 12, marginTop: spacing.xxs, opacity: pressed ? 0.6 : 1 },
+          ]}>
           <AppText variant="body" weight="bold" color="accent">
             Esqueci minha senha
           </AppText>

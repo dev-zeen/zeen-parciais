@@ -1,6 +1,6 @@
 import type { FullClubInfo, Substitutions, TeamHistoryRound } from '@/models/Club';
-import { gameApi, getMarketBoard } from '@/src/features/game';
-import { apiErrorCode } from '@/src/lib/http';
+import { gameApi, getMarketBoard } from '@/features/game';
+import { apiErrorCode } from '@/lib/http';
 import type { SaveTeamPayload } from '@/utils/team';
 
 import type { PublicTeamView, TeamRoundView } from '../types';

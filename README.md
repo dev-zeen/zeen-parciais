@@ -67,13 +67,13 @@ As regras de negócio (pontuação, capitão, reservas, ligas, polling, autentic
 
 ## Tecnologias
 
-| Área             | Bibliotecas                                                                                                          |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Base             | Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router (rotas por arquivo, abas nativas)                |
-| Dados            | TanStack Query 5, Zustand 5 (com `persist`), Axios, AsyncStorage, Zod (variáveis de ambiente)                        |
-| UI               | Design tokens próprios (`styles/tokens.ts`, `useTokens`), NativeWind 4 em telas antigas (componentes fora do núcleo do RN são registrados em `lib/nativewind.ts`), FlashList, react-native-svg |
-| Recursos nativos | expo-notifications, expo-sharing, react-native-view-shot, expo-haptics, expo-secure-store, expo-apple-authentication, google-signin |
-| Qualidade        | ESLint 9, Prettier, Jest (testes das funções puras)                                                                  |
+| Área             | Bibliotecas                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base             | Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router (rotas por arquivo, abas nativas)                                                                                              |
+| Dados            | TanStack Query 5, Zustand 5 (com `persist`), Axios, AsyncStorage, Zod (variáveis de ambiente)                                                                                                      |
+| UI               | Design tokens próprios (`src/styles/tokens.ts`, `useTokens`), NativeWind 4 em telas antigas (componentes fora do núcleo do RN são registrados em `lib/nativewind.ts`), FlashList, react-native-svg |
+| Recursos nativos | expo-notifications, expo-sharing, react-native-view-shot, expo-haptics, expo-secure-store, expo-apple-authentication, google-signin                                                                |
+| Qualidade        | ESLint 9, Prettier, Jest (testes das funções puras)                                                                                                                                                |
 
 ## Como rodar
 
@@ -85,8 +85,8 @@ cp .env.example .env      # preencha as variáveis abaixo
 npm run ios               # ou: npm run android
 ```
 
-| Variável                                      | Uso                                                                |
-| --------------------------------------------- | ------------------------------------------------------------------ |
+| Variável                            | Uso                                                           |
+| ----------------------------------- | ------------------------------------------------------------- |
 | `EXPO_PUBLIC_FANTASY_API_URL`       | API do Fantasy BR (login, sessão, mercado, time e ligas)      |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`  | Opcional: client ID iOS do Google                             |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`  | Opcional: client ID web do Google (gera o idToken no Android) |
@@ -94,7 +94,7 @@ npm run ios               # ou: npm run android
 
 Sem os IDs do Google, o botão do Google não aparece. O botão da Apple só aparece no iOS.
 
-As variáveis são validadas na inicialização (`lib/env.ts`). Se faltar alguma, o app não abre.
+As variáveis são validadas na inicialização (`src/lib/env.ts`). Se faltar alguma, o app não abre.
 
 ## Scripts
 
@@ -105,7 +105,7 @@ As variáveis são validadas na inicialização (`lib/env.ts`). Se faltar alguma
 | `npm run check`                   | **Typecheck + lint + testes unitários** (rode antes de abrir PR) |
 | `npm run typecheck`               | `tsc --noEmit`                                                   |
 | `npm run lint`                    | ESLint                                                           |
-| `npm run test:unit`               | Testes das funções puras em `utils/__tests__`                    |
+| `npm run test:unit`               | Testes das funções puras em `src/**/__tests__`                   |
 | `npm run rebuild`                 | `expo prebuild --clean` (depois de adicionar módulo nativo)      |
 | `npm run build:prod:all`          | Build de produção (EAS)                                          |
 | `npm run update:prod "mensagem"`  | Update OTA (só para mudanças em JS)                              |
@@ -115,21 +115,24 @@ As variáveis são validadas na inicialização (`lib/env.ts`). Se faltar alguma
 ## Estrutura
 
 ```text
-app/                 Rotas (Expo Router)
-  (tabs)/            index (Início), team (+ market), rodada, leagues, profile
-  _providers.tsx     QueryClient, foco do app, tema, auth
-components/
-  ui/                Primitivos: AppText, Card, Chip, Badge, StateView, AppAlert...
-  structure/         Layout: ScreenHeader, BottomSheet, LoadingScreen...
-  contexts/<área>/   Componentes de cada área (home, team, market, leagues, matches)
-hooks/               Hooks de tela e de domínio (useMarketStatus, usePlayerInsights...)
-queries/             Hooks do React Query, um arquivo por recurso da API
-src/features/<nome>/ Features (auth, game, team, leagues), cada uma com index.ts como API pública
-src/lib/http/        Cliente da API do Fantasy BR (token, refresh, erros)
-utils/               Regras puras e testadas (insights, partials, rivals, fixtures...)
-store/               Zustand: escalação em edição, preferências
-lib/                 Lembretes, env, NativeWind
-models/              Modelos usados pelas telas (convertidos dos DTOs da API em src/features)
+src/
+  app/               Rotas (Expo Router): (tabs)/ com index (Início), team (+ market), rodada, leagues, profile
+  features/<nome>/   Features (auth, game, team, leagues, home, profile, onboarding), cada uma com index.ts como API pública
+  components/
+    ui/              Primitivos: AppText, Card, Chip, Badge, StateView, AppAlert...
+    structure/       Layout: ScreenHeader, BottomSheet, LoadingScreen...
+    contexts/<área>/ Componentes de cada área (home, team, market, leagues, matches)
+  hooks/             Hooks de tela e de domínio (useMarketStatus, usePlayerInsights...)
+  queries/           Hooks do React Query, um arquivo por recurso da API
+  utils/             Regras puras e testadas (insights, partials, rivals, fixtures...)
+  store/             Zustand: escalação em edição, aba da rodada, preferências
+  lib/               Cliente HTTP (http/), lembretes, env, NativeWind
+  models/            Modelos usados pelas telas (convertidos dos DTOs da API em src/features)
+  constants/, styles/, contexts/
+  types/             Declarações de tipos (png, svg, webp, NativeWind)
+assets/              Imagens e fontes (@/assets/...; também usadas pelo app.json)
+patches/             Correções de bibliotecas aplicadas pelo patch-package
+plugins/             Config plugins do Expo
 docs/                Regras do app e plano de melhorias
 ```
 
@@ -141,13 +144,13 @@ docs/                Regras do app e plano de melhorias
 
 ## Problemas comuns
 
-| Sintoma                                     | Solução                                                           |
-| ------------------------------------------- | ----------------------------------------------------------------- |
-| App fecha ao abrir com "[env] Variáveis..." | Preencha o `.env` (veja `.env.example`)                           |
-| Erro de módulo nativo após `npm install`    | `npm run rebuild` e rode de novo                                  |
+| Sintoma                                     | Solução                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| App fecha ao abrir com "[env] Variáveis..." | Preencha o `.env` (veja `.env.example`)                                    |
+| Erro de módulo nativo após `npm install`    | `npm run rebuild` e rode de novo                                           |
 | Deslogado com frequência                    | Confira o refresh em `src/lib/http/fantasyApi.ts` (`/v1/app/auth/refresh`) |
-| `npm test` falha em `expo-modules-core`     | Problema conhecido do preset `jest-expo`; use `npm run test:unit` |
-| Metro com comportamento estranho            | `npm start` (já limpa o cache)                                    |
+| `npm test` falha em `expo-modules-core`     | Problema conhecido do preset `jest-expo`; use `npm run test:unit`          |
+| Metro com comportamento estranho            | `npm start` (já limpa o cache)                                             |
 
 ---
 

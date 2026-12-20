@@ -22,7 +22,11 @@ export function ForgotPasswordForm({ onDone }: { onDone: (email: string) => void
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmation?: string }>({});
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+    confirmation?: string;
+  }>({});
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +107,8 @@ export function ForgotPasswordForm({ onDone }: { onDone: (email: string) => void
         accessibilityLiveRegion="polite">
         <Feather name="mail" size={20} color={colors.info} />
         <AppText variant="body" color="info" style={{ flex: 1 }}>
-          Se houver uma conta com {email.trim()}, enviamos um código de 6 dígitos. Confira também a caixa de spam.
+          Se houver uma conta com {email.trim()}, enviamos um código de 6 dígitos. Confira também a
+          caixa de spam.
         </AppText>
       </View>
       <TextField
@@ -138,12 +143,23 @@ export function ForgotPasswordForm({ onDone }: { onDone: (email: string) => void
         error={errors.confirmation}
       />
       <FormError message={error} />
-      <PrimaryAction title="Trocar senha" icon="lock" busy={busy} disabled={code.length !== 6} onPress={confirm} />
+      <PrimaryAction
+        title="Trocar senha"
+        icon="lock"
+        busy={busy}
+        disabled={code.length !== 6}
+        onPress={confirm}
+      />
       <Pressable
         onPress={request}
         disabled={busy}
         accessibilityRole="button"
-        style={({ pressed }) => ({ alignSelf: 'center', minHeight: minTouch, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        style={({ pressed }) => ({
+          alignSelf: 'center',
+          minHeight: minTouch,
+          justifyContent: 'center',
+          opacity: pressed ? 0.6 : 1,
+        })}>
         <AppText variant="body" weight="bold" color="accent">
           Enviar outro código
         </AppText>

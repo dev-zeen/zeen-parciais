@@ -2,13 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { env } from '@/lib/env';
-import { apiErrorCode } from '@/src/lib/http';
+import { apiErrorCode } from '@/lib/http';
 
 import { authApi } from '../api/authApi';
 import { forgetAppleProfile, rememberAppleProfile } from '../utils/appleProfile';
 import type { AuthSession, SocialProvider } from '../types';
 
-export type ProviderCredential = { provider: SocialProvider; idToken: string; fullName?: string; email?: string };
+export type ProviderCredential = {
+  provider: SocialProvider;
+  idToken: string;
+  fullName?: string;
+  email?: string;
+};
 
 export type SocialResult =
   | { kind: 'signedIn'; session: AuthSession }
@@ -49,8 +54,13 @@ async function appleCredential(apple: AppleModule): Promise<ProviderCredential |
       ],
     });
     if (!credential.identityToken) return null;
-    const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
-    const profile = await rememberAppleProfile({ fullName: name || undefined, email: credential.email ?? undefined });
+    const name = [credential.fullName?.givenName, credential.fullName?.familyName]
+      .filter(Boolean)
+      .join(' ');
+    const profile = await rememberAppleProfile({
+      fullName: name || undefined,
+      email: credential.email ?? undefined,
+    });
     return { provider: 'apple', idToken: credential.identityToken, ...profile };
   } catch (error) {
     if ((error as { code?: string }).code === 'ERR_REQUEST_CANCELED') return null;
@@ -80,7 +90,10 @@ export function useSocialSignIn() {
 
   useEffect(() => {
     const apple = Platform.OS === 'ios' ? loadApple() : null;
-    apple?.isAvailableAsync().then(setAppleAvailable).catch(() => setAppleAvailable(false));
+    apple
+      ?.isAvailableAsync()
+      .then(setAppleAvailable)
+      .catch(() => setAppleAvailable(false));
   }, []);
 
   const signInWith = useCallback(

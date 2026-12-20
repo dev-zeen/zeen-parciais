@@ -3,7 +3,10 @@ export const MAX_PASSWORD = 72;
 
 export const passwordRules = (password: string) => [
   { label: `Pelo menos ${MIN_PASSWORD} caracteres`, ok: password.length >= MIN_PASSWORD },
-  { label: `No máximo ${MAX_PASSWORD} caracteres`, ok: password.length > 0 && password.length <= MAX_PASSWORD },
+  {
+    label: `No máximo ${MAX_PASSWORD} caracteres`,
+    ok: password.length > 0 && password.length <= MAX_PASSWORD,
+  },
 ];
 
 export function passwordProblem(password: string): string | null {

@@ -1,4 +1,4 @@
-import { apiErrorCode, isNetworkError } from '@/src/lib/http';
+import { apiErrorCode, isNetworkError } from '@/lib/http';
 
 const MESSAGES: Record<string, string> = {
   team_missing: 'Crie seu time antes de entrar em ligas.',

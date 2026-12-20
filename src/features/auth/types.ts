@@ -24,8 +24,7 @@ export type LoginResult =
   | { step: 'PASSWORD_CHANGE'; challengeId: string; session: null };
 
 export type SocialLoginResult =
-  | { step: 'DONE'; session: AuthSession }
-  | { step: 'REGISTERED'; session: null };
+  { step: 'DONE'; session: AuthSession } | { step: 'REGISTERED'; session: null };
 
 export type Club = { id: number; name: string; shortName: string; shieldUrl: string | null };
 

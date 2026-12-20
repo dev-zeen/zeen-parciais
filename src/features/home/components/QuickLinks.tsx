@@ -15,7 +15,7 @@ const LINKS: Link[] = [
     subtitle: 'Compre e venda',
     href: '/(tabs)/team/market',
   },
-  { icon: 'calendar', title: 'Partidas', subtitle: 'Jogos da rodada', href: '/(tabs)/rodada' },
+  { icon: 'activity', title: 'Rodada', subtitle: 'Parciais e jogos', href: '/(tabs)/rodada' },
   { icon: 'award', title: 'Ligas', subtitle: 'Suas disputas', href: '/(tabs)/leagues' },
 ];
 
@@ -35,26 +35,15 @@ export function QuickLinks() {
             {
               backgroundColor: colors.surface,
               borderRadius: radius.lg,
-              padding: spacing.sm,
+              paddingHorizontal: spacing.sm,
               gap: spacing.xs,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <View
-            style={[
-              styles.icon,
-              { backgroundColor: colors.brandContainer, borderRadius: radius.md },
-            ]}>
-            <Feather name={link.icon} size={18} color={colors.brandText} />
-          </View>
-          <View>
-            <AppText variant="body" weight="bold" numberOfLines={1}>
-              {link.title}
-            </AppText>
-            <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {link.subtitle}
-            </AppText>
-          </View>
+          <Feather name={link.icon} size={18} color={colors.brandText} />
+          <AppText variant="body" weight="bold" numberOfLines={1}>
+            {link.title}
+          </AppText>
         </Pressable>
       ))}
     </View>
@@ -63,6 +52,11 @@ export function QuickLinks() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
-  tile: { flex: 1, minHeight: 96 },
-  icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  tile: {
+    flex: 1,
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

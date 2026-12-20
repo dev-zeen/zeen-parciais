@@ -70,7 +70,9 @@ export function SelectField({
         onPress={() => sheet.current?.snapToIndex(0)}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={selected ? `${label}: ${selected.label}` : `Escolher ${label.toLowerCase()}`}
+        accessibilityLabel={
+          selected ? `${label}: ${selected.label}` : `Escolher ${label.toLowerCase()}`
+        }
         accessibilityState={{ disabled: !!disabled }}
         style={[
           styles.field,
@@ -83,7 +85,11 @@ export function SelectField({
             gap: spacing.xs,
           },
         ]}>
-        <AppText variant="title" color={selected ? 'text' : 'textMuted'} style={{ flex: 1 }} numberOfLines={1}>
+        <AppText
+          variant="title"
+          color={selected ? 'text' : 'textMuted'}
+          style={{ flex: 1 }}
+          numberOfLines={1}>
           {selected?.label ?? placeholder}
         </AppText>
         <Feather name="chevron-down" size={18} color={colors.textMuted} />
@@ -114,11 +120,16 @@ export function SelectField({
                 onPress={() => choose(item)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: item.value === value }}
-                style={({ pressed }) => [styles.row, { minHeight: minTouch, gap: spacing.sm, opacity: pressed ? 0.6 : 1 }]}>
+                style={({ pressed }) => [
+                  styles.row,
+                  { minHeight: minTouch, gap: spacing.sm, opacity: pressed ? 0.6 : 1 },
+                ]}>
                 <AppText variant="title" style={{ flex: 1 }}>
                   {item.label}
                 </AppText>
-                {item.value === value ? <Feather name="check" size={18} color={colors.brand} /> : null}
+                {item.value === value ? (
+                  <Feather name="check" size={18} color={colors.brand} />
+                ) : null}
               </Pressable>
             )}
           />

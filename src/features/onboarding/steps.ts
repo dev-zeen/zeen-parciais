@@ -45,14 +45,6 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     route: '/(tabs)/rodada',
-    roundTab: 'partidas',
-    icon: 'activity',
-    area: 'Rodada · Partidas',
-    title: 'Placares da rodada',
-    body: 'Acompanhe os jogos da rodada com placar ao vivo. Toque numa partida para ver os lances de cada jogador.',
-  },
-  {
-    route: '/(tabs)/rodada',
     roundTab: 'tabela',
     icon: 'list',
     area: 'Rodada · Tabela',
@@ -64,8 +56,8 @@ export const TOUR_STEPS: TourStep[] = [
     roundTab: 'calendario',
     icon: 'calendar',
     area: 'Rodada · Calendário',
-    title: 'Próximos jogos',
-    body: 'Veja os jogos das próximas rodadas para planejar a escalação com antecedência.',
+    title: 'Jogos e rodadas',
+    body: 'Acompanhe os jogos da rodada com placar ao vivo e navegue pelas rodadas anteriores e futuras. Toque numa partida para ver os lances de cada jogador.',
   },
   {
     route: '/(tabs)/leagues',

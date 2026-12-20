@@ -66,8 +66,8 @@ export function RegisterForm({ credential, onRegistered }: RegisterFormProps) {
           <AppText variant="label" color="negative">
             *
           </AppText>{' '}
-          Campos obrigatórios. Você não escolhe senha agora: no primeiro acesso, entre com a data de nascimento só
-          com números (DDMMAAAA) e crie a sua senha.
+          Campos obrigatórios. Você não escolhe senha agora: no primeiro acesso, entre com a data de
+          nascimento só com números (DDMMAAAA) e crie a sua senha.
         </AppText>
         <FormError message={error} />
         <PrimaryAction title="Criar minha conta" icon="user-plus" onPress={submit} busy={busy} />

@@ -7,7 +7,10 @@ type AppleProfile = { fullName?: string; email?: string };
 export async function rememberAppleProfile(profile: AppleProfile): Promise<AppleProfile> {
   if (profile.fullName || profile.email) {
     const saved = await recallAppleProfile();
-    const merged = { fullName: profile.fullName ?? saved.fullName, email: profile.email ?? saved.email };
+    const merged = {
+      fullName: profile.fullName ?? saved.fullName,
+      email: profile.email ?? saved.email,
+    };
     await SecureStore.setItemAsync(KEY, JSON.stringify(merged)).catch(() => undefined);
     return merged;
   }

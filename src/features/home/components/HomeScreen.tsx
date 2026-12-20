@@ -13,6 +13,7 @@ import { useTokens } from '@/hooks/useTokens';
 import type { FullClubInfo } from '@/models/Club';
 
 import { useTeamOverview } from '../hooks/useTeamOverview';
+import { LeaguesSummaryCard } from './LeaguesSummaryCard';
 import { QuickLinks } from './QuickLinks';
 import { RoundCard } from './RoundCard';
 import { ScoreHistoryCard } from './ScoreHistoryCard';
@@ -37,7 +38,7 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { colors, spacing } = useTokens();
   const tabBarSpacing = useTabBarSpacing();
-  const { stats, chart, playedRounds } = useTeamOverview();
+  const { stats, rank, chart, playedRounds } = useTeamOverview();
   const players = team.atletas ?? [];
   const escalated = players.length > 0;
   const coach = team.time.nome_cartola;
@@ -69,7 +70,10 @@ export function HomeScreen({
           name={team.time.nome}
           subtitle={coach ? `Técnico: ${coach}` : 'Toque para ver o seu time'}
           stats={stats}
+          rank={rank}
         />
+
+        <QuickLinks />
 
         {isSeasonOver ? (
           <StateView
@@ -81,21 +85,16 @@ export function HomeScreen({
           <View style={{ gap: spacing.sm }}>
             <SectionHeader title="Rodada" />
             <RoundCard team={team} />
+            {escalated ? (
+              <>
+                <CaptainCard />
+                <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
+              </>
+            ) : null}
           </View>
         )}
 
-        <View style={{ gap: spacing.sm }}>
-          <SectionHeader title="Atalhos" />
-          <QuickLinks />
-        </View>
-
-        {!isSeasonOver && escalated ? (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader title="Seu time na rodada" />
-            <CaptainCard />
-            <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
-          </View>
-        ) : null}
+        <LeaguesSummaryCard />
 
         {playedRounds > 0 ? (
           <ScoreHistoryCard

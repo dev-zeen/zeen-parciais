@@ -1,8 +1,8 @@
 /**
- * Confere o contraste WCAG dos pares definidos em styles/tokens.ts.
+ * Confere o contraste WCAG dos pares definidos em src/styles/tokens.ts.
  * Uso: node scripts/check-contrast.mjs
  */
-import { contrastPairs, palette } from '../styles/tokens.ts';
+import { contrastPairs, palette } from '../src/styles/tokens.ts';
 
 function luminance(hex) {
   const value = hex.replace('#', '');

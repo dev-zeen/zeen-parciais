@@ -1,4 +1,4 @@
-import { fantasyApi } from '@/src/lib/http';
+import { fantasyApi } from '@/lib/http';
 
 import type {
   LineupView,

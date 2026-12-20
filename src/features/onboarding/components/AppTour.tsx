@@ -8,7 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { Pressable } from '@/components/ui/Pressable';
 import { useTokens } from '@/hooks/useTokens';
-import { useAuth } from '@/src/features/auth';
+import { useAuth } from '@/features/auth';
 import useRoundTabStore from '@/store/useRoundTabStore';
 
 import { TOUR_STEPS } from '../steps';
