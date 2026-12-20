@@ -174,7 +174,27 @@ export const radius = {
   full: 999,
 } as const;
 
-export const fontFamily = 'Satoshi-Variable';
+export const fontFamilies = {
+  regular: 'Nunito-Regular',
+  medium: 'Nunito-Medium',
+  bold: 'Nunito-Bold',
+  black: 'Nunito-Black',
+} as const;
+
+/** Família regular, usada quando o texto não define peso. */
+export const fontFamily = fontFamilies.regular;
+
+/**
+ * O Android ignora `fontWeight` em fontes
+ * próprias. Por isso cada peso usa um arquivo estático, escolhido pelo `fontWeight`.
+ */
+export function fontFor(weight?: string | number): string {
+  const value = Number(weight === 'bold' ? 700 : weight === 'normal' ? 400 : (weight ?? 400));
+  if (value >= 800) return fontFamilies.black;
+  if (value >= 600) return fontFamilies.bold;
+  if (value >= 500) return fontFamilies.medium;
+  return fontFamilies.regular;
+}
 
 export const fontSize = {
   caption: 11,

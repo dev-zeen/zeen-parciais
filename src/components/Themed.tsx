@@ -4,12 +4,14 @@
  */
 
 import {
+  StyleSheet,
   Text as DefaultText,
   TouchableOpacity as DefaultTouchableOpacity,
   View as DefaultView,
 } from 'react-native';
 
 import Colors from '@/constants/Colors';
+import { fontFor } from '@/styles/tokens';
 import { useThemeColor as useAppThemeColor } from '@/hooks/useThemeColor';
 
 type ThemeProps = {
@@ -42,11 +44,16 @@ export function TouchableOpacity(props: TouchableOpacityProps) {
   return <DefaultTouchableOpacity style={[{ backgroundColor }, style]} {...otherProps} />;
 }
 
-export function Text(props: TextProps) {
+const FONT_CLASS = /(^|\s)font-(light|normal|regular|medium|semibold|bold|extrabold|black)(\s|$)/;
+
+export function Text(props: TextProps & { className?: string }) {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const fontFamily = FONT_CLASS.test(otherProps.className ?? '')
+    ? undefined
+    : fontFor(StyleSheet.flatten(style)?.fontWeight);
 
-  return <DefaultText style={[{ color, fontFamily: 'Satoshi-Variable' }, style]} {...otherProps} />;
+  return <DefaultText style={[{ color, fontFamily }, style]} {...otherProps} />;
 }
 
 export function View(props: ViewProps) {

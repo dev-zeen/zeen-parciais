@@ -25,8 +25,10 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    'Satoshi-Variable': require('../../assets/fonts/Satoshi-Variable.ttf'),
-    'Satoshi-VariableItalic': require('../../assets/fonts/Satoshi-VariableItalic.ttf'),
+    'Nunito-Regular': require('../../assets/fonts/Nunito-Regular.ttf'),
+    'Nunito-Medium': require('../../assets/fonts/Nunito-Medium.ttf'),
+    'Nunito-Bold': require('../../assets/fonts/Nunito-Bold.ttf'),
+    'Nunito-Black': require('../../assets/fonts/Nunito-Black.ttf'),
     ...FontAwesome.font,
   });
 

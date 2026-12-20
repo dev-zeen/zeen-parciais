@@ -6,15 +6,16 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Satoshi-Variable'],
-        body: ['Satoshi-Variable'],
-        light: ['Satoshi-Variable'],
-        regular: ['Satoshi-Variable'],
-        medium: ['Satoshi-Variable'],
-        semibold: ['Satoshi-Variable'],
-        bold: ['Satoshi-Variable'],
-        extrabold: ['Satoshi-Variable'],
-        black: ['Satoshi-Variable'],
+        sans: ['Nunito-Regular'],
+        body: ['Nunito-Regular'],
+        light: ['Nunito-Regular'],
+        normal: ['Nunito-Regular'],
+        regular: ['Nunito-Regular'],
+        medium: ['Nunito-Medium'],
+        semibold: ['Nunito-Bold'],
+        bold: ['Nunito-Bold'],
+        extrabold: ['Nunito-Black'],
+        black: ['Nunito-Black'],
       },
       colors: {
         primary: {

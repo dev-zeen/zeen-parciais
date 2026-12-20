@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { fontFamily } from '@/styles/tokens';
+import { fontFor } from '@/styles/tokens';
 
 import { SPLASH_MARK, SPLASH_PILLS, SPLASH_VIEWBOX } from '@/constants/SplashArt';
 
@@ -181,7 +181,7 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
 const styles = StyleSheet.create({
   logo: { alignItems: 'center', gap: 8 },
   wordmark: {
-    fontFamily,
+    fontFamily: fontFor('700'),
     fontSize: 31,
     fontWeight: '700',
     letterSpacing: -0.5,

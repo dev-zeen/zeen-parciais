@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useTokens } from '@/hooks/useTokens';
-import { fontFamily } from '@/styles/tokens';
+import { fontFor } from '@/styles/tokens';
 
 type SearchFieldProps = {
   value: string;
@@ -62,8 +62,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 0,
     minHeight: 40,
-    fontFamily,
-    fontWeight: '400',
+    fontFamily: fontFor('400'),
     letterSpacing: 0,
     includeFontPadding: false,
     textAlignVertical: 'center',

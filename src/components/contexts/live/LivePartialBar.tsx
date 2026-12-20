@@ -15,7 +15,7 @@ import {
 import { useTokens } from '@/hooks/useTokens';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { numberToString } from '@/utils/parseTo';
-import { fontFamily } from '@/styles/tokens';
+import { fontFor } from '@/styles/tokens';
 import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 /** Altura da NavigationBar do Material 3 e da barra de abas clássica do iOS (< 26). */
@@ -238,14 +238,14 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   live: {
-    fontFamily,
+    fontFamily: fontFor('800'),
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '800',
     letterSpacing: 0.6,
   },
   caption: {
-    fontFamily,
+    fontFamily: fontFor('400'),
     fontSize: 11,
     lineHeight: 14,
   },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     maxWidth: 96,
   },
   captainPoints: {
-    fontFamily,
+    fontFamily: fontFor('700'),
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '700',
@@ -267,14 +267,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   valorization: {
-    fontFamily,
+    fontFamily: fontFor('700'),
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   score: {
-    fontFamily,
+    fontFamily: fontFor('800'),
     fontSize: 20,
     lineHeight: 24,
     fontWeight: '800',
@@ -285,11 +285,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   compactText: {
-    fontFamily,
+    fontFamily: fontFor('400'),
     fontSize: 14,
     fontVariant: ['tabular-nums'],
   },
   bold: {
+    fontFamily: fontFor('800'),
     fontWeight: '800',
   },
   floatingWrap: {

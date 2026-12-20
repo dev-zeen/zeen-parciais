@@ -1,7 +1,7 @@
 import { Text, TextProps } from 'react-native';
 
 import { useTokens } from '@/hooks/useTokens';
-import { Palette, fontFamily, fontSize, lineHeight } from '@/styles/tokens';
+import { Palette, fontFamilies, fontSize, lineHeight } from '@/styles/tokens';
 
 export type AppTextVariant = keyof typeof fontSize;
 
@@ -13,7 +13,6 @@ export type AppTextProps = TextProps & {
   align?: 'left' | 'center' | 'right';
 };
 
-const WEIGHTS = { regular: '400', medium: '500', bold: '700' } as const;
 
 export function AppText({
   variant = 'body',
@@ -31,10 +30,9 @@ export function AppText({
       {...props}
       style={[
         {
-          fontFamily,
+          fontFamily: fontFamilies[weight],
           fontSize: fontSize[variant],
           lineHeight: lineHeight[variant],
-          fontWeight: WEIGHTS[weight],
           color: resolvedColor,
           textAlign: align,
         },
