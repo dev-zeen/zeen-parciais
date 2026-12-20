@@ -8,6 +8,7 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
 - **Regras de negócio** (pontuação, capitão, reservas, ligas, polling, auth): leia
   `docs/funcionalidades-e-regras.md` **antes** de mexer em cálculo, autenticação ou dados. Não as deduza do código.
 - **Status do roadmap:** `docs/plano-melhorias.md`.
+- **Login social (Google/Apple):** IDs e variáveis em `docs/login-social.md`.
 
 ## Comandos
 
@@ -46,6 +47,7 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
   - Texto com `<AppText variant weight color>`; alertas com `appAlert()`, nunca `Alert` nativo.
   - Telas antigas usam NativeWind e `Themed`; não migre telas fora do escopo.
   - **Pressable:** use sempre o de `@/components/ui/Pressable`. O NativeWind 4 descarta `style` em função (`({ pressed }) => ...`) no Pressable do React Native.
+  - **Fonte:** Nunito em arquivos estáticos (`assets/fonts/Nunito-{Regular,Medium,Bold,Black}.ttf`). O peso vem da família, não do `fontWeight`: use `fontFamilies`/`fontFor(peso)` de `src/styles/tokens.ts` (o `AppText`, o `Themed` e as classes `font-*` já fazem isso). Não use fonte variável: no aparelho o `fontWeight` não escolhe o peso dela.
   - **Escudos:** só da API, via `getClubShield(url)`. Não adicione escudos ao bundle.
   - **Campeonato:** nada fixo de um campeonato (nome, zonas, número de clubes). Tudo vem da temporada ativa na API.
   - **Tutorial:** ao criar, renomear ou reorganizar uma aba ou tela principal, atualize `src/features/onboarding/steps.ts`.

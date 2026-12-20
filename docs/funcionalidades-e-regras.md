@@ -117,6 +117,8 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 - **Tokens:** `accessToken` (1h) e `refreshToken` (30 dias) no SecureStore (`localStorage` no web).
 - **Erro 401:** um único refresh (`/v1/app/auth/refresh`) é compartilhado pelas requisições pendentes, e cada uma é repetida **uma vez**. Refresh recusado encerra a sessão; erro de rede e 5xx não.
 - **Sessão nova a cada refresh:** o token antigo não vale mais. Reusar um token já trocado derruba todas as sessões daquela família.
+- **Excluir conta** (Perfil → Excluir conta, com a senha): a API anonimiza o usuário, apaga os vínculos com Google e Apple e encerra as sessões; o time vira "Time removido" para não mexer nas classificações das ligas. A política de privacidade (site devzeen.io, rota `/zeen-parciais-privacy-policy`) descreve esse fluxo: mudou o que o app coleta ou com quem compartilha, atualize a política junto.
+- **Login social:** IDs e chaves em `docs/login-social.md`.
 
 ### Tutorial do primeiro acesso — `src/features/onboarding`
 
