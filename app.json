@@ -1,29 +1,23 @@
 {
   "expo": {
-    "name": "Zeen Parciais",
+    "name": "Fantasy BR",
     "slug": "zeen-parciais-4prui4pe-fpzw7jvnpu4",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "zeenparciais",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.devzeen.zeenparciais",
       "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSAppTransportSecurity": {
-          "NSExceptionDomains": {
-            "api.cartola.globo.com": {
-              "NSExceptionRequiresForwardSecrecy": false,
-              "NSExceptionMinimumTLSVersion": "TLSv1.0",
-              "NSIncludesSubdomains": true
-            }
-          }
-        }
-      }
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -64,7 +58,9 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "tsconfigPaths": true,

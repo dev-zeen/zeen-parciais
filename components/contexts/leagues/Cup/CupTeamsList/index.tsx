@@ -1,1 +1,0 @@
-export { CupTeamsList } from './CupTeamsList';

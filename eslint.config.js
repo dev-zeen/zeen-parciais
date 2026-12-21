@@ -8,6 +8,21 @@ module.exports = defineConfig([
     ignores: ['dist/*'],
     rules: {
       'react/display-name': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*/*', '!@/features/*/index'],
+              message: 'Importe a feature pelo index.ts (src/features/<nome>).',
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    files: ['src/features/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 ]);
