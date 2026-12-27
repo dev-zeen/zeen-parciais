@@ -33,7 +33,7 @@ export function ErrorScreen({
               backgroundColor: colors.primary,
               paddingHorizontal: 24,
               paddingVertical: 12,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
             }}>
             <Text className="text-sm font-medium" style={{ color: colors.primaryForeground }}>
               Tentar novamente

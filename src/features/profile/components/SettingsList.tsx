@@ -205,7 +205,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
               styles.segment,
               {
                 backgroundColor: colors.surfaceSecondary,
-                borderRadius: radius.full,
+                borderRadius: radius.md,
                 padding: spacing.xxs,
               },
             ]}>
@@ -222,7 +222,7 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
                     styles.segmentItem,
                     {
                       minHeight: minTouch - spacing.xs,
-                      borderRadius: radius.full,
+                      borderRadius: radius.md,
                       gap: spacing.xxs,
                       backgroundColor: selected ? colors.surface : 'transparent',
                     },

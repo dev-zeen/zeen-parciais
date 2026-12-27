@@ -4,7 +4,7 @@ import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';
-import { Palette } from '@/styles/tokens';
+import { Palette, radius } from '@/styles/tokens';
 
 type ToastProps = {
   visible: boolean;
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     gap: 12,
-    borderRadius: 12,
+    borderRadius: radius.md,
     ...Platform.select({
       ios: {
         shadowColor: '#000',

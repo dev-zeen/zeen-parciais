@@ -8,7 +8,7 @@ type StatusErrorMessagesProps = {
 
 export const StatusErrorMessages: StatusErrorMessagesProps = {
   401: {
-    message: 'Entre na sua conta Globo para acessar seus dados.',
+    message: 'Entre na sua conta para acessar seus dados.',
     code: 401,
     buttonText: 'Voltar',
   },

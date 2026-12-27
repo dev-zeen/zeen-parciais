@@ -203,7 +203,7 @@ export function MarketPlayerCard({
             styles.button,
             {
               minHeight: minTouch - 8,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
               overflow: 'hidden',
               backgroundColor: button.bg,
               opacity: pressed ? 0.8 : 1,

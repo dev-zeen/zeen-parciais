@@ -35,6 +35,21 @@ export function clearLineup(lineupPlayers: LineupPosition[]) {
   });
 }
 
+/**
+ * Junta só a pontuação da rodada ao jogador. Clube, foto e nome continuam os da escalação: as
+ * parciais podem vir do cache do aparelho, com dados antigos ou incompletos.
+ */
+export function withLiveStats<T extends FullPlayer | LineupPlayer>(player: T, stats: PlayerStats) {
+  const live = stats.atletas[player.atleta_id];
+  if (!live) return player;
+  return {
+    ...player,
+    pontuacao: live.pontuacao,
+    scout: live.scout,
+    entrou_em_campo: live.entrou_em_campo,
+  };
+}
+
 export function fillPlayersInLineup({
   players,
   arrayFillTarget,
@@ -58,12 +73,7 @@ export function fillPlayersInLineup({
         usedPlayers[player.atleta_id] = true;
 
         const playerData =
-          isMarketClose && playerStats
-            ? {
-                ...player,
-                ...playerStats.atletas[player.atleta_id],
-              }
-            : player;
+          isMarketClose && playerStats ? withLiveStats(player, playerStats) : player;
 
         itemFormation.player = playerData;
       }
@@ -149,19 +159,14 @@ export function fillLineupOnChangeFormation(
 
   lineupPlayers.starting.forEach((item) => {
     if (item.player) {
-      const { posicao_id, atleta_id } = item.player;
+      const { posicao_id } = item.player;
       const emptyIndex = newLineup.starting.findIndex(
         (itemFormation) => itemFormation.position === posicao_id && !itemFormation.player
       );
 
       if (emptyIndex !== -1) {
         const player =
-          isMarketClose && playerStats
-            ? {
-                ...item.player,
-                ...playerStats?.atletas[atleta_id],
-              }
-            : item.player;
+          isMarketClose && playerStats ? withLiveStats(item.player, playerStats) : item.player;
 
         newLineup.starting[emptyIndex].player = player;
       } else {

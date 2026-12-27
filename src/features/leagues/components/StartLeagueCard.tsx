@@ -30,7 +30,7 @@ function stageNames(stages: number) {
 }
 
 export function StartLeagueCard({ league }: { league: League }) {
-  const { colors, spacing } = useTokens();
+  const { colors, spacing, radius } = useTokens();
   const actions = useLeagueActions(league.id);
   const [legs, setLegs] = useState<'1' | '2'>('1');
   const knockout = league.format === 'KNOCKOUT';
@@ -85,7 +85,7 @@ export function StartLeagueCard({ league }: { league: League }) {
                 flexDirection: 'row',
                 gap: spacing.xs,
                 padding: spacing.xs,
-                borderRadius: 12,
+                borderRadius: radius.md,
                 backgroundColor: colors.dangerSubtle,
               }}>
               <Feather name="alert-triangle" size={16} color={colors.dangerText} />

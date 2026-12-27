@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { FantasyMarketBoard, FantasyMarketStatusView } from '../../types';
-import { toMarket, toMarketStatus, toMatches, toPlayerHistory, toScoredFromPartials, toTopPlayers } from '../legacyModels';
+import { toMarket, toMarketStatus, toMatches, toPlayerHistory, toScoredFromPartials, toScoredFromRound, toTopPlayers } from '../legacyModels';
 
 const club = { id: 10, name: 'Flamengo', shortName: 'FLA', shieldUrl: 'https://x/fla.png' };
 const rival = { id: 11, name: 'Palmeiras', shortName: 'PAL', shieldUrl: null };
@@ -103,6 +103,24 @@ describe('legacyModels', () => {
     );
     expect(Object.keys(stats.atletas)).toEqual(['1']);
     expect(stats.atletas['1'].pontuacao).toBe(4.2);
+  });
+
+  it('keeps the player photo in the saved round scores', () => {
+    const photoUrl = 'https://x/pedro.png';
+    const withPhoto = { ...board, players: [{ ...board.players[0], photoUrl }] };
+    const scores = [
+      {
+        playerId: 1,
+        nickname: 'Pedro',
+        position: 'ATA' as const,
+        club,
+        played: true,
+        points: 4.2,
+        scouts: { G: 1 },
+      },
+    ];
+    expect(toScoredFromRound(3, scores, withPhoto).atletas['1'].foto).toBe(photoUrl);
+    expect(toScoredFromRound(3, scores, null).atletas['1'].foto).toBe('');
   });
 
   it('builds a running average in the player history', () => {

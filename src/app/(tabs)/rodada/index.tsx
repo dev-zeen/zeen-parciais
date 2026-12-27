@@ -21,6 +21,7 @@ import { StateView } from '@/components/ui/StateView';
 import { useAuth } from '@/features/auth';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
+import { useRoundLive } from '@/hooks/useRoundLive';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
@@ -56,6 +57,7 @@ export default function RodadaScreen() {
     isErrorMarketStatus,
     onRefetchMarketStatus,
   } = useMarketStatus();
+  const { isRoundLive } = useRoundLive();
   const { data: market } = useGetMarket();
   const { playerStats, onRefetchStats, isLoadingPlayerStats } = usePlayerStats();
   const { onRefetchValorizations, valorizations } = useValorization();
@@ -122,7 +124,12 @@ export default function RodadaScreen() {
   }
 
   const isPlayers = activeTab === 'jogadores';
-  const listStyle = { padding: spacing.md, paddingBottom: tabBarSpacing.contentBottom };
+  const listStyle = {
+    paddingHorizontal: spacing.md,
+    // O topo fixo já deixa spacing.xs acima da lista
+    paddingTop: spacing.md - spacing.xs,
+    paddingBottom: tabBarSpacing.contentBottom,
+  };
   const separator = () => <View style={{ height: spacing.xs }} />;
 
   const signInHint = !isAutheticated ? (
@@ -152,8 +159,15 @@ export default function RodadaScreen() {
   return (
     <SafeAreaViewContainer edges={['top']}>
       {/* Topo fixo: status da rodada, alternância e busca */}
-      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.xs, gap: spacing.sm }}>
-        <MarketStatusCard />
+      <View
+        style={{
+          paddingHorizontal: spacing.md,
+          // Embaixo: a lista rola sem encostar na busca
+          paddingVertical: spacing.xs,
+          gap: spacing.sm,
+        }}>
+        {/* A faixa ao vivo da barra de abas já mostra a rodada em andamento */}
+        {isRoundLive ? null : <MarketStatusCard />}
         <SegmentedControl
           options={[
             { value: 'jogadores', label: 'Jogadores' },

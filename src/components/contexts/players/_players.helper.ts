@@ -12,7 +12,7 @@ export function onGetPlayersPlayed(
       Object.keys(playerStats.atletas).map((item: string) => {
         return {
           ...(playerStats.atletas as IPlayerStats)[item],
-          appreciation: appreciations?.atletas[item]?.variacao_num,
+          valorization: appreciations?.atletas[item]?.variacao_num,
         };
       });
 

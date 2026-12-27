@@ -56,7 +56,7 @@ Tudo em **console.cloud.google.com/auth**, no mesmo projeto.
 
 | Sintoma | Causa |
 |---|---|
-| Os botões não aparecem | Chaves `EXPO_PUBLIC_GOOGLE_*` vazias, ou o app está no Expo Go |
+| O botão do Google avisa que o login "ainda não está disponível nesta versão" | Chaves `EXPO_PUBLIC_GOOGLE_*` vazias, ou o app está no Expo Go |
 | Android: `DEVELOPER_ERROR` | SHA-1 ou package do cliente Android diferente do build |
 | iOS: o Google fecha na hora | Falta o esquema de URL, ou o build é anterior à configuração |
 | API: `invalid_identity_token` | `ZEEN_GOOGLE_WEB_CLIENT_ID` ou `ZEEN_GOOGLE_IOS_CLIENT_ID` vazio ou diferente do app |

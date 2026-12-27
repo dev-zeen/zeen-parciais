@@ -1,7 +1,10 @@
-import { Feather } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
+import {
+  ValorizationLabel,
+  valorizationToSpeech,
+} from '@/components/contexts/players/ValorizationLabel';
 import { AppText } from '@/components/ui/AppText';
 import { getClubShield } from '@/constants/ClubShields';
 import { SCOUTS } from '@/constants/Scouts';
@@ -9,7 +12,6 @@ import { useAuth } from '@/features/auth';
 import { useTokens } from '@/hooks/useTokens';
 import { Club } from '@/models/Club';
 import { Player, Position } from '@/models/Stats';
-import { numberToString } from '@/utils/parseTo';
 
 interface PlayerCardProps {
   player: Player;
@@ -33,14 +35,14 @@ export const PlayerCard = memo(
     const scouts = Object.entries(player.scout ?? {}) as [keyof typeof SCOUTS, number][];
     const scoreTone =
       player.pontuacao > 0 ? 'successText' : player.pontuacao < 0 ? 'dangerText' : 'textSecondary';
-    const showValorization = isAutheticated && !!valorization;
+    const showValorization = isAutheticated && valorization != null;
 
     return (
       <View
         accessible
         accessibilityLabel={`${player.apelido}, ${position?.nome ?? ''}, ${club?.nome ?? ''}, ${scoreFormat.format(player.pontuacao)} pontos${
-          isPlayerOnMyLineup ? ', está no seu time' : ''
-        }`}
+          showValorization ? `, ${valorizationToSpeech(valorization)}` : ''
+        }${isPlayerOnMyLineup ? ', está no seu time' : ''}`}
         style={[
           styles.card,
           {
@@ -80,21 +82,7 @@ export const PlayerCard = memo(
 
         <View style={styles.side}>
           <View style={styles.scoreRow}>
-            {showValorization ? (
-              <View style={styles.valorization}>
-                <Feather
-                  name={valorization < 0 ? 'arrow-down' : 'arrow-up'}
-                  size={12}
-                  color={valorization < 0 ? colors.dangerText : colors.successText}
-                />
-                <AppText
-                  variant="label"
-                  weight="medium"
-                  color={valorization < 0 ? 'dangerText' : 'successText'}>
-                  {numberToString(valorization)}
-                </AppText>
-              </View>
-            ) : null}
+            {showValorization ? <ValorizationLabel value={valorization} /> : null}
             <AppText variant="title" weight="medium" color={scoreTone}>
               {scoreFormat.format(player.pontuacao)}
             </AppText>
@@ -156,11 +144,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  valorization: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 1,
   },
   scouts: {
     flexDirection: 'row',

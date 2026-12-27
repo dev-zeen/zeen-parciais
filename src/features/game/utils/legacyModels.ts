@@ -183,7 +183,12 @@ export function toMatches(round: number, matches: FantasyMatch[]): Matches {
   };
 }
 
-export function toScoredFromRound(round: number, scores: FantasyPlayerScore[]): PlayerStats {
+export function toScoredFromRound(
+  round: number,
+  scores: FantasyPlayerScore[],
+  board: FantasyMarketBoard | null
+): PlayerStats {
+  const photos = new Map(board?.players.map((player) => [player.id, player.photoUrl]));
   const atletas: IPlayerStats = {};
   scores
     .filter((score) => score.played)
@@ -191,7 +196,7 @@ export function toScoredFromRound(round: number, scores: FantasyPlayerScore[]): 
       atletas[String(score.playerId)] = {
         id: String(score.playerId),
         apelido: score.nickname,
-        foto: '',
+        foto: photos.get(score.playerId) ?? '',
         pontuacao: Number(score.points) || 0,
         posicao_id: POSITION_ID[score.position],
         clube_id: score.club.id,

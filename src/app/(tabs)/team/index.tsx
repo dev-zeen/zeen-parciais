@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
 import Market from '@/app/(tabs)/team/market';
+import { CurrentFormation } from '@/components/contexts/team/CurrentFormation';
 import { FormationChangeModal } from '@/components/contexts/team/FormationChangeModal';
 import { FormationSelector } from '@/components/contexts/team/FormationSelector';
 import { LineupInsightsCard } from '@/components/contexts/team/LineupInsightsCard';
@@ -37,6 +38,7 @@ import { StateView } from '@/components/ui/StateView';
 import { FORMATIONS } from '@/constants/Formations';
 import { MARKET_STATUS_NAME } from '@/constants/Market';
 import useMarketStatus from '@/hooks/useMarketStatus';
+import useValorization from '@/hooks/useValorization';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -73,6 +75,7 @@ export default () => {
     isLineupLocked,
     onRefetchMarketStatus,
   } = useMarketStatus();
+  const { onRefetchValorizations } = useValorization();
 
   const { mutate, isPending: isSaving } = useSaveTeam();
 
@@ -208,7 +211,7 @@ export default () => {
     // Force remount of BottomSheet to reset SafeAreaView
     setBottomSheetKey((prev) => prev + 1);
 
-    return Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub()])
+    return Promise.allSettled([onRefetchPlayerStats(), onRefetchMyClub(), onRefetchValorizations()])
       .then((results) => {
         const myClubResult = results[1];
         if (myClubResult.status !== 'fulfilled') return;
@@ -234,7 +237,14 @@ export default () => {
         console.log('⚠️ Falha inesperada no refresh:', err);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMarketClose, isSeasonOver, onRefetchMyClub, onRefetchPlayerStats, playerStats]);
+  }, [
+    isMarketClose,
+    isSeasonOver,
+    onRefetchMyClub,
+    onRefetchPlayerStats,
+    onRefetchValorizations,
+    playerStats,
+  ]);
   const { refreshing: pullRefreshing, onRefresh: onPullRefresh } = usePullToRefresh(onRefresh);
 
   // Se a escalação travar com a tela aberta (o mercado fechou), fecha o que edita o time,
@@ -402,16 +412,14 @@ export default () => {
           // Com a barra de salvar, ela já fica entre o conteúdo e a barra de abas
           paddingBottom: isLineupLocked ? tabBarSpacing.contentBottom : 16,
         }}>
-        {isLineupLocked && (
+        {isSeasonOver && (
           <Card
             accessible
             accessibilityRole="alert"
             style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-            <Feather name={isSeasonOver ? 'flag' : 'lock'} size={16} color={colors.textSecondary} />
+            <Feather name="flag" size={16} color={colors.textSecondary} />
             <AppText variant="label" color="textSecondary" style={{ flex: 1 }}>
-              {isSeasonOver
-                ? `Temporada ${marketStatus.temporada} encerrada. Esta é sua escalação final; o mercado só reabre na próxima temporada.`
-                : 'Mercado fechado. A escalação não pode ser alterada até o mercado reabrir.'}
+              {`Temporada ${marketStatus.temporada} encerrada. Esta é sua escalação final; o mercado só reabre na próxima temporada.`}
             </AppText>
           </Card>
         )}
@@ -425,20 +433,20 @@ export default () => {
           disabled={isLineupLocked}
         />
 
-        <FormationSelector
-          formation={formation || initialLineupTeamFormation}
-          disabled={isLineupLocked}
-          onFormationChange={formationChange.change}
-        />
+        {isLineupLocked ? (
+          <CurrentFormation formation={formation || initialLineupTeamFormation} />
+        ) : (
+          <FormationSelector
+            formation={formation || initialLineupTeamFormation}
+            onFormationChange={formationChange.change}
+          />
+        )}
 
         {!isLineupLocked && (
           <SegmentedControl
             options={FIELD_STAT_OPTIONS}
             value={fieldStat}
-            onChange={(value) => {
-              haptics.selection();
-              updateFieldStat(value);
-            }}
+            onChange={updateFieldStat}
           />
         )}
 

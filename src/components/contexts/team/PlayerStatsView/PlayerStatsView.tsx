@@ -95,7 +95,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
             className="flex-row flex-wrap justify-between"
             style={{ gap: 8, backgroundColor: 'transparent' }}>
             <View
-              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              className="flex-1 min-w-[45%] p-3 rounded-lg"
               style={{ backgroundColor: tk.successSubtle }}>
               <View
                 className="flex-row items-center justify-between"
@@ -114,7 +114,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
             </View>
 
             <View
-              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              className="flex-1 min-w-[45%] p-3 rounded-lg"
               style={{ backgroundColor: tk.dangerSubtle }}>
               <View
                 className="flex-row items-center justify-between"
@@ -133,7 +133,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
             </View>
 
             <View
-              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              className="flex-1 min-w-[45%] p-3 rounded-lg"
               style={{ backgroundColor: tk.primarySubtle }}>
               <View
                 className="flex-row items-center justify-between"
@@ -152,7 +152,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
             </View>
 
             <View
-              className="flex-1 min-w-[45%] p-3 rounded-xl"
+              className="flex-1 min-w-[45%] p-3 rounded-lg"
               style={{ backgroundColor: tk.secondarySubtle }}>
               <View
                 className="flex-row items-center justify-between"
@@ -211,7 +211,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
               return (
                 <View
                   key={`round-${stat.rodada_id}`}
-                  className="flex-row items-center justify-between p-3 rounded-xl"
+                  className="flex-row items-center justify-between p-3 rounded-lg"
                   style={{ backgroundColor: tk.surfaceSecondary }}>
                   <View
                     className="flex-row items-center"

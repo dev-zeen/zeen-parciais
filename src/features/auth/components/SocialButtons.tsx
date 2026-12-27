@@ -53,7 +53,7 @@ export function SocialButtons({ busy, onPress }: SocialButtonsProps) {
               styles.button,
               {
                 minHeight: minTouch + 8,
-                borderRadius: radius.full,
+                borderRadius: radius.md,
                 backgroundColor: background,
                 borderColor: border,
                 gap: spacing.xs,

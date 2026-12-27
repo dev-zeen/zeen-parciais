@@ -4,6 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components/ui/Pressable';
 
 import {
+  COMPACT_AVATAR_SIZE,
+  COMPACT_LABEL_HEIGHT,
+  COMPACT_NAME_GAP,
   PLAYER_AVATAR_SIZE,
   PLAYER_LABEL_HEIGHT,
   PLAYER_SLOT_MAX_WIDTH,
@@ -17,6 +20,8 @@ type AddPlayerButtonProps = {
   onPurchasePlayerOnMarket: (player: LineupPosition) => void;
   isViewOnly?: boolean;
   width?: number;
+  /** Mesmas medidas do jogador compacto */
+  compact?: boolean;
 };
 
 const POSITION_NAMES: Record<string, string> = {
@@ -33,6 +38,7 @@ export function AddPlayerButton({
   onPurchasePlayerOnMarket,
   isViewOnly = false,
   width = PLAYER_SLOT_MAX_WIDTH,
+  compact = false,
 }: AddPlayerButtonProps) {
   const { field } = useTokens();
   const abbr = positionLineup?.abbr ?? '';
@@ -49,12 +55,18 @@ export function AddPlayerButton({
       accessibilityHint={isViewOnly ? undefined : 'Abre o mercado nesta posição'}
       style={({ pressed }) => [
         styles.slot,
+        compact && styles.slotCompact,
         { width, minHeight: MIN_TOUCH, opacity: pressed ? 0.7 : 1 },
       ]}>
       {/* Reserva o espaço da etiqueta do jogador para as vagas alinharem com os avatares */}
-      <View style={{ height: PLAYER_LABEL_HEIGHT }} />
+      <View style={{ height: compact ? COMPACT_LABEL_HEIGHT : PLAYER_LABEL_HEIGHT }} />
 
-      <View style={[styles.circle, { backgroundColor: field.slotBg, borderColor: field.slotRing }]}>
+      <View
+        style={[
+          styles.circle,
+          compact && styles.circleCompact,
+          { backgroundColor: field.slotBg, borderColor: field.slotRing },
+        ]}>
         <Feather
           name="plus"
           size={18}
@@ -63,7 +75,12 @@ export function AddPlayerButton({
         />
       </View>
 
-      <View style={[styles.name, { backgroundColor: field.chipBg }]}>
+      <View
+        style={[
+          styles.name,
+          compact && styles.nameCompact,
+          { backgroundColor: field.chipBg },
+        ]}>
         <AppText
           variant="caption"
           weight="medium"
@@ -83,6 +100,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
+  slotCompact: {
+    gap: 1,
+  },
   circle: {
     width: PLAYER_AVATAR_SIZE,
     height: PLAYER_AVATAR_SIZE,
@@ -90,6 +110,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  circleCompact: {
+    width: COMPACT_AVATAR_SIZE,
+    height: COMPACT_AVATAR_SIZE,
+    borderRadius: COMPACT_AVATAR_SIZE / 2,
+  },
+  nameCompact: {
+    marginTop: COMPACT_NAME_GAP,
   },
   name: {
     paddingHorizontal: 6,

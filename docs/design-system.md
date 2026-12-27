@@ -41,7 +41,8 @@ Regras:
 
 - Não use `primary`/`success`/`info` claros como texto: use o `<cor>Text`.
 - Badge = `<cor>Subtle` + `<cor>Text`. No máximo dois tons de badge por card.
-- Chip/segmento selecionado = `primarySubtle` + `primaryText` com contorno (não depende só da cor).
+- Chip selecionado = `primarySubtle` + `primaryText` com contorno (não depende só da cor).
+- Abas dentro da tela usam sempre `SegmentedControl`: trilho translúcido, segmento ativo mais claro que o trilho nos dois temas, deslizando com vibração leve, e `primaryText` no texto ativo.
 - Campinho e selos sobre foto usam `field` e as cores do tema claro nos dois temas.
 
 ## Tipografia
@@ -59,6 +60,13 @@ A fonte variável não é usada: o padrão dela é o peso 900 e no aparelho o `f
 - Nunca passe `fontWeight` junto da família: o Android aplica negrito sintético. O `Themed` remove e o Tailwind tem `corePlugins.fontWeight: false`.
 - Números que mudam (parciais, preço) usam `fontVariant: ['tabular-nums']` (a Satoshi tem `tnum`).
 - Escala: caption 11/14, label 12/16, body 14/20, title 16/22, heading 20/26, display 28/34.
+
+## Raio
+
+O raio geral do app é **8px**: `radius.sm`, `radius.md` e `radius.lg` valem 8 (use `radius.md` em código novo; `rounded-lg` nas telas em NativeWind). Vale para card, botão, campo, segmento, sheet, modal e toast.
+
+- `radius.full` só para o que é redondo por natureza: avatar, ponto, selo, chip, badge e botão só de ícone.
+- Trilhas, barras de gráfico e etiquetas pequenas (até 4px de raio) seguem a própria altura.
 
 ## Pendências conhecidas
 

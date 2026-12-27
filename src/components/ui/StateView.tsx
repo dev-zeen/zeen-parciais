@@ -44,7 +44,7 @@ export function StateView({
             marginTop: spacing.xs,
             minHeight: minTouch,
             paddingHorizontal: spacing.lg,
-            borderRadius: radius.full,
+            borderRadius: radius.md,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: colors.primary,

@@ -239,7 +239,7 @@ export function MarketFiltersSheet({
             styles.footerButton,
             {
               minHeight: minTouch,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
               backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.75 : 1,
             },
@@ -257,7 +257,7 @@ export function MarketFiltersSheet({
             {
               flex: 1.4,
               minHeight: minTouch,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
               backgroundColor: colors.primary,
               opacity: pressed ? 0.8 : 1,
             },

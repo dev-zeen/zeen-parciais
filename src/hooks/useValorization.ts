@@ -7,6 +7,8 @@ import { useGetMarket } from '@/queries/market.query';
 import { useGetAppreciations } from '@/queries/players.query';
 import { onGetFromStorage } from '@/utils/asyncStorage';
 
+const NO_VALORIZATIONS: Appreciations = { atletas: {} };
+
 const useValorization = () => {
   const { isMarketClose, allowRequest } = useMarketStatus();
 
@@ -33,12 +35,10 @@ const useValorization = () => {
 
   const valorizations = useMemo<Appreciations | undefined>(() => {
     // Mercado fechado: a resposta da consulta (atualizada a cada 30 s) e, até ela
-    // chegar, a última cópia salva no aparelho.
+    // chegar, a última cópia salva no aparelho. Uma resposta vazia vale: ninguém jogou ainda,
+    // e a variação da rodada anterior não pode aparecer como parcial desta.
     if (isMarketClose) {
-      if (liveValorizations?.atletas && Object.keys(liveValorizations.atletas).length > 0) {
-        return liveValorizations;
-      }
-      if (storedValorizations) return storedValorizations;
+      return liveValorizations ?? storedValorizations ?? NO_VALORIZATIONS;
     }
 
     return market?.atletas
