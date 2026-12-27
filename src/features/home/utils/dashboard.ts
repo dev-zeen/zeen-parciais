@@ -36,6 +36,22 @@ export function matchProgress(matches?: MatchLike[] | null): MatchProgress | nul
   };
 }
 
+/** Resumo das partidas da rodada: "3 jogos encerrados · 1 ao vivo · 6 a jogar". */
+export function matchProgressLabel(progress: MatchProgress | null): string | null {
+  if (!progress || progress.total === 0) return null;
+  const { total, inProgress, finished } = progress;
+  const upcoming = total - inProgress - finished;
+  if (finished === total) return 'todos os jogos encerrados';
+  if (upcoming === total) return 'nenhum jogo começou';
+  return [
+    finished ? `${finished} ${finished === 1 ? 'jogo encerrado' : 'jogos encerrados'}` : null,
+    inProgress ? `${inProgress} ao vivo` : null,
+    upcoming ? `${upcoming} a jogar` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /**
  * Momento da rodada visto pela Início.
  * open: mercado aberto · pre: mercado fechado, nenhum jogo começou · live: alguma partida em

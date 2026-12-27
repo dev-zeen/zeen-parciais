@@ -45,7 +45,7 @@ export function LineupCard({ team }: { team: FullClubInfo }) {
       : 'Escalação confirmada'
     : isOpen
       ? 'Você ainda não escalou o time'
-      : 'Sem escalação nesta rodada';
+      : 'Você não escalou nesta rodada';
   const subtitle = escalated
     ? [
         formation,
@@ -58,7 +58,7 @@ export function LineupCard({ team }: { team: FullClubInfo }) {
       ? closingLabel
         ? `Escale até ${closingLabel} para pontuar.`
         : 'Escale antes do mercado fechar para pontuar.'
-      : 'O mercado fechou sem uma escalação sua. Volte quando ele abrir.';
+      : 'Seu time não pontua nesta rodada. Quando o mercado abrir, escale para a próxima.';
   const link: { title: string; href: Href } | null = escalated
     ? isOpen
       ? { title: 'Editar', href: '/(tabs)/team' }

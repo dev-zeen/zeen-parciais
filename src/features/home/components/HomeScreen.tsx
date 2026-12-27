@@ -14,6 +14,7 @@ import { useTeamOverview } from '../hooks/useTeamOverview';
 import { DashboardHeader } from './DashboardHeader';
 import { LeaguesSummaryCard } from './LeaguesSummaryCard';
 import { LineupCard } from './LineupCard';
+import { MarketClosedCard } from './MarketClosedCard';
 import { PlayersPerformanceCard } from './PlayersPerformanceCard';
 import { QuickLinks } from './QuickLinks';
 import { RoundHero } from './RoundHero';
@@ -34,6 +35,8 @@ type HomeScreenProps = {
  * - mercado aberto e antes dos jogos: preparação (patrimônio, saldo, escalação, alertas);
  * - jogos começados: parciais (pontos, patrimônio projetado, desempenho dos atletas);
  * - jogos encerrados: resultado parcial final até a consolidação.
+ * Fora do mercado aberto, o card de mercado fechado sempre aparece; sem escalação na rodada,
+ * o aviso de que o time não foi escalado também.
  */
 export function HomeScreen({
   team,
@@ -83,7 +86,8 @@ export function HomeScreen({
               phase={phase}
               progress={progress}
             />
-            {preparing ? <LineupCard team={team} /> : null}
+            {phase !== 'open' ? <MarketClosedCard phase={phase} progress={progress} /> : null}
+            {preparing || !escalated ? <LineupCard team={team} /> : null}
             {preparing && escalated ? (
               <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
             ) : null}

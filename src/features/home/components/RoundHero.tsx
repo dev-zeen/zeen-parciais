@@ -37,6 +37,7 @@ type RoundHeroProps = {
 
 /**
  * Painel principal da Início. Mercado aberto ou antes dos jogos: o time e o dinheiro.
+ * Sem escalação na rodada, segue mostrando o time e o dinheiro, porque não há parcial.
  * Com jogos começados: as parciais (pontos e patrimônio), com o indicador ao vivo só
  * enquanto alguma partida está em andamento.
  */
@@ -58,10 +59,7 @@ export function RoundHero({ team, overview, competition, phase, progress }: Roun
   const round = marketStatus.rodada_atual;
   const lastRound = currentRoundInfo?.rodadaFinal;
   const roundLabel = `${isOpen ? 'Próxima: rodada' : 'Rodada'} ${round}${lastRound ? ` de ${lastRound}` : ''}`;
-  const status =
-    phase === 'pre' && !escalated
-      ? { label: 'Mercado fechado', tone: 'warning' as const }
-      : PHASE[phase];
+  const status = PHASE[phase];
   const updatedAt =
     (phase === 'live' || phase === 'running') && overview.live.updatedAt
       ? format(overview.live.updatedAt, 'HH:mm')
@@ -136,8 +134,8 @@ export function RoundHero({ team, overview, competition, phase, progress }: Roun
         {phase === 'live' ? <LiveRefreshBar /> : null}
       </View>
 
-      {isOpen || phase === 'pre' ? (
-        <MarketPanel overview={overview} total={total} locked={phase === 'pre'} />
+      {isOpen || phase === 'pre' || !escalated ? (
+        <MarketPanel overview={overview} total={total} locked={!isOpen} />
       ) : (
         <LivePanel overview={overview} phase={phase} total={total} />
       )}

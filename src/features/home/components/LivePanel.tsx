@@ -24,25 +24,11 @@ type LivePanelProps = { overview: TeamOverview; phase: RoundPhase; total: number
 export function LivePanel({ overview, phase, total }: LivePanelProps) {
   const { colors, spacing } = useTokens();
   const { live, market, lastClosedRound, rank, rankChange } = overview;
-  const escalated = total > 0;
   const ended = phase === 'finished' || phase === 'updating';
   const vsLast = ended && lastClosedRound ? live.score - lastClosedRound.pontos : null;
   const valorizationTone =
     live.valorization > 0 ? 'successText' : live.valorization < 0 ? 'dangerText' : 'onHero';
   const pending = Math.max(total - live.played, 0);
-
-  if (!escalated) {
-    return (
-      <View style={{ gap: spacing.xxs }}>
-        <AppText variant="display" weight="bold" color="onHero">
-          —
-        </AppText>
-        <AppText variant="label" color="onHeroMuted">
-          Sem escalação nesta rodada. Volte quando o mercado abrir.
-        </AppText>
-      </View>
-    );
-  }
 
   return (
     <>

@@ -8,6 +8,7 @@ import {
   featuredLeague,
   leagueGaps,
   matchProgress,
+  matchProgressLabel,
   playerMatchState,
   rankChange,
   roundPhase,
@@ -72,6 +73,27 @@ describe('matchProgress', () => {
 
   it('sem partidas carregadas', () => {
     expect(matchProgress(undefined)).toBeNull();
+  });
+});
+
+describe('matchProgressLabel', () => {
+  const label = (total: number, inProgress: number, finished: number) =>
+    matchProgressLabel({ total, inProgress, finished, nextKickoff: null });
+
+  it('resume as partidas e omite o que está zerado', () => {
+    expect(label(10, 1, 3)).toBe('3 jogos encerrados · 1 ao vivo · 6 a jogar');
+    expect(label(10, 0, 1)).toBe('1 jogo encerrado · 9 a jogar');
+    expect(label(10, 2, 0)).toBe('2 ao vivo · 8 a jogar');
+  });
+
+  it('antes do primeiro jogo e depois do último', () => {
+    expect(label(10, 0, 0)).toBe('nenhum jogo começou');
+    expect(label(10, 0, 10)).toBe('todos os jogos encerrados');
+  });
+
+  it('sem partidas não mostra nada', () => {
+    expect(matchProgressLabel(null)).toBeNull();
+    expect(label(0, 0, 0)).toBeNull();
   });
 });
 
