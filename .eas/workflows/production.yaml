@@ -29,11 +29,10 @@ jobs:
 
       - name: Variáveis de ambiente do EAS
         run: |
-          : "${EXPO_PUBLIC_API_URL:?EXPO_PUBLIC_API_URL não definida}"
-          : "${EXPO_PUBLIC_GLOBOID_BASE_URL:?EXPO_PUBLIC_GLOBOID_BASE_URL não definida}"
-          : "${EXPO_PUBLIC_AUTH_URL:?EXPO_PUBLIC_AUTH_URL não definida}"
-          : "${EXPO_PUBLIC_GLOBOID_CLIENT_ID:?EXPO_PUBLIC_GLOBOID_CLIENT_ID não definida}"
-          : "${EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE:?EXPO_PUBLIC_GLOBOID_TOKEN_KEY_LOCAL_STORAGE não definida}"
+          : "${EXPO_PUBLIC_FANTASY_API_URL:?EXPO_PUBLIC_FANTASY_API_URL não definida}"
+          : "${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:?EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID não definida}"
+          : "${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:?EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID não definida}"
+          : "${EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME:?EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME não definida}"
 
       - name: Typecheck, lint e testes unitários
         run: npm run check
