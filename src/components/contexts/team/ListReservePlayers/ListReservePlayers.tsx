@@ -39,7 +39,7 @@ type ListReservePlayersProps = {
 };
 
 const SCREEN_PADDING = 16;
-const CARD_PADDING = 16;
+const CARD_PADDING = 12;
 
 export function ListReservePlayers({
   lineup,
@@ -101,8 +101,8 @@ export function ListReservePlayers({
           isViewOnly
             ? undefined
             : luxuryReserve
-              ? 'Entram se o titular da posição não jogar. A estrela marca o reserva de luxo.'
-              : 'Entram se o titular da posição não jogar. Toque em um reserva para escolher o de luxo.'
+              ? 'A estrela marca o reserva de luxo.'
+              : 'Toque em um reserva para escolher o de luxo.'
         }
         right={
           <Badge
@@ -120,6 +120,7 @@ export function ListReservePlayers({
             <TeamPlayer
               key={player.atleta_id}
               width={slotWidth}
+              compact
               isViewOnly={isViewOnly}
               player={player}
               isReservePlayer
@@ -140,6 +141,7 @@ export function ListReservePlayers({
             <AddPlayerButton
               key={position.abbr + '-' + index}
               width={slotWidth}
+              compact
               onPurchasePlayerOnMarket={() => handlePurchasePlayerOnMarket(position, index)}
               positionLineup={position}
               isViewOnly={isViewOnly}
@@ -155,7 +157,7 @@ export function ListReservePlayers({
 
 const styles = StyleSheet.create({
   card: {
-    gap: 12,
+    gap: 6,
     alignSelf: 'stretch',
   },
   row: {

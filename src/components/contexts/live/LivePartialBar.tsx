@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -15,7 +16,7 @@ import {
 import { useTokens } from '@/hooks/useTokens';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { numberToString } from '@/utils/parseTo';
-import { fontFor } from '@/styles/tokens';
+import { fontFor, radius } from '@/styles/tokens';
 import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 /** Altura da NavigationBar do Material 3 e da barra de abas clássica do iOS (< 26). */
@@ -90,22 +91,32 @@ type ContentProps = {
   compact?: boolean;
 };
 
-/** Conteúdo do destaque: "AO VIVO", parcial em destaque, jogadores e capitão. */
+/** Conteúdo do destaque: rodada e quantos já jogaram, capitão, parcial e valorização. */
 function LivePartialContent({ compact }: ContentProps) {
   const { colors } = useTokens();
   const router = useRouter();
   const { round, partialScore, valorization, played, total, captain } = useLivePartial();
 
   const score = numberToString(partialScore);
-  const valorizationSign = valorization > 0 ? '+' : valorization < 0 ? '−' : '';
-  const valorizationText = `${valorizationSign}Z$ ${numberToString(Math.abs(valorization))}`;
+  const valorizationText = `Z$ ${numberToString(Math.abs(valorization))}`;
+  const valorizationIcon =
+    valorization > 0 ? 'arrow-up' : valorization < 0 ? 'arrow-down' : undefined;
   const valorizationColor =
     valorization > 0
       ? colors.successText
       : valorization < 0
         ? colors.dangerText
         : colors.textSecondary;
-  const label = `Parcial ao vivo: ${score} pontos, valorização ${valorizationText}, ${played} de ${total} jogadores já entraram em campo`;
+  const label = [
+    `Parcial ao vivo${round ? ` da rodada ${round}` : ''}: ${score} pontos`,
+    `${valorization < 0 ? 'desvalorização' : 'valorização'} ${valorizationText}`,
+    `${played} de ${total} jogadores já jogaram`,
+    captain
+      ? `capitão ${captain.name}, ${captain.points === null ? 'ainda não jogou' : `${numberToString(captain.points)} pontos`}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <View style={styles.container}>
@@ -116,7 +127,7 @@ function LivePartialContent({ compact }: ContentProps) {
         accessibilityHint="Abre o seu time com as parciais"
         // Folga para a barra de progresso na base
         style={[styles.content, !compact && styles.contentWithProgress]}>
-        <LiveDot color={colors.danger} />
+        {compact ? <LiveDot color={colors.danger} /> : null}
 
         {compact ? (
           <Text style={[styles.compactText, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -125,19 +136,36 @@ function LivePartialContent({ compact }: ContentProps) {
         ) : (
           <>
             <View style={styles.titleBlock}>
-              <Text style={[styles.live, { color: colors.dangerText }]}>AO VIVO</Text>
+              <View style={styles.titleRow}>
+                <LiveDot color={colors.danger} />
+                <Text style={[styles.live, { color: colors.dangerText }]} numberOfLines={1}>
+                  AO VIVO
+                </Text>
+                {round ? (
+                  <Text style={[styles.round, { color: colors.textPrimary }]} numberOfLines={1}>
+                    Rodada {round}
+                  </Text>
+                ) : null}
+              </View>
               <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={1}>
-                {round ? `Rodada ${round}` : 'Rodada'} · {played}/{total} em campo
+                {played} de {total} já jogaram
               </Text>
             </View>
 
-            <View style={styles.spacer} />
-
             {captain ? (
               <View style={styles.captain}>
-                <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={1}>
-                  C · {captain.name}
-                </Text>
+                <View style={styles.captainRow}>
+                  <View style={[styles.captainBadge, { backgroundColor: colors.primary }]}>
+                    <Text style={[styles.captainLetter, { color: colors.primaryForeground }]}>
+                      C
+                    </Text>
+                  </View>
+                  <Text
+                    style={[styles.caption, styles.captainName, { color: colors.textSecondary }]}
+                    numberOfLines={1}>
+                    {captain.name}
+                  </Text>
+                </View>
                 <Text style={[styles.captainPoints, { color: colors.textPrimary }]}>
                   {captain.points === null ? '–' : numberToString(captain.points)}
                 </Text>
@@ -149,9 +177,14 @@ function LivePartialContent({ compact }: ContentProps) {
                 {score}
                 <Text style={[styles.unit, { color: colors.textSecondary }]}> pts</Text>
               </Text>
-              <Text style={[styles.valorization, { color: valorizationColor }]} numberOfLines={1}>
-                {valorizationText}
-              </Text>
+              <View style={styles.valorizationRow}>
+                {valorizationIcon ? (
+                  <Feather name={valorizationIcon} size={11} color={valorizationColor} />
+                ) : null}
+                <Text style={[styles.valorization, { color: valorizationColor }]} numberOfLines={1}>
+                  {valorizationText}
+                </Text>
+              </View>
             </View>
           </>
         )}
@@ -239,7 +272,18 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   titleBlock: {
-    flexShrink: 1,
+    flexShrink: 0,
+    gap: 2,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  round: {
+    fontFamily: fontFor('500'),
+    fontSize: 12,
+    lineHeight: 16,
   },
   live: {
     fontFamily: fontFor('500'),
@@ -252,12 +296,31 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 14,
   },
-  spacer: {
-    flex: 1,
-  },
   captain: {
-    alignItems: 'flex-end',
-    maxWidth: 96,
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  captainRow: {
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  captainBadge: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  captainLetter: {
+    fontFamily: fontFor('700'),
+    fontSize: 9,
+    lineHeight: 12,
+  },
+  captainName: {
+    flexShrink: 1,
   },
   captainPoints: {
     fontFamily: fontFor('500'),
@@ -266,7 +329,14 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   scoreBlock: {
+    flexShrink: 0,
+    marginLeft: 'auto',
     alignItems: 'flex-end',
+  },
+  valorizationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
   },
   valorization: {
     fontFamily: fontFor('500'),
@@ -298,7 +368,7 @@ const styles = StyleSheet.create({
   },
   floating: {
     height: LIVE_PARTIAL_FLOATING_HEIGHT,
-    borderRadius: 16,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     elevation: 6,

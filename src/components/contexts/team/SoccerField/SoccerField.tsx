@@ -5,18 +5,30 @@ import footballField from '@/assets/images/field.png';
 import { AddPlayerButton } from '@/components/contexts/team/AddPlayerButton';
 import { PlayerSheet, PlayerSheetRef } from '@/components/contexts/team/PlayerSheet';
 import {
+  PLAYER_SLOT_HEIGHT,
   PLAYER_SLOT_MAX_WIDTH,
   TeamPlayer,
 } from '@/components/contexts/team/TeamPlayer/TeamPlayer';
 import { Positions, Zone } from '@/constants/Formations';
 import { usePlayerInsights } from '@/hooks/usePlayerInsights';
+import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
+import useValorization from '@/hooks/useValorization';
 import { Substitutions } from '@/models/Club';
 import { LineupPlayer, LineupPlayers, LineupPosition } from '@/models/Formations';
 import { FullPlayer } from '@/models/Stats';
 import type { FieldStat } from '@/store/useTeamLineupStore';
+import { radius } from '@/styles/tokens';
 
-const FIELD_ASPECT = 1.18;
+/** Perto da proporção da imagem do campo (1,02), para o desenho não ficar esticado. */
+const FIELD_ASPECT = 1.1;
+const FIELD_ROWS = 4;
+const FIELD_PADDING_TOP_RATIO = 0.01;
+const FIELD_PADDING_BOTTOM_RATIO = 0.07;
+/** Em telas estreitas, altura mínima para as fileiras não se sobreporem. */
+const FIELD_MIN_HEIGHT = Math.ceil(
+  (PLAYER_SLOT_HEIGHT * FIELD_ROWS) / (1 - FIELD_PADDING_TOP_RATIO - FIELD_PADDING_BOTTOM_RATIO)
+);
 const FIELD_MAX_WIDTH = 560;
 const SCREEN_PADDING = 32;
 const FIELD_PADDING = 8;
@@ -53,6 +65,8 @@ export function SoccerField({
 }: SoccerFieldProps) {
   const { width: windowWidth } = useWindowDimensions();
   const { playerStats } = usePlayerStats();
+  const { isMarketClose, isSeasonOver, marketStatus } = useMarketStatus();
+  const { valorizations } = useValorization();
   const { getInsight } = usePlayerInsights();
   const sheetRef = useRef<PlayerSheetRef>(null);
 
@@ -70,7 +84,9 @@ export function SoccerField({
   }, [lineup?.starting]);
 
   const fieldWidth = Math.min(windowWidth - SCREEN_PADDING, FIELD_MAX_WIDTH);
-  const fieldHeight = Math.round(fieldWidth * FIELD_ASPECT);
+  // A prévia é da rodada em andamento: escalações de rodadas passadas não a mostram.
+  const showValorization = !!isMarketClose && !isSeasonOver && round === marketStatus?.rodada_atual;
+  const fieldHeight = Math.max(Math.round(fieldWidth * FIELD_ASPECT), FIELD_MIN_HEIGHT);
 
   // A linha mais cheia define a largura de cada jogador, para caber em telas estreitas.
   const slotWidth = useMemo(() => {
@@ -110,6 +126,8 @@ export function SoccerField({
           isViceCaptain={!!viceCaptain && viceCaptain === player.atleta_id}
           isPlayed={playerStats?.atletas?.[player.atleta_id]?.entrou_em_campo}
           livePoints={playerStats?.atletas?.[player.atleta_id]?.pontuacao}
+          showValorization={showValorization}
+          valorization={valorizations?.atletas?.[player.atleta_id]?.variacao_num}
           isReplaced={substitutions?.some((item) => item.saiu.atleta_id === player.atleta_id)}
           isEnteredInMatch={substitutions?.some(
             (item) => item.entrou.atleta_id === player.atleta_id
@@ -123,6 +141,7 @@ export function SoccerField({
         <AddPlayerButton
           key={position.abbr + index}
           width={slotWidth}
+          compact={showValorization}
           isViewOnly={isViewOnly}
           onPurchasePlayerOnMarket={(item) => onOpenMarket(item, index)}
           positionLineup={position}
@@ -135,6 +154,8 @@ export function SoccerField({
       captain,
       viceCaptain,
       playerStats?.atletas,
+      showValorization,
+      valorizations?.atletas,
       substitutions,
       round,
       fieldStat,
@@ -153,8 +174,8 @@ export function SoccerField({
           {
             width: fieldWidth,
             height: fieldHeight,
-            paddingTop: Math.round(fieldHeight * 0.01),
-            paddingBottom: Math.round(fieldHeight * 0.07),
+            paddingTop: Math.round(fieldHeight * FIELD_PADDING_TOP_RATIO),
+            paddingBottom: Math.round(fieldHeight * FIELD_PADDING_BOTTOM_RATIO),
           },
         ]}>
         <Image
@@ -193,7 +214,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    borderRadius: 12,
+    borderRadius: radius.md,
   },
   row: {
     flex: 1,

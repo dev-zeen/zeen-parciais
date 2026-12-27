@@ -44,7 +44,7 @@ export function PrimaryAction({
         styles.button,
         {
           minHeight: minTouch + 8,
-          borderRadius: radius.full,
+          borderRadius: radius.md,
           backgroundColor: inactive && !busy ? colors.disabled : background,
           opacity: pressed ? 0.85 : 1,
           gap: spacing.xs,

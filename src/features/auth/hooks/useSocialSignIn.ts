@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 
 import { env } from '@/lib/env';
 import { apiErrorCode } from '@/lib/http';
@@ -34,6 +34,8 @@ function loadApple(): AppleModule | null {
 function loadGoogle(): GoogleModule | null {
   if (!env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID && !env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) return null;
   try {
+    // No Expo Go o módulo nativo não existe, e o Metro mostra o erro do require mesmo dentro do try.
+    if (!TurboModuleRegistry.get('RNGoogleSignin')) return null;
     const module = require('@react-native-google-signin/google-signin') as GoogleModule;
     module.GoogleSignin.configure({
       iosClientId: env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,

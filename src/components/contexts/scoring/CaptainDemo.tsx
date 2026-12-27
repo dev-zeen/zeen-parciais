@@ -100,7 +100,7 @@ export function CaptainDemo() {
           styles.button,
           {
             minHeight: minTouch,
-            borderRadius: radius.full,
+            borderRadius: radius.md,
             backgroundColor: isCaptain ? colors.primarySubtle : colors.primary,
             opacity: pressed ? 0.8 : 1,
           },

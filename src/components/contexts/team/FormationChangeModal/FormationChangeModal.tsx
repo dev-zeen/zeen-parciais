@@ -189,7 +189,7 @@ export const FormationChangeModal = ({
             styles.button,
             {
               minHeight: minTouch,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
               overflow: 'hidden',
               backgroundColor: colors.surfaceSecondary,
               opacity: pressed ? 0.75 : 1,
@@ -216,7 +216,7 @@ export const FormationChangeModal = ({
             {
               flex: 1.4,
               minHeight: minTouch,
-              borderRadius: radius.full,
+              borderRadius: radius.md,
               overflow: 'hidden',
               backgroundColor: isReady ? colors.primary : colors.disabled,
               opacity: pressed ? 0.85 : 1,

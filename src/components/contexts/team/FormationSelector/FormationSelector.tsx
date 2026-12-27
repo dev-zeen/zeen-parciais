@@ -7,16 +7,11 @@ import { haptics } from '@/utils/haptics';
 
 type FormationSelectorProps = {
   formation: string;
-  disabled?: boolean;
   /** Recebe o id do esquema (posição na lista + 1), como a API espera */
   onFormationChange: (formationIndex: number) => void;
 };
 
-export function FormationSelector({
-  formation,
-  disabled = false,
-  onFormationChange,
-}: FormationSelectorProps) {
+export function FormationSelector({ formation, onFormationChange }: FormationSelectorProps) {
   const formations = useMemo(() => listDefaultLineups(), []);
 
   return (
@@ -31,7 +26,6 @@ export function FormationSelector({
           key={item}
           label={item}
           selected={item === formation}
-          disabled={disabled}
           accessibilityLabel={`Formação ${item}`}
           onPress={() => {
             if (item === formation) return;

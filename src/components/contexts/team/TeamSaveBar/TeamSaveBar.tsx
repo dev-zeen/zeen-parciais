@@ -110,7 +110,7 @@ export function TeamSaveBar({
           styles.button,
           {
             minHeight: minTouch,
-            borderRadius: radius.full,
+            borderRadius: radius.md,
             overflow: 'hidden',
             backgroundColor: blocker ? colors.disabled : colors.success,
             opacity: pressed ? 0.8 : 1,

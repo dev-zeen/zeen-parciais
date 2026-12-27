@@ -12,7 +12,7 @@ type SkeletonLoaderProps = {
 };
 
 const VARIANT_STYLES: Record<NonNullable<SkeletonLoaderProps['variant']>, string> = {
-  card: 'rounded-xl p-4',
+  card: 'rounded-lg p-4',
   text: 'rounded',
   circle: 'rounded-full',
   rect: 'rounded-lg',
@@ -61,7 +61,7 @@ export function SkeletonLoader({
 
 export function SkeletonCard() {
   return (
-    <View className="p-4 rounded-xl">
+    <View className="p-4 rounded-lg">
       <SkeletonLoader height={24} width="60%" className="mb-3" />
       <SkeletonLoader height={16} width="100%" className="mb-2" />
       <SkeletonLoader height={16} width="80%" />

@@ -29,7 +29,11 @@ export async function getMarketBoard(): Promise<FantasyMarketBoard> {
 }
 
 async function boardFor(roundId: number): Promise<FantasyMarketBoard> {
-  if (cachedBoard && cachedBoard.roundId === roundId && Date.now() - cachedBoard.at < BOARD_TTL_MS) {
+  if (
+    cachedBoard &&
+    cachedBoard.roundId === roundId &&
+    Date.now() - cachedBoard.at < BOARD_TTL_MS
+  ) {
     return cachedBoard.board;
   }
   const board = await gameApi.market();
@@ -63,9 +67,10 @@ export async function fetchScoredPlayers(): Promise<PlayerStats> {
       return toScoredFromPartials(round.number, partials, await boardFor(round.id));
     }
   }
-  const scored = toScoredFromRound(round.number, await gameApi.roundScores(round.number));
+  const board = await boardFor(round.id).catch(() => null);
+  const scored = toScoredFromRound(round.number, await gameApi.roundScores(round.number), board);
   if (scored.total_atletas > 0 || round.number <= 1) return scored;
-  return toScoredFromRound(round.number - 1, await gameApi.roundScores(round.number - 1));
+  return toScoredFromRound(round.number - 1, await gameApi.roundScores(round.number - 1), board);
 }
 
 export async function fetchAppreciations(): Promise<Appreciations> {

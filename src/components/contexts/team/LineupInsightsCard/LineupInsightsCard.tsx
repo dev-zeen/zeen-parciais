@@ -109,7 +109,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
                 styles.replace,
                 {
                   minHeight: minTouch,
-                  borderRadius: radius.full,
+                  borderRadius: radius.md,
                   backgroundColor: colors.primary,
                   opacity: pressed ? 0.75 : 1,
                 },
@@ -164,7 +164,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
                   styles.replace,
                   {
                     minHeight: minTouch,
-                    borderRadius: radius.full,
+                    borderRadius: radius.md,
                     backgroundColor: colors.primary,
                     opacity: pressed ? 0.75 : 1,
                   },

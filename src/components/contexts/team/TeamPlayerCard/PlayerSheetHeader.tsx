@@ -36,7 +36,8 @@ const ROLE_BADGE: Record<Exclude<PlayerRole, null>, { label: string; tone: Badge
 };
 
 const PHOTO_SIZE = 60;
-const SHIELD_SIZE = 22;
+const SHIELD_SIZE = 18;
+const SHIELD_PLATE_SIZE = 28;
 
 /** Identificação do atleta: foto com escudo, nome, posição, clube, status e papel no time. */
 export function PlayerSheetHeader({
@@ -49,7 +50,7 @@ export function PlayerSheetHeader({
   statusId,
   role,
 }: PlayerSheetHeaderProps) {
-  const { colors, spacing } = useTokens();
+  const { colors, field, spacing } = useTokens();
   const status = OBJECT_STATUS_MARKET_PLAYER[statusId];
   const shield = getClubShield(clubShieldUrl);
   const subtitle = [positionName, clubName].filter(Boolean).join(' · ');
@@ -67,7 +68,7 @@ export function PlayerSheetHeader({
           <View
             style={[
               styles.shieldWrap,
-              { backgroundColor: colors.background, borderColor: colors.background },
+              { backgroundColor: field.chipBg, borderColor: colors.background },
             ]}>
             <Image source={shield} style={styles.shield} accessible={false} />
           </View>
@@ -121,9 +122,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: SHIELD_SIZE + 4,
-    height: SHIELD_SIZE + 4,
-    borderRadius: (SHIELD_SIZE + 4) / 2,
+    width: SHIELD_PLATE_SIZE,
+    height: SHIELD_PLATE_SIZE,
+    borderRadius: SHIELD_PLATE_SIZE / 2,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

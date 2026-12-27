@@ -127,7 +127,7 @@ export function ScoringReplay() {
                 styles.replay,
                 {
                   minHeight: minTouch,
-                  borderRadius: radius.full,
+                  borderRadius: radius.md,
                   backgroundColor: colors.primarySubtle,
                   opacity: pressed ? 0.7 : 1,
                 },

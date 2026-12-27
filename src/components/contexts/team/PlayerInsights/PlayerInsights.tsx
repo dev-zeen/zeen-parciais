@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { getClubShield } from '@/constants/ClubShields';
 import { SCOUTS } from '@/constants/Scouts';
 import { useTokens } from '@/hooks/useTokens';
+import { radius } from '@/styles/tokens';
 import type { PlayerInsight } from '@/utils/insights';
 import { numberToString } from '@/utils/parseTo';
 
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
   venue: {
     flex: 1,
     padding: 10,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   scouts: {

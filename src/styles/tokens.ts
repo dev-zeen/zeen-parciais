@@ -290,10 +290,14 @@ export const spacing = {
   xl: 32,
 } as const;
 
+/**
+ * Raio geral do app: 8px em cards, botões, campos, sheets e avisos (sm, md e lg têm o mesmo valor).
+ * `full` só para o que é redondo por natureza: avatar, ponto, chip, badge e botão só de ícone.
+ */
 export const radius = {
   sm: 8,
-  md: 12,
-  lg: 20,
+  md: 8,
+  lg: 8,
   full: 999,
 } as const;
 

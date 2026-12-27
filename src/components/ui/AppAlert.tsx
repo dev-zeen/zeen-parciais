@@ -130,7 +130,7 @@ export function AppAlertHost() {
                     {
                       flex: stacked ? undefined : 1,
                       minHeight: minTouch,
-                      borderRadius: radius.full,
+                      borderRadius: radius.md,
                       overflow: 'hidden',
                       backgroundColor: tone.bg,
                       opacity: pressed ? 0.8 : 1,

@@ -132,7 +132,7 @@ export function TeamPlayerCard({
   }, [onClose, player, removePlayerFromLineup]);
 
   const insight = getInsight(player);
-  const club = market?.clubes?.[player.clube_id];
+  const club = market?.clubes?.[player.clube_id] ?? scored?.clubes?.[player.clube_id];
   const fullName = 'nome' in player ? player.nome : undefined;
 
   const role: PlayerRole = isViewOnly

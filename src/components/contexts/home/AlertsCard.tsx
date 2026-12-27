@@ -141,7 +141,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
               accessibilityHint={isMarketOpen ? 'Abre a escalação' : undefined}
               style={({ pressed }) => ({
                 backgroundColor: colors.bg,
-                borderRadius: 12,
+                borderRadius: tokens.radius.md,
                 padding: 12,
                 flexDirection: 'row',
                 alignItems: 'center',

@@ -4,6 +4,10 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { Pressable } from '@/components/ui/Pressable';
 
+import {
+  ValorizationLabel,
+  valorizationToSpeech,
+} from '@/components/contexts/players/ValorizationLabel';
 import { AppText } from '@/components/ui/AppText';
 import { getClubShield } from '@/constants/ClubShields';
 import { ENUM_STATUS_MARKET_PLAYER, OBJECT_STATUS_MARKET_PLAYER } from '@/constants/StatusPlayer';
@@ -12,6 +16,7 @@ import { MIN_TOUCH, useTokens } from '@/hooks/useTokens';
 import { LineupPlayer } from '@/models/Formations';
 import { FullPlayer } from '@/models/Stats';
 import type { FieldStat } from '@/store/useTeamLineupStore';
+import { radius } from '@/styles/tokens';
 import type { PlayerInsight } from '@/utils/insights';
 import { numberToString } from '@/utils/parseTo';
 import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
@@ -20,6 +25,17 @@ export const PLAYER_SLOT_MAX_WIDTH = 76;
 export const PLAYER_AVATAR_SIZE = 44;
 /** Altura reservada para a etiqueta acima do avatar; a vaga vazia usa o mesmo valor para alinhar. */
 export const PLAYER_LABEL_HEIGHT = 20;
+/** Altura da linha da valorização parcial, reservada mesmo para quem ainda não jogou. */
+export const PLAYER_VALORIZATION_HEIGHT = 16;
+/** Medidas do jogador compacto: no banco e no campinho com a linha da valorização. */
+export const COMPACT_AVATAR_SIZE = 34;
+export const COMPACT_LABEL_HEIGHT = 18;
+/** Respiro entre a foto e o nome, somado ao espaço entre as linhas. */
+export const COMPACT_NAME_GAP = 3;
+/** No campinho com valorização não sobra altura: o nome encosta na foto. */
+const FIELD_NAME_OVERLAP = 4;
+/** Altura de um jogador no campinho, com ou sem a linha da valorização. */
+export const PLAYER_SLOT_HEIGHT = 84;
 
 type TeamPlayerProps = {
   player?: LineupPlayer | FullPlayer;
@@ -31,9 +47,15 @@ type TeamPlayerProps = {
    * jogador feita ao montar o time, então sem isto o número ficaria parado até atualizar.
    */
   livePoints?: number;
+  /** Mostra a linha da valorização parcial (campinho com o mercado fechado) */
+  showValorization?: boolean;
+  /** Variação parcial do preço; vazia enquanto o jogador não entra em campo */
+  valorization?: number;
   isReplaced?: boolean;
   isEnteredInMatch?: boolean;
   isReservePlayer?: boolean;
+  /** Avatar menor e menos espaço entre as linhas */
+  compact?: boolean;
   /** Reserva de luxo: selo "L" no avatar */
   isLuxuryReserve?: boolean;
   isViewOnly: boolean;
@@ -51,9 +73,12 @@ export function TeamPlayer({
   isViceCaptain,
   isPlayed,
   livePoints,
+  showValorization = false,
+  valorization,
   isReplaced,
   isEnteredInMatch,
   isReservePlayer = false,
+  compact = false,
   isLuxuryReserve = false,
   isViewOnly = false,
   round,
@@ -66,6 +91,7 @@ export function TeamPlayer({
   const { isMarketClose, isSeasonOver, marketStatus } = useMarketStatus();
 
   const showScore = isMarketClose || isViewOnly;
+  const isCompact = compact || showValorization;
 
   const scoreLabel = useMemo(() => {
     if (isReplaced) return '-';
@@ -125,6 +151,7 @@ export function TeamPlayer({
     isLuxuryReserve ? 'reserva de luxo' : null,
     !isViewOnly && status ? status.name : null,
     showScore ? `pontuação ${label}` : accessibleStat(fieldStat, label, insight),
+    showValorization && valorization != null ? valorizationToSpeech(valorization) : null,
     isReplaced ? 'substituído' : null,
     isEnteredInMatch ? 'entrou na partida' : null,
   ]
@@ -140,11 +167,13 @@ export function TeamPlayer({
       accessibilityHint="Abre a ficha do jogador"
       style={({ pressed }) => [
         styles.slot,
+        isCompact && styles.slotCompact,
         { width, minHeight: MIN_TOUCH, opacity: isDimmed ? 0.6 : pressed ? 0.7 : 1 },
       ]}>
       <View
         style={[
           styles.label,
+          isCompact && styles.labelCompact,
           { backgroundColor: field.chipBg, borderColor: field.chipBorder, maxWidth: width - 2 },
         ]}>
         {opponentShield ? (
@@ -165,6 +194,7 @@ export function TeamPlayer({
           source={{ uri: player.foto?.replace('FORMATO', '220x220') }}
           style={[
             styles.avatar,
+            isCompact && styles.avatarCompact,
             {
               borderColor: isUnlikely && !isViewOnly ? colors.danger : field.slotBorder,
               backgroundColor: field.chipBg,
@@ -191,7 +221,12 @@ export function TeamPlayer({
 
         {!isViewOnly && status ? (
           <View
-            style={[styles.badge, styles.badgeBottomRight, { backgroundColor: status.background }]}>
+            style={[
+              styles.badge,
+              styles.badgeBottomRight,
+              showValorization && styles.badgeRaised,
+              { backgroundColor: status.background },
+            ]}>
             <Feather
               name={status.icon as keyof typeof Feather.glyphMap}
               color={status.color}
@@ -205,6 +240,7 @@ export function TeamPlayer({
             style={[
               styles.badge,
               styles.badgeBottomLeft,
+              showValorization && styles.badgeRaised,
               { backgroundColor: isReplaced ? colors.danger : colors.success },
             ]}>
             <Feather
@@ -216,7 +252,13 @@ export function TeamPlayer({
         ) : null}
       </View>
 
-      <View style={[styles.name, { backgroundColor: field.chipBg, maxWidth: width - 2 }]}>
+      <View
+        style={[
+          styles.name,
+          compact && styles.nameCompact,
+          showValorization && styles.nameOverlap,
+          { backgroundColor: field.chipBg, maxWidth: width - 2 },
+        ]}>
         <AppText
           variant="caption"
           weight="medium"
@@ -226,6 +268,16 @@ export function TeamPlayer({
           {player.apelido_abreviado}
         </AppText>
       </View>
+
+      {showValorization ? (
+        <View style={styles.valorizationRow}>
+          {valorization != null ? (
+            <View style={[styles.name, { backgroundColor: field.chipBg, maxWidth: width - 2 }]}>
+              <ValorizationLabel value={valorization} variant="caption" onField />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -252,13 +304,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
+  slotCompact: {
+    gap: 1,
+  },
   label: {
     minHeight: PLAYER_LABEL_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
     paddingHorizontal: 5,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   shield: {
@@ -270,6 +325,20 @@ const styles = StyleSheet.create({
     height: PLAYER_AVATAR_SIZE,
     borderRadius: PLAYER_AVATAR_SIZE / 2,
     borderWidth: 2,
+  },
+  labelCompact: {
+    minHeight: COMPACT_LABEL_HEIGHT,
+  },
+  nameCompact: {
+    marginTop: COMPACT_NAME_GAP,
+  },
+  nameOverlap: {
+    marginTop: -FIELD_NAME_OVERLAP,
+  },
+  avatarCompact: {
+    width: COMPACT_AVATAR_SIZE,
+    height: COMPACT_AVATAR_SIZE,
+    borderRadius: COMPACT_AVATAR_SIZE / 2,
   },
   badge: {
     position: 'absolute',
@@ -290,6 +359,13 @@ const styles = StyleSheet.create({
   badgeBottomLeft: {
     bottom: -3,
     left: -5,
+  },
+  badgeRaised: {
+    bottom: FIELD_NAME_OVERLAP - 1,
+  },
+  valorizationRow: {
+    minHeight: PLAYER_VALORIZATION_HEIGHT,
+    justifyContent: 'center',
   },
   name: {
     paddingHorizontal: 4,

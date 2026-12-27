@@ -18,6 +18,8 @@ module.exports = {
         extrabold: ['Satoshi-Bold'],
         black: ['Satoshi-Bold'],
       },
+      // Raio geral do app (radius.md em src/styles/tokens.ts). Em px porque o rem do NativeWind é 14.
+      borderRadius: { lg: '8px' },
       // Espelho da paleta de src/styles/tokens.ts para as telas antigas em NativeWind.
       colors: {
         primary: { DEFAULT: '#F28C28' },

@@ -36,7 +36,7 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 
 ### Escalação — `src/utils/team.ts`, `src/store/useTeamLineupStore.ts`
 
-- **Formações:** 3-4-3, 3-5-2, 4-3-3, 4-4-2, 4-5-1, 5-3-2, 5-4-1. Trocar de formação pede para vender o excedente de cada posição.
+- **Formações:** 3-4-3, 3-5-2, 4-3-3, 4-4-2, 4-5-1, 5-3-2, 5-4-1. Trocar de formação pede para vender o excedente de cada posição. Com a escalação travada (mercado fechado ou temporada encerrada), a aba Time mostra só a formação em uso.
 - **Saldo** = patrimônio − valor da escalação. O mercado bloqueia a compra sem saldo ou sem vaga.
 - **Reserva** precisa custar **menos que o titular mais barato** da posição.
 - A escalação editada fica no store até salvar. A aba Time mostra o badge "1" quando a escalação na tela é diferente da salva.
@@ -97,9 +97,9 @@ Dificuldade pela posição atual do adversário: 1º–5º = 4 (difícil), 6º�
 | Aba | O que tem |
 | --- | --- |
 | **Início** | Saudação com o time e painel da rodada (campeonato, rodada N de M), que muda com o status do mercado e o status real das partidas (`useRoundPhase`): **mercado aberto** (patrimônio e variação, preço do time, saldo, escalados x/12, última rodada, campeonato, ranking; escalação com vagas por posição, capitão e reserva de luxo; alertas e capitão); **mercado fechado sem jogo iniciado** (patrimônio, escalação confirmada, contagem para o 1º jogo); **jogos em andamento ou entre jogos** (parcial, quem jogou/em campo/a jogar, patrimônio projetado = antes da rodada + valorização parcial, campeonato com parcial, hora da última atualização, atletas ordenados pela pontuação; barra de atualização só com partida em andamento); **todos os jogos encerrados ou mercado em atualização** (pontuação parcial final, comparação com a rodada anterior, aviso de que só vale após a consolidação). Ligas: liga em destaque com posição e distância para os vizinhos (clássicas); durante a rodada a classificação é a da última rodada consolidada; convites, capitão, alertas (fechamento em menos de 24h, sem capitão, titular sem jogo, jogador com problema) e destaques da rodada; com a **temporada encerrada**, troca os cards da rodada pelo resumo da temporada (`GET /v1/app/season/summary`: pontos, posição, melhor rodada, patrimônio e resultado nas ligas) |
-| **Time** | Campinho editável, formação, banco, Raio-X (projeção, mando, valorização, capitão sugerido, jogadores em risco com "Trocar"), salvar e compartilhar a escalação |
+| **Time** | Campinho editável (com o mercado fechado, mostra a pontuação e a valorização parcial de quem já jogou), formação, banco, Raio-X (projeção, mando, valorização, capitão sugerido, jogadores em risco com "Trocar"), salvar e compartilhar a escalação |
 | **Mercado** (modal da aba Time) | Filtros, ordenação, mínimo para valorizar, % de escalação, comparar 2 jogadores (segurar o card) |
-| **Rodada** | Jogadores pontuados (ao vivo ou da última rodada), partidas e calendário de dificuldade |
+| **Rodada** | Jogadores pontuados (ao vivo ou da última rodada) com a valorização de cada um (parcial com o mercado fechado; pede login), partidas e calendário de dificuldade. O card de status do mercado some enquanto a faixa ao vivo da barra de abas aparece (`useRoundLive`) |
 | **Ligas** | Só as ligas do usuário: clássica, pontos corridos e mata-mata; criação, convites, presidência; tela do adversário com temporada e diferenciais |
 | **Perfil** | Conta (com a confirmação de e-mail), estatísticas do time, histórico por rodada, ranking, atalho para a pontuação, rever o tutorial, tema e lembrete de fechamento |
 
