@@ -87,7 +87,13 @@ export default () => {
     );
   }
 
-  if (!myClub) return <LoadingScreen />;
+  if (!myClub) {
+    return myClubError ? (
+      <ErrorScreen message="Não foi possível carregar o seu time." onRetry={onRefetchMyClub} />
+    ) : (
+      <LoadingScreen />
+    );
+  }
 
   return (
     <HomeScreen
