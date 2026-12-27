@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 
 import { onGetEqualLineups } from '@/components/contexts/team/_team.helpers';
+import { MARKET_STATUS_NAME } from '@/constants/Market';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { useGetMyClub } from '@/queries/club.query';
-import { useAuth } from '@/features/auth';
+import { useAccountPendings } from '@/features/auth';
 import { useMyInvitations } from '@/features/leagues';
 import useTeamLineupStore from '@/store/useTeamLineupStore';
 
@@ -12,7 +13,8 @@ import useTeamLineupStore from '@/store/useTeamLineupStore';
  * então não gera requisições novas além das que o Início dispara.
  */
 export function useTabBadges() {
-  const { allowRequest, isMarketClose, isSeasonOver, isBallRolling } = useMarketStatus();
+  const { allowRequest, isMarketClose, isSeasonOver, isBallRolling, marketStatus } =
+    useMarketStatus();
 
   const { data: myClub } = useGetMyClub(allowRequest);
   const { data: invites } = useMyInvitations(!!allowRequest);
@@ -28,9 +30,9 @@ export function useTabBadges() {
 
   const invitesCount = (invites ?? []).filter((invite) => invite.status === 'PENDING').length;
 
-  // Criar liga e aceitar convite exigem e-mail confirmado: a pendência aparece no Perfil.
-  const { user } = useAuth();
-  const hasAccountPending = !!user && !user.emailVerified;
+  // O ponto só aparece quando o Perfil mostra o aviso; em manutenção, a aba não mostra a conta.
+  const isMaintenance = marketStatus?.status_mercado === MARKET_STATUS_NAME.EM_MANUTENCAO;
+  const hasAccountPending = useAccountPendings().length > 0 && !isMaintenance;
 
   return { hasUnsavedLineup, invitesCount, isBallRolling, hasAccountPending };
 }

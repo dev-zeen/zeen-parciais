@@ -8,6 +8,9 @@ import { Logo } from '@/components/structure/Logo';
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
 import { Pressable } from '@/components/ui/Pressable';
+import { Columns } from '@/components/structure/Columns';
+import { useResponsive, useWindowControlsInset } from '@/hooks/useResponsive';
+import { contentWidth } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 
 import { AuthScrollContext, type RevealTarget } from '../context/AuthScroll';
@@ -74,6 +77,8 @@ function header(mode: Exclude<Mode, { name: 'login' }>): { title: string; descri
 export function AuthScreen({ reason }: { reason?: string }) {
   const { colors, spacing, radius, minTouch } = useTokens();
   const insets = useSafeAreaInsets();
+  const { isWide } = useResponsive();
+  const windowControls = useWindowControlsInset();
   const { signIn } = useAuth();
   const social = useSocialSignIn();
   const [mode, setMode] = useState<Mode>({ name: 'login' });
@@ -162,198 +167,220 @@ export function AuthScreen({ reason }: { reason?: string }) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             flexGrow: 1,
-            paddingHorizontal: spacing.lg,
-            paddingTop: insets.top + spacing.md,
+            // Tela larga: conteúdo no meio, em vez de esticado do topo ao rodapé
+            justifyContent: isWide ? 'center' : 'flex-start',
+            paddingLeft: insets.left + spacing.lg,
+            paddingRight: insets.right + spacing.lg,
+            paddingTop: insets.top + windowControls + spacing.md,
             paddingBottom: insets.bottom + spacing.lg,
             gap: spacing.lg,
           }}>
-          {mode.name === 'login' ? (
-            <>
-              <View
-                style={[
-                  styles.hero,
-                  {
-                    gap: spacing.sm,
-                    padding: spacing.lg,
-                    borderRadius: radius.lg,
-                    backgroundColor: colors.hero,
-                  },
-                ]}>
-                <Logo variant="with-name" size={34} onHero />
-                <AppText variant="body" color="onHero" align="center">
-                  {reason ??
-                    'Monte o seu time, acompanhe as parciais ao vivo e dispute as ligas com os amigos.'}
-                </AppText>
-                <View style={[styles.features, { gap: spacing.xs }]}>
-                  {FEATURES.map((feature) => (
-                    <View
-                      key={feature.label}
-                      style={[
-                        styles.row,
-                        {
-                          gap: spacing.xxs,
-                          paddingHorizontal: spacing.sm,
-                          paddingVertical: spacing.xxs,
-                          borderRadius: radius.full,
-                          backgroundColor: colors.heroChip,
-                        },
-                      ]}>
-                      <Feather name={feature.icon} size={14} color={colors.heroAccent} />
-                      <AppText variant="label" weight="medium" color="onHero">
-                        {feature.label}
-                      </AppText>
+          <View
+            style={[
+              { gap: spacing.lg },
+              isWide
+                ? mode.name === 'login'
+                  ? contentWidth.wide
+                  : contentWidth.form
+                : styles.fill,
+            ]}>
+            {mode.name === 'login' ? (
+              <>
+                <Columns
+                  centered
+                  gap={spacing.lg}
+                  aside={
+                    <>
+                      {mode.notice ? (
+                        <View
+                          accessibilityLiveRegion="polite"
+                          style={[
+                            styles.notice,
+                            {
+                              gap: spacing.sm,
+                              padding: spacing.md,
+                              borderRadius: radius.lg,
+                              backgroundColor:
+                                mode.notice.tone === 'successText'
+                                  ? colors.successSubtle
+                                  : colors.infoSubtle,
+                            },
+                          ]}>
+                          <Feather
+                            name="check-circle"
+                            size={20}
+                            color={
+                              mode.notice.tone === 'successText'
+                                ? colors.successText
+                                : colors.infoText
+                            }
+                          />
+                          <AppText
+                            variant="body"
+                            color={mode.notice.tone === 'successText' ? 'successText' : 'infoText'}
+                            style={{ flex: 1 }}>
+                            {mode.notice.text}
+                          </AppText>
+                        </View>
+                      ) : null}
+                      <View style={{ gap: spacing.sm }}>
+                        <SocialButtons busy={socialBusy} onPress={handleSocial} />
+                        <FormError message={socialError} />
+                      </View>
+                      <View style={[styles.row, { gap: spacing.sm }]}>
+                        <View style={[styles.line, { backgroundColor: colors.border }]} />
+                        <AppText variant="label" color="textSecondary">
+                          ou entre com e-mail
+                        </AppText>
+                        <View style={[styles.line, { backgroundColor: colors.border }]} />
+                      </View>
+                      <LoginForm
+                        key={mode.email ?? 'login'}
+                        initialEmail={mode.email}
+                        onResult={handleLogin}
+                        onForgotPassword={() => go({ name: 'forgot' })}
+                      />
+                      <View
+                        style={[
+                          styles.footer,
+                          {
+                            gap: spacing.xs,
+                            paddingTop: spacing.md,
+                            borderTopColor: colors.border,
+                            marginTop: 'auto',
+                          },
+                        ]}>
+                        <View style={styles.row}>
+                          <AppText variant="body" color="textSecondary">
+                            Ainda não tem conta?{' '}
+                          </AppText>
+                          <TextLink label="Criar conta" onPress={() => go({ name: 'register' })} />
+                        </View>
+                        <Pressable
+                          onPress={() => router.replace('/(tabs)/rodada')}
+                          accessibilityRole="button"
+                          accessibilityHint="Abre a aba Rodada, que não precisa de login"
+                          hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
+                          style={({ pressed }) => [
+                            styles.row,
+                            {
+                              minHeight: minTouch - 12,
+                              gap: spacing.xxs,
+                              opacity: pressed ? 0.6 : 1,
+                            },
+                          ]}>
+                          <AppText variant="body" color="textSecondary">
+                            Ver a rodada sem entrar
+                          </AppText>
+                          <Feather name="chevron-right" size={18} color={colors.textSecondary} />
+                        </Pressable>
+                      </View>
+                    </>
+                  }>
+                  <View
+                    style={[
+                      styles.hero,
+                      {
+                        gap: spacing.sm,
+                        padding: spacing.lg,
+                        borderRadius: radius.lg,
+                        backgroundColor: colors.hero,
+                      },
+                    ]}>
+                    <Logo variant="with-name" size={34} onHero />
+                    <AppText variant="body" color="onHero" align="center">
+                      {reason ??
+                        'Monte o seu time, acompanhe as parciais ao vivo e dispute as ligas com os amigos.'}
+                    </AppText>
+                    <View style={[styles.features, { gap: spacing.xs }]}>
+                      {FEATURES.map((feature) => (
+                        <View
+                          key={feature.label}
+                          style={[
+                            styles.row,
+                            {
+                              gap: spacing.xxs,
+                              paddingHorizontal: spacing.sm,
+                              paddingVertical: spacing.xxs,
+                              borderRadius: radius.full,
+                              backgroundColor: colors.heroChip,
+                            },
+                          ]}>
+                          <Feather name={feature.icon} size={14} color={colors.heroAccent} />
+                          <AppText variant="label" weight="medium" color="onHero">
+                            {feature.label}
+                          </AppText>
+                        </View>
+                      ))}
                     </View>
-                  ))}
+                  </View>
+                </Columns>
+              </>
+            ) : (
+              <>
+                <View style={{ gap: spacing.sm }}>
+                  <Pressable
+                    onPress={toLogin}
+                    accessibilityRole="button"
+                    accessibilityLabel="Voltar para o login"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={({ pressed }) => [
+                      styles.row,
+                      {
+                        alignSelf: 'flex-start',
+                        minHeight: minTouch,
+                        gap: spacing.xxs,
+                        opacity: pressed ? 0.6 : 1,
+                      },
+                    ]}>
+                    <Feather name="chevron-left" size={20} color={colors.primaryText} />
+                    <AppText variant="body" weight="medium" color="primaryText">
+                      Voltar
+                    </AppText>
+                  </Pressable>
+                  <AppText variant="heading" weight="bold" accessibilityRole="header">
+                    {header(mode).title}
+                  </AppText>
+                  <AppText variant="body" color="textSecondary">
+                    {header(mode).description}
+                  </AppText>
                 </View>
-              </View>
 
-              {mode.notice ? (
-                <View
-                  accessibilityLiveRegion="polite"
-                  style={[
-                    styles.notice,
-                    {
-                      gap: spacing.sm,
-                      padding: spacing.md,
-                      borderRadius: radius.lg,
-                      backgroundColor:
-                        mode.notice.tone === 'successText'
-                          ? colors.successSubtle
-                          : colors.infoSubtle,
-                    },
-                  ]}>
-                  <Feather
-                    name="check-circle"
-                    size={20}
-                    color={
-                      mode.notice.tone === 'successText' ? colors.successText : colors.infoText
+                {mode.name === 'register' ? (
+                  <RegisterForm credential={mode.credential} onRegistered={handleRegistered} />
+                ) : null}
+                {mode.name === 'forgot' ? (
+                  <ForgotPasswordForm
+                    onDone={(email) =>
+                      go({
+                        name: 'login',
+                        email,
+                        notice: {
+                          tone: 'successText',
+                          text: 'Senha trocada! Entre com a senha nova.',
+                        },
+                      })
                     }
                   />
-                  <AppText
-                    variant="body"
-                    color={mode.notice.tone === 'successText' ? 'successText' : 'infoText'}
-                    style={{ flex: 1 }}>
-                    {mode.notice.text}
-                  </AppText>
-                </View>
-              ) : null}
+                ) : null}
+                {mode.name === 'password' ? (
+                  <NewPasswordForm challengeId={mode.challengeId} onResult={handleLogin} />
+                ) : null}
+                {mode.name === 'code' ? (
+                  <CodeForm challengeId={mode.challengeId} onSession={finish} />
+                ) : null}
 
-              <View style={{ gap: spacing.sm }}>
-                <SocialButtons busy={socialBusy} onPress={handleSocial} />
-                <FormError message={socialError} />
-              </View>
-
-              <View style={[styles.row, { gap: spacing.sm }]}>
-                <View style={[styles.line, { backgroundColor: colors.border }]} />
-                <AppText variant="label" color="textSecondary">
-                  ou entre com e-mail
-                </AppText>
-                <View style={[styles.line, { backgroundColor: colors.border }]} />
-              </View>
-
-              <LoginForm
-                key={mode.email ?? 'login'}
-                initialEmail={mode.email}
-                onResult={handleLogin}
-                onForgotPassword={() => go({ name: 'forgot' })}
-              />
-
-              <View
-                style={[
-                  styles.footer,
-                  {
-                    gap: spacing.xs,
-                    paddingTop: spacing.md,
-                    borderTopColor: colors.border,
-                    marginTop: 'auto',
-                  },
-                ]}>
-                <View style={styles.row}>
-                  <AppText variant="body" color="textSecondary">
-                    Ainda não tem conta?{' '}
-                  </AppText>
-                  <TextLink label="Criar conta" onPress={() => go({ name: 'register' })} />
-                </View>
-                <Pressable
-                  onPress={() => router.replace('/(tabs)/rodada')}
-                  accessibilityRole="button"
-                  accessibilityHint="Abre a aba Rodada, que não precisa de login"
-                  hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
-                  style={({ pressed }) => [
-                    styles.row,
-                    { minHeight: minTouch - 12, gap: spacing.xxs, opacity: pressed ? 0.6 : 1 },
-                  ]}>
-                  <AppText variant="body" color="textSecondary">
-                    Ver a rodada sem entrar
-                  </AppText>
-                  <Feather name="chevron-right" size={18} color={colors.textSecondary} />
-                </Pressable>
-              </View>
-            </>
-          ) : (
-            <>
-              <View style={{ gap: spacing.sm }}>
-                <Pressable
-                  onPress={toLogin}
-                  accessibilityRole="button"
-                  accessibilityLabel="Voltar para o login"
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={({ pressed }) => [
-                    styles.row,
-                    {
-                      alignSelf: 'flex-start',
-                      minHeight: minTouch,
-                      gap: spacing.xxs,
-                      opacity: pressed ? 0.6 : 1,
-                    },
-                  ]}>
-                  <Feather name="chevron-left" size={20} color={colors.primaryText} />
-                  <AppText variant="body" weight="medium" color="primaryText">
-                    Voltar
-                  </AppText>
-                </Pressable>
-                <AppText variant="heading" weight="bold" accessibilityRole="header">
-                  {header(mode).title}
-                </AppText>
-                <AppText variant="body" color="textSecondary">
-                  {header(mode).description}
-                </AppText>
-              </View>
-
-              {mode.name === 'register' ? (
-                <RegisterForm credential={mode.credential} onRegistered={handleRegistered} />
-              ) : null}
-              {mode.name === 'forgot' ? (
-                <ForgotPasswordForm
-                  onDone={(email) =>
-                    go({
-                      name: 'login',
-                      email,
-                      notice: {
-                        tone: 'successText',
-                        text: 'Senha trocada! Entre com a senha nova.',
-                      },
-                    })
-                  }
-                />
-              ) : null}
-              {mode.name === 'password' ? (
-                <NewPasswordForm challengeId={mode.challengeId} onResult={handleLogin} />
-              ) : null}
-              {mode.name === 'code' ? (
-                <CodeForm challengeId={mode.challengeId} onSession={finish} />
-              ) : null}
-
-              {mode.name === 'register' ? (
-                <View style={[styles.row, { marginTop: 'auto' }]}>
-                  <AppText variant="body" color="textSecondary">
-                    Já tem conta?{' '}
-                  </AppText>
-                  <TextLink label="Entrar" onPress={toLogin} />
-                </View>
-              ) : null}
-            </>
-          )}
+                {mode.name === 'register' ? (
+                  <View style={[styles.row, { marginTop: 'auto' }]}>
+                    <AppText variant="body" color="textSecondary">
+                      Já tem conta?{' '}
+                    </AppText>
+                    <TextLink label="Entrar" onPress={toLogin} />
+                  </View>
+                ) : null}
+              </>
+            )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </AuthScrollContext.Provider>
@@ -379,6 +406,7 @@ function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  fill: { flexGrow: 1 },
   hero: { alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   features: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },

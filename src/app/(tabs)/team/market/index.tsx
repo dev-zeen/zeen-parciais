@@ -26,12 +26,14 @@ import { SearchField } from '@/components/ui/SearchField';
 import { StateView } from '@/components/ui/StateView';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import { usePlayerInsights } from '@/hooks/usePlayerInsights';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useTokens } from '@/hooks/useTokens';
 import { LineupPlayer, LineupPosition } from '@/models/Formations';
 import { FullPlayer, IPositions } from '@/models/Stats';
 import { useGetMyClub } from '@/queries/club.query';
 import { useGetMarket } from '@/queries/market.query';
 import { useGetMostSelected, useGetPositions } from '@/queries/players.query';
+import { breakpoints } from '@/styles/tokens';
 import { selectionRate } from '@/utils/insights';
 import useTeamLineupStore from '@/store/useTeamLineupStore';
 import { debugLog } from '@/utils/debugLog';
@@ -53,6 +55,15 @@ const SKELETON_ROWS = 6;
 export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketProps) => {
   const { colors, spacing, radius } = useTokens();
   const insets = useSafeAreaInsets();
+  const { isShort } = useResponsive();
+  // O mercado abre em sheet, mais estreito que a janela no iPad: vale a largura da própria lista.
+  const [listWidth, setListWidth] = useState(0);
+  const columns = listWidth >= breakpoints.wide ? 2 : 1;
+  const gutter = columns > 1 ? spacing.xxs : 0;
+  // Aberto como rota e com o celular deitado; dentro do BottomSheet ele já reserva as laterais.
+  const sideInsets = handleCloseMarketModal
+    ? undefined
+    : { paddingLeft: insets.left, paddingRight: insets.right };
   const routeTopInset = !handleCloseMarketModal && Platform.OS === 'android' ? insets.top : 0;
   const { getInsight, gatoMestre, matches } = usePlayerInsights();
 
@@ -193,24 +204,27 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
       const hasNoBalance = !playerLowestPrice && (!myClub || player.preco_num > balance);
 
       return (
-        <MarketPlayerCard
-          player={player}
-          positions={positions as IPositions}
-          market={market!}
-          matches={matches!}
-          insight={getInsight(player)}
-          selection={selectionRate(mostSelected?.get(player.atleta_id), totalTeams)}
-          onPressAddPlayerToLineup={handleBuy}
-          onPressRemovePlayerFromLineup={handleSell}
-          isButtonDisabled={hasNoSlot || hasNoBalance}
-          disabledReason={!myClub ? 'Aguarde' : hasNoSlot ? 'Sem vaga' : 'Sem saldo'}
-          isSellPlayer={startingIds.has(player.atleta_id)}
-          isCompared={comparedIds.has(player.atleta_id)}
-          onLongPress={handleCompare}
-        />
+        <View style={{ paddingHorizontal: gutter }}>
+          <MarketPlayerCard
+            player={player}
+            positions={positions as IPositions}
+            market={market!}
+            matches={matches!}
+            insight={getInsight(player)}
+            selection={selectionRate(mostSelected?.get(player.atleta_id), totalTeams)}
+            onPressAddPlayerToLineup={handleBuy}
+            onPressRemovePlayerFromLineup={handleSell}
+            isButtonDisabled={hasNoSlot || hasNoBalance}
+            disabledReason={!myClub ? 'Aguarde' : hasNoSlot ? 'Sem vaga' : 'Sem saldo'}
+            isSellPlayer={startingIds.has(player.atleta_id)}
+            isCompared={comparedIds.has(player.atleta_id)}
+            onLongPress={handleCompare}
+          />
+        </View>
       );
     },
     [
+      gutter,
       playerLowestPrice,
       emptyPositions,
       myClub,
@@ -265,7 +279,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
       <View
         style={[
           styles.container,
-          { backgroundColor: colors.background, paddingTop: routeTopInset },
+          { backgroundColor: colors.background, paddingTop: routeTopInset, ...sideInsets },
         ]}>
         {header}
         <StateView
@@ -284,7 +298,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
       <View
         style={[
           styles.container,
-          { backgroundColor: colors.background, paddingTop: routeTopInset },
+          { backgroundColor: colors.background, paddingTop: routeTopInset, ...sideInsets },
         ]}>
         {header}
         <View
@@ -300,29 +314,40 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 
   return (
     <View
-      style={[styles.container, { backgroundColor: colors.background, paddingTop: routeTopInset }]}>
+      style={[
+        styles.container,
+        { backgroundColor: colors.background, paddingTop: routeTopInset, ...sideInsets },
+      ]}>
       {header}
 
-      {/* Busca */}
-      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
-        <SearchField
-          value={filters.search}
-          onChangeText={(search) => setFilters((current) => ({ ...current, search }))}
-          placeholder="Buscar jogador"
-          accessibilityLabel="Buscar jogador pelo nome"
-        />
-      </View>
+      {/* Celular deitado: busca e filtros na mesma linha, para sobrar altura para a lista */}
+      <View style={isShort && styles.toolbarRow}>
+        <View
+          style={[
+            { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+            isShort && styles.toolbarCell,
+          ]}>
+          <SearchField
+            value={filters.search}
+            onChangeText={(search) => setFilters((current) => ({ ...current, search }))}
+            placeholder="Buscar jogador"
+            accessibilityLabel="Buscar jogador pelo nome"
+          />
+        </View>
 
-      <MarketToolbar
-        sortOptions={sortOptions}
-        sortId={filters.sortId}
-        activeCount={activeFilters}
-        chips={activeChips}
-        onOpenFilters={() => filterSheetRef.current?.snapToIndex(0)}
-        onSort={(sortId) => setFilters((current) => ({ ...current, sortId }))}
-        onRemoveChip={(chip) => setFilters((current) => ({ ...current, ...chip.remove }))}
-        onClearAll={clearFilters}
-      />
+        <View style={isShort && styles.toolbarCell}>
+          <MarketToolbar
+            sortOptions={sortOptions}
+            sortId={filters.sortId}
+            activeCount={activeFilters}
+            chips={activeChips}
+            onOpenFilters={() => filterSheetRef.current?.snapToIndex(0)}
+            onSort={(sortId) => setFilters((current) => ({ ...current, sortId }))}
+            onRemoveChip={(chip) => setFilters((current) => ({ ...current, ...chip.remove }))}
+            onClearAll={clearFilters}
+          />
+        </View>
+      </View>
 
       {/* Modo reserva: limite de preço vem do titular mais barato */}
       {playerLowestPrice ? (
@@ -358,6 +383,8 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
       </AppText>
 
       <FlashList
+        onLayout={(event) => setListWidth(event.nativeEvent.layout.width)}
+        numColumns={columns}
         data={players}
         extraData={listExtraData}
         keyExtractor={keyExtractor}
@@ -374,7 +401,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
         }
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
         contentContainerStyle={{
-          paddingHorizontal: spacing.md,
+          paddingHorizontal: spacing.md - gutter,
           paddingTop: spacing.xs,
           paddingBottom: spacing.lg + (Platform.OS === 'ios' ? insets.bottom : 0),
         }}
@@ -442,6 +469,9 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
 };
 
 const styles = StyleSheet.create({
+  toolbarRow: { flexDirection: 'row', alignItems: 'center' },
+  // `width` em vez de `flex: 1` pelo mesmo motivo de `Columns`
+  toolbarCell: { width: '50%', flexShrink: 1 },
   container: {
     flex: 1,
   },

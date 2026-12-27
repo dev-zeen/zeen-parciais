@@ -4,6 +4,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
+import { MODAL_ORIENTATIONS } from '@/constants/Modal';
 import { useTokens } from '@/hooks/useTokens';
 
 export type AppAlertButton = {
@@ -84,6 +85,7 @@ export function AppAlertHost() {
       transparent
       visible
       animationType="fade"
+      supportedOrientations={MODAL_ORIENTATIONS}
       statusBarTranslucent
       onRequestClose={() => (cancelButton ? press(cancelButton) : undefined)}>
       <View style={styles.backdrop}>

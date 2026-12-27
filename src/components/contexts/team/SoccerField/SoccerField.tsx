@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import footballField from '@/assets/images/field.png';
@@ -64,6 +64,8 @@ export function SoccerField({
   onPressPlayer,
 }: SoccerFieldProps) {
   const { width: windowWidth } = useWindowDimensions();
+  // Largura real da coluna; a da janela só vale até o primeiro layout.
+  const [columnWidth, setColumnWidth] = useState(0);
   const { playerStats } = usePlayerStats();
   const { isMarketClose, isSeasonOver, marketStatus } = useMarketStatus();
   const { valorizations } = useValorization();
@@ -83,7 +85,7 @@ export function SoccerField({
     };
   }, [lineup?.starting]);
 
-  const fieldWidth = Math.min(windowWidth - SCREEN_PADDING, FIELD_MAX_WIDTH);
+  const fieldWidth = Math.min(columnWidth || windowWidth - SCREEN_PADDING, FIELD_MAX_WIDTH);
   // A prévia é da rodada em andamento: escalações de rodadas passadas não a mostram.
   const showValorization = !!isMarketClose && !isSeasonOver && round === marketStatus?.rodada_atual;
   const fieldHeight = Math.max(Math.round(fieldWidth * FIELD_ASPECT), FIELD_MIN_HEIGHT);
@@ -166,7 +168,9 @@ export function SoccerField({
   );
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      onLayout={(event) => setColumnWidth(Math.floor(event.nativeEvent.layout.width))}>
       <View
         accessibilityLabel="Campinho"
         style={[

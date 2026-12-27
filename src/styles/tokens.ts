@@ -290,6 +290,26 @@ export const spacing = {
   xl: 32,
 } as const;
 
+/** Larguras de janela (já sem a área segura) em que o layout muda. Valem para qualquer aparelho. */
+export const breakpoints = {
+  /** A partir daqui cabem duas colunas do tamanho de um celular */
+  wide: 700,
+  /** Abaixo desta altura a tela é "baixa" (celular deitado) */
+  short: 500,
+} as const;
+
+const centered = (maxWidth: number) => ({ width: '100%', maxWidth, alignSelf: 'center' }) as const;
+
+/** Largura máxima do conteúdo, centralizado. Em celular em pé não muda nada. */
+export const contentWidth = {
+  /** Formulários e cartões de diálogo */
+  form: centered(560),
+  /** Uma coluna de leitura, lista ou tabela */
+  reading: centered(820),
+  /** Telas em duas colunas */
+  wide: centered(1200),
+} as const;
+
 /**
  * Raio geral do app: 8px em cards, botões, campos, sheets e avisos (sm, md e lg têm o mesmo valor).
  * `full` só para o que é redondo por natureza: avatar, ponto, chip, badge e botão só de ícone.

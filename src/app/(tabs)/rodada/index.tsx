@@ -23,6 +23,11 @@ import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
 import { useRoundLive } from '@/hooks/useRoundLive';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { Columns } from '@/components/structure/Columns';
+import { CardRow } from '@/components/structure/CardRow';
+import { useResponsive } from '@/hooks/useResponsive';
+import { contentWidth } from '@/styles/tokens';
+import { chunkRows } from '@/utils/responsive';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -39,6 +44,7 @@ export interface ScorePlayersProps extends Player {
 }
 
 const keyExtractorPlayer = (item: Player) => item.id;
+const keyExtractorRow = (row: Player[]) => row[0].id;
 
 /** Rodada: pública. Jogadores pontuados e partidas; detalhes da partida pedem login. */
 export default function RodadaScreen() {
@@ -98,8 +104,14 @@ export default function RodadaScreen() {
   }, [onRefetchValorizations, onRefetchStats]);
   const playersPull = usePullToRefresh(onRefetchPlayers);
 
+  const { isWide } = useResponsive();
+  const playerRows = useMemo(
+    () => chunkRows(filteredPlayers ?? [], isWide ? 2 : 1),
+    [filteredPlayers, isWide]
+  );
+
   const renderPlayer = useCallback(
-    ({ item: player }: ListRenderItemInfo<ScorePlayersProps>) => (
+    (player: ScorePlayersProps) => (
       <PlayerCard
         player={player}
         club={playerStats?.clubes[String(player.clube_id)]}
@@ -108,6 +120,18 @@ export default function RodadaScreen() {
       />
     ),
     [playerStats]
+  );
+
+  const renderPlayerRow = useCallback(
+    ({ item }: ListRenderItemInfo<ScorePlayersProps[]>) => (
+      <CardRow
+        items={item}
+        keyOf={keyExtractorPlayer}
+        render={renderPlayer}
+        columns={isWide ? 2 : 1}
+      />
+    ),
+    [isWide, renderPlayer]
   );
 
   if (isErrorMarketStatus) {
@@ -125,6 +149,7 @@ export default function RodadaScreen() {
 
   const isPlayers = activeTab === 'jogadores';
   const listStyle = {
+    ...(activeTab === 'tabela' ? contentWidth.reading : contentWidth.wide),
     paddingHorizontal: spacing.md,
     // O topo fixo já deixa spacing.xs acima da lista
     paddingTop: spacing.md - spacing.xs,
@@ -156,60 +181,72 @@ export default function RodadaScreen() {
     </Pressable>
   ) : undefined;
 
+  const controls = (
+    <>
+      <SegmentedControl
+        options={[
+          { value: 'jogadores', label: 'Jogadores' },
+          {
+            value: 'tabela',
+            label: 'Tabela',
+            accessibilityLabel: 'Classificação do campeonato',
+          },
+          { value: 'calendario', label: 'Calendário' },
+        ]}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
+      {isPlayers && players?.length ? (
+        <View style={styles.searchRow}>
+          <View style={styles.searchField}>
+            <SearchField
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Buscar jogador"
+              accessibilityLabel="Buscar jogador pontuado pelo nome"
+            />
+          </View>
+          <Pressable
+            onPress={() => router.push('/pontuacao')}
+            accessibilityRole="button"
+            accessibilityLabel="Como funciona a pontuação"
+            accessibilityHint="Abre a explicação dos pontos de cada lance"
+            style={({ pressed }) => [
+              styles.guideButton,
+              {
+                width: minTouch,
+                height: minTouch,
+                borderRadius: radius.md,
+                backgroundColor: colors.surfaceSecondary,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}>
+            <Feather name="help-circle" size={20} color={colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
     <SafeAreaViewContainer edges={['top']}>
       {/* Topo fixo: status da rodada, alternância e busca */}
       <View
         style={{
+          ...contentWidth.wide,
           paddingHorizontal: spacing.md,
           // Embaixo: a lista rola sem encostar na busca
           paddingVertical: spacing.xs,
           gap: spacing.sm,
         }}>
         {/* A faixa ao vivo da barra de abas já mostra a rodada em andamento */}
-        {isRoundLive ? null : <MarketStatusCard />}
-        <SegmentedControl
-          options={[
-            { value: 'jogadores', label: 'Jogadores' },
-            {
-              value: 'tabela',
-              label: 'Tabela',
-              accessibilityLabel: 'Classificação do campeonato',
-            },
-            { value: 'calendario', label: 'Calendário' },
-          ]}
-          value={activeTab}
-          onChange={setActiveTab}
-        />
-        {isPlayers && players?.length ? (
-          <View style={styles.searchRow}>
-            <View style={styles.searchField}>
-              <SearchField
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Buscar jogador"
-                accessibilityLabel="Buscar jogador pontuado pelo nome"
-              />
-            </View>
-            <Pressable
-              onPress={() => router.push('/pontuacao')}
-              accessibilityRole="button"
-              accessibilityLabel="Como funciona a pontuação"
-              accessibilityHint="Abre a explicação dos pontos de cada lance"
-              style={({ pressed }) => [
-                styles.guideButton,
-                {
-                  width: minTouch,
-                  height: minTouch,
-                  borderRadius: radius.md,
-                  backgroundColor: colors.surfaceSecondary,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}>
-              <Feather name="help-circle" size={20} color={colors.textSecondary} />
-            </Pressable>
-          </View>
-        ) : null}
+        {isRoundLive ? (
+          controls
+        ) : (
+          <Columns gap={spacing.sm} aside={controls}>
+            <MarketStatusCard />
+          </Columns>
+        )}
       </View>
 
       <Animated.View key={activeTab} entering={FadeIn.duration(220)} style={styles.content}>
@@ -228,9 +265,9 @@ export default function RodadaScreen() {
           />
         ) : isPlayers ? (
           <FlatList
-            data={filteredPlayers}
-            keyExtractor={keyExtractorPlayer}
-            renderItem={renderPlayer}
+            data={playerRows}
+            keyExtractor={keyExtractorRow}
+            renderItem={renderPlayerRow}
             ItemSeparatorComponent={separator}
             contentContainerStyle={listStyle}
             keyboardDismissMode="on-drag"

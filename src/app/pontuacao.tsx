@@ -9,8 +9,9 @@ import { AnimatedCard } from '@/components/structure/AnimatedCard';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { ScreenHeader } from '@/components/structure/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
+import { Columns } from '@/components/structure/Columns';
 import { useTokens } from '@/hooks/useTokens';
-import { field } from '@/styles/tokens';
+import { contentWidth, field } from '@/styles/tokens';
 
 const TEAM_RULES: { icon: keyof typeof Feather.glyphMap; title: string; text: string }[] = [
   {
@@ -43,75 +44,86 @@ export default function ScoringScreen() {
       <ScreenHeader title="Como funciona a pontuação" />
 
       <ScrollView
-        contentContainerStyle={{ padding: spacing.xs, gap: spacing.xs, paddingBottom: 32 }}>
-        {/* Abertura: gramado com a bola quicando */}
-        <View style={[styles.hero, { borderRadius: radius.lg }]}>
-          <Image
-            source={require('@/assets/images/field.png')}
-            resizeMode="cover"
-            style={StyleSheet.absoluteFill}
-            accessible={false}
-          />
-          <View
-            style={[styles.heroOverlay, { padding: spacing.md, backgroundColor: colors.overlay }]}>
-            <BouncingBall />
-            <AppText variant="heading" weight="bold" color={field.chipBg} align="center">
-              Cada lance vale pontos
-            </AppText>
-            <AppText variant="body" color={field.chipBg} align="center">
-              Gols, assistências, desarmes e defesas somam. Cartões, faltas e gols contra tiram.
-            </AppText>
-          </View>
-        </View>
-
-        <ScoringReplay />
-        <CaptainDemo />
-
-        <AppText
-          variant="label"
-          weight="medium"
-          color="textSecondary"
-          style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
-          QUANTO VALE CADA LANCE
-        </AppText>
-        <ScoutTable />
-
-        <AppText
-          variant="label"
-          weight="medium"
-          color="textSecondary"
-          style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
-          COMO O TIME SOMA
-        </AppText>
-        {TEAM_RULES.map((rule, index) => (
-          <AnimatedCard key={rule.title} delay={200 + index * 100} variant="flat">
-            <View style={[styles.rule, { gap: spacing.sm }]}>
-              <View
-                style={[
-                  styles.ruleIcon,
-                  { borderRadius: radius.sm, backgroundColor: colors.primarySubtle },
-                ]}>
-                <Feather name={rule.icon} size={20} color={colors.primaryText} />
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <AppText variant="body" weight="medium">
-                  {rule.title}
-                </AppText>
-                <AppText variant="label" color="textSecondary">
-                  {rule.text}
-                </AppText>
-              </View>
+        contentContainerStyle={{
+          ...contentWidth.wide,
+          padding: spacing.xs,
+          gap: spacing.xs,
+          paddingBottom: 32,
+        }}>
+        <Columns
+          gap={spacing.xs}
+          aside={
+            <>
+              <AppText
+                variant="label"
+                weight="medium"
+                color="textSecondary"
+                style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
+                QUANTO VALE CADA LANCE
+              </AppText>
+              <ScoutTable />
+              <AppText
+                variant="label"
+                weight="medium"
+                color="textSecondary"
+                style={{ marginTop: spacing.xs, marginLeft: spacing.xxs }}>
+                COMO O TIME SOMA
+              </AppText>
+              {TEAM_RULES.map((rule, index) => (
+                <AnimatedCard key={rule.title} delay={200 + index * 100} variant="flat">
+                  <View style={[styles.rule, { gap: spacing.sm }]}>
+                    <View
+                      style={[
+                        styles.ruleIcon,
+                        { borderRadius: radius.sm, backgroundColor: colors.primarySubtle },
+                      ]}>
+                      <Feather name={rule.icon} size={20} color={colors.primaryText} />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <AppText variant="body" weight="medium">
+                        {rule.title}
+                      </AppText>
+                      <AppText variant="label" color="textSecondary">
+                        {rule.text}
+                      </AppText>
+                    </View>
+                  </View>
+                </AnimatedCard>
+              ))}
+              <AppText
+                variant="caption"
+                color="textSecondary"
+                align="center"
+                style={{ marginTop: spacing.xs }}>
+                Valores da temporada 2026.
+              </AppText>
+            </>
+          }>
+          {/* Abertura: gramado com a bola quicando */}
+          <View style={[styles.hero, { borderRadius: radius.lg }]}>
+            <Image
+              source={require('@/assets/images/field.png')}
+              resizeMode="cover"
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+              accessible={false}
+            />
+            <View
+              style={[
+                styles.heroOverlay,
+                { padding: spacing.md, backgroundColor: colors.overlay },
+              ]}>
+              <BouncingBall />
+              <AppText variant="heading" weight="bold" color={field.chipBg} align="center">
+                Cada lance vale pontos
+              </AppText>
+              <AppText variant="body" color={field.chipBg} align="center">
+                Gols, assistências, desarmes e defesas somam. Cartões, faltas e gols contra tiram.
+              </AppText>
             </View>
-          </AnimatedCard>
-        ))}
-
-        <AppText
-          variant="caption"
-          color="textSecondary"
-          align="center"
-          style={{ marginTop: spacing.xs }}>
-          Valores da temporada 2026.
-        </AppText>
+          </View>
+          <ScoringReplay />
+          <CaptainDemo />
+        </Columns>
       </ScrollView>
     </SafeAreaViewContainer>
   );

@@ -69,7 +69,7 @@ documento deve mudar junto. Status do plano de melhorias: [plano-melhorias.md](p
 | Mata-mata | Chaveamento sorteado ao começar, completado com folgas até a potência de 2. Cada fase vale uma rodada; avança quem pontua mais e, no empate, o melhor cabeça de chave. Só começa se todas as fases couberem na temporada (aviso no cartão de início) | `src/features/leagues` (aba Chaveamento) |
 
 - **Sem ligas abertas:** o app mostra só as ligas de que o usuário participa. Não há busca de ligas nem pedido de entrada; só se entra por convite do presidente.
-- **E-mail confirmado:** criar liga e aceitar convite exigem o e-mail confirmado (`EmailVerificationCard`, código de 6 dígitos por e-mail).
+- **E-mail confirmado:** criar liga e aceitar convite exigem o e-mail confirmado (`EmailVerificationCard`, código de 6 dígitos por e-mail). Enquanto falta confirmar, a aba Perfil mostra um ponto e a tela abre com o aviso; os dois usam `useAccountPendings`.
 - **Diferenciais** contra um rival (`src/utils/rivals.ts`): os jogadores em comum se anulam; a diferença vem dos exclusivos e dos capitães.
 
 ### Destaques da rodada

@@ -40,6 +40,9 @@ import { MARKET_STATUS_NAME } from '@/constants/Market';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import useValorization from '@/hooks/useValorization';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { Columns } from '@/components/structure/Columns';
+import { contentWidth } from '@/styles/tokens';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useTokens } from '@/hooks/useTokens';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullClubInfo } from '@/models/Club';
@@ -62,6 +65,7 @@ const FIELD_STAT_OPTIONS: SegmentOption<FieldStat>[] = [
 
 export default () => {
   const playerSheetRef = useRef<PlayerSheetRef>(null);
+  const { isShort } = useResponsive();
   const tabBarSpacing = useTabBarSpacing();
   const { colors, spacing } = useTokens();
 
@@ -400,17 +404,21 @@ export default () => {
     return <LoadingScreen title="Carregando meu time" />;
   }
 
+  // Celular deitado: sem nada para salvar, a barra só tiraria altura do campo.
+  const showSaveBar = !isLineupLocked && !(isShort && saveBlocker?.tone === 'neutral');
+
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
         refreshControl={<RefreshControl onRefresh={onPullRefresh} refreshing={pullRefreshing} />}
         contentContainerStyle={{
+          ...contentWidth.wide,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.xs,
           gap: spacing.sm,
           // Com a barra de salvar, ela já fica entre o conteúdo e a barra de abas
-          paddingBottom: isLineupLocked ? tabBarSpacing.contentBottom : 16,
+          paddingBottom: showSaveBar ? 16 : tabBarSpacing.contentBottom,
         }}>
         {isSeasonOver && (
           <Card
@@ -424,73 +432,78 @@ export default () => {
           </Card>
         )}
 
-        <TeamStatsCard
-          patrimonio={myClub?.patrimonio ?? 0}
-          price={price ?? 0}
-          balance={balance}
-          onRefresh={onRefresh}
-          onClearAll={handleClearAll}
-          disabled={isLineupLocked}
-        />
-
-        {isLineupLocked ? (
-          <CurrentFormation formation={formation || initialLineupTeamFormation} />
-        ) : (
-          <FormationSelector
-            formation={formation || initialLineupTeamFormation}
-            onFormationChange={formationChange.change}
+        <Columns
+          gap={spacing.sm}
+          aside={
+            <>
+              <ListReservePlayers
+                lineup={lineup}
+                luxuryReserve={luxuryReserve}
+                captain={effectiveCaptain}
+                substitutions={substitutions}
+                round={marketStatus?.rodada_atual}
+                isViewOnly={isLineupLocked}
+                fieldStat={fieldStat}
+                onOpenMarket={market.open}
+                onPressPlayer={handlePressReserve}
+              />
+              {!isLineupLocked && (
+                <LineupInsightsCard
+                  lineup={lineup}
+                  captain={captain}
+                  onReplace={handleReplacePlayer}
+                />
+              )}
+              <ShareLineupCard
+                team={myClub}
+                lineup={lineup}
+                captain={captain}
+                formation={formation || initialLineupTeamFormation}
+                price={price ?? 0}
+                round={marketStatus.rodada_atual}
+                fieldStat={fieldStat}
+                isMarketClose={isMarketClose}
+              />
+            </>
+          }>
+          <TeamStatsCard
+            patrimonio={myClub?.patrimonio ?? 0}
+            price={price ?? 0}
+            balance={balance}
+            onRefresh={onRefresh}
+            onClearAll={handleClearAll}
+            disabled={isLineupLocked}
           />
-        )}
-
-        {!isLineupLocked && (
-          <SegmentedControl
-            options={FIELD_STAT_OPTIONS}
-            value={fieldStat}
-            onChange={updateFieldStat}
+          {isLineupLocked ? (
+            <CurrentFormation formation={formation || initialLineupTeamFormation} />
+          ) : (
+            <FormationSelector
+              formation={formation || initialLineupTeamFormation}
+              onFormationChange={formationChange.change}
+            />
+          )}
+          {!isLineupLocked && (
+            <SegmentedControl
+              options={FIELD_STAT_OPTIONS}
+              value={fieldStat}
+              onChange={updateFieldStat}
+            />
+          )}
+          <SoccerField
+            lineup={lineup}
+            captain={effectiveCaptain}
+            viceCaptain={isMarketClose ? undefined : viceCaptain}
+            substitutions={substitutions}
+            round={marketStatus?.rodada_atual}
+            isViewOnly={isLineupLocked}
+            fieldStat={fieldStat}
+            onOpenMarket={market.open}
+            onPressPlayer={handlePressStarter}
           />
-        )}
-
-        <SoccerField
-          lineup={lineup}
-          captain={effectiveCaptain}
-          viceCaptain={isMarketClose ? undefined : viceCaptain}
-          substitutions={substitutions}
-          round={marketStatus?.rodada_atual}
-          isViewOnly={isLineupLocked}
-          fieldStat={fieldStat}
-          onOpenMarket={market.open}
-          onPressPlayer={handlePressStarter}
-        />
-
-        <ListReservePlayers
-          lineup={lineup}
-          luxuryReserve={luxuryReserve}
-          captain={effectiveCaptain}
-          substitutions={substitutions}
-          round={marketStatus?.rodada_atual}
-          isViewOnly={isLineupLocked}
-          fieldStat={fieldStat}
-          onOpenMarket={market.open}
-          onPressPlayer={handlePressReserve}
-        />
-
-        {!isLineupLocked && (
-          <LineupInsightsCard lineup={lineup} captain={captain} onReplace={handleReplacePlayer} />
-        )}
-
-        <ShareLineupCard
-          team={myClub}
-          lineup={lineup}
-          captain={captain}
-          formation={formation || initialLineupTeamFormation}
-          price={price ?? 0}
-          round={marketStatus.rodada_atual}
-          fieldStat={fieldStat}
-          isMarketClose={isMarketClose}
-        />
+        </Columns>
       </ScrollView>
 
-      {!isLineupLocked && (
+      {showSaveBar && (
         <TeamSaveBar
           blocker={saveBlocker}
           isSaving={isSaving}

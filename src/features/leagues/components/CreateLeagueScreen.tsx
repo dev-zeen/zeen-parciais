@@ -9,6 +9,8 @@ import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { TextField } from '@/components/ui/TextField';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 
 import { useCreateLeague } from '../hooks/useLeagues';
@@ -32,6 +34,7 @@ const COPY: Record<LeagueFormat, { title: string; hint: string }> = {
 
 export function CreateLeagueScreen({ format }: { format: LeagueFormat }) {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const create = useCreateLeague();
@@ -41,7 +44,13 @@ export function CreateLeagueScreen({ format }: { format: LeagueFormat }) {
     <SafeAreaViewContainer edges={['top']}>
       <ScreenHeader title={copy.title} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing.sm, gap: spacing.md }}
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{
+          ...contentWidth.form,
+          padding: spacing.sm,
+          paddingBottom: contentBottom,
+          gap: spacing.md,
+        }}
         keyboardShouldPersistTaps="handled">
         <EmailVerificationCard reason="Confirme seu e-mail para criar a liga." />
         <AppText color="textSecondary">{copy.hint}</AppText>

@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, ListRenderItemInfo, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { MarketPlayerCard } from '@/components/contexts/market/MarketPlayerCard';
 import { MatchCard } from '@/components/contexts/matches/MatchCard';
@@ -15,6 +15,10 @@ import { useAuth } from '@/features/auth';
 import useMarketStatus from '@/hooks/useMarketStatus';
 import usePlayerStats from '@/hooks/usePlayerStats';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { CardRow } from '@/components/structure/CardRow';
+import { useResponsive } from '@/hooks/useResponsive';
+import { contentWidth } from '@/styles/tokens';
+import { chunkRows } from '@/utils/responsive';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -99,7 +103,7 @@ export default () => {
   );
 
   const renderItemWithPartials = useCallback(
-    ({ item: player }: ListRenderItemInfo<FullPlayerPartials>) => (
+    (player: FullPlayerPartials) => (
       <PlayerCard
         player={player}
         club={(playerStats as PlayerStats)?.clubes[String(player.clube_id)]}
@@ -111,7 +115,7 @@ export default () => {
   );
 
   const renderItem = useCallback(
-    ({ item: player }: ListRenderItemInfo<FullPlayer>) => (
+    (player: FullPlayer) => (
       <MarketPlayerCard
         player={player}
         positions={positions as IPositions}
@@ -131,6 +135,9 @@ export default () => {
 
   const keyExtractor = useCallback((item: FullPlayer) => `${item.foto} + ${item.apelido}`, []);
 
+  const { isWide } = useResponsive();
+  const columns = isWide ? 2 : 1;
+
   const activeTeamId = tabActive === 0 ? match?.clube_casa_id : match?.clube_visitante_id;
 
   const teamPlayers = useMemo<FullPlayerPartials[] | undefined>(() => {
@@ -149,6 +156,8 @@ export default () => {
       .filter((item) => item.status_id === ENUM_STATUS_MARKET_PLAYER.PROVAVEL)
       .sort((a, b) => a.posicao_id - b.posicao_id) as FullPlayerPartials[];
   }, [activeTeamId, isMarketClose, market, playerStats]);
+
+  const rows = useMemo(() => chunkRows(teamPlayers ?? [], columns), [teamPlayers, columns]);
 
   const teamTabs = [
     {
@@ -195,9 +204,16 @@ export default () => {
         subtitle={isMarketClose ? 'Jogadores que pontuaram' : 'Prováveis de cada time'}
       />
       <FlatList
-        data={teamPlayers}
-        renderItem={isMarketClose ? renderItemWithPartials : renderItem}
-        keyExtractor={keyExtractor}
+        data={rows}
+        renderItem={({ item }) => (
+          <CardRow
+            items={item}
+            columns={columns}
+            keyOf={keyExtractor}
+            render={isMarketClose ? renderItemWithPartials : renderItem}
+          />
+        )}
+        keyExtractor={(row) => keyExtractor(row[0])}
         ListHeaderComponent={
           <View style={{ gap: spacing.sm, paddingBottom: spacing.xs }}>
             <MatchCard match={match as Match} homeClub={homeClub} awayClub={awayClub} isDisabled />
@@ -211,6 +227,7 @@ export default () => {
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
         refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         contentContainerStyle={{
+          ...contentWidth.wide,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.xs,
           paddingBottom: tabBarSpacing.contentBottom,

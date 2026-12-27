@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dimensions, LayoutChangeEvent, Text } from 'react-native';
+import { LayoutChangeEvent, Text } from 'react-native';
 import { LineChart as RNLineChart } from 'react-native-chart-kit';
 
 import { View } from '@/components/Themed';
@@ -19,8 +19,7 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
   const { colors } = useTokens();
   // Mesma cor do card onde o gráfico fica, para o miolo das bolinhas e os rótulos
   const surfaceColor = colors.surface;
-  const screenWidth = Dimensions.get('window').width;
-  const [containerWidth, setContainerWidth] = useState(width || screenWidth - 64);
+  const [containerWidth, setContainerWidth] = useState(width ?? 0);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width: layoutWidth } = event.nativeEvent.layout;
@@ -76,49 +75,54 @@ export function LineChart({ data, labels, height = 100, showGrid = false, width 
   };
 
   return (
-    <View onLayout={handleLayout} style={{ width: '100%', backgroundColor: 'transparent' }}>
-      <RNLineChart
-        data={chartData}
-        width={width || containerWidth}
-        height={height}
-        chartConfig={chartConfig}
-        bezier
-        withInnerLines={showGrid}
-        withOuterLines={false}
-        withVerticalLabels={true}
-        withHorizontalLabels={true}
-        withDots={data.length <= 10}
-        segments={3}
-        style={{
-          backgroundColor: 'transparent',
-          marginVertical: 8,
-          marginLeft: -8,
-          marginRight: -8,
-        }}
-        fromZero
-        yAxisSuffix=""
-        yAxisInterval={1}
-        renderDotContent={({ x, y, index }) => (
-          <Text
-            key={index}
-            style={{
-              position: 'absolute',
-              top: y - 20,
-              left: x - 15,
-              fontSize: 10,
-              fontFamily: fontFamilies.medium,
-              fontVariant: ['tabular-nums'],
-              color: colors.primaryText,
-              backgroundColor: surfaceColor,
-              paddingHorizontal: 6,
-              paddingVertical: 2,
-              borderRadius: 4,
-              overflow: 'hidden',
-            }}>
-            {data[index].toFixed(1)}
-          </Text>
-        )}
-      />
+    // A altura já é reservada antes da medida, para o card não pular
+    <View
+      onLayout={handleLayout}
+      style={{ width: '100%', minHeight: height + 16, backgroundColor: 'transparent' }}>
+      {containerWidth > 0 ? (
+        <RNLineChart
+          data={chartData}
+          width={width || containerWidth}
+          height={height}
+          chartConfig={chartConfig}
+          bezier
+          withInnerLines={showGrid}
+          withOuterLines={false}
+          withVerticalLabels={true}
+          withHorizontalLabels={true}
+          withDots={data.length <= 10}
+          segments={3}
+          style={{
+            backgroundColor: 'transparent',
+            marginVertical: 8,
+            marginLeft: -8,
+            marginRight: -8,
+          }}
+          fromZero
+          yAxisSuffix=""
+          yAxisInterval={1}
+          renderDotContent={({ x, y, index }) => (
+            <Text
+              key={index}
+              style={{
+                position: 'absolute',
+                top: y - 20,
+                left: x - 15,
+                fontSize: 10,
+                fontFamily: fontFamilies.medium,
+                fontVariant: ['tabular-nums'],
+                color: colors.primaryText,
+                backgroundColor: surfaceColor,
+                paddingHorizontal: 6,
+                paddingVertical: 2,
+                borderRadius: 4,
+                overflow: 'hidden',
+              }}>
+              {data[index].toFixed(1)}
+            </Text>
+          )}
+        />
+      ) : null}
     </View>
   );
 }

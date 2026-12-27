@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AddPlayerButton } from '@/components/contexts/team/AddPlayerButton';
@@ -53,6 +53,8 @@ export function ListReservePlayers({
   onPressPlayer,
 }: ListReservePlayersProps) {
   const { width: windowWidth } = useWindowDimensions();
+  // Largura real da fileira; a da janela só vale até o primeiro layout.
+  const [rowWidth, setRowWidth] = useState(0);
   const { playerStats } = usePlayerStats();
   const { getInsight } = usePlayerInsights();
   const sheetRef = useRef<PlayerSheetRef>(null);
@@ -63,7 +65,9 @@ export function ListReservePlayers({
 
   const slotWidth = Math.min(
     PLAYER_SLOT_MAX_WIDTH,
-    Math.floor((windowWidth - SCREEN_PADDING - CARD_PADDING * 2) / Math.max(totalReserves, 1))
+    Math.floor(
+      (rowWidth || windowWidth - SCREEN_PADDING * 2 - CARD_PADDING * 2) / Math.max(totalReserves, 1)
+    )
   );
 
   const handlePurchasePlayerOnMarket = useCallback(
@@ -112,7 +116,7 @@ export function ListReservePlayers({
         }
       />
 
-      <View style={styles.row}>
+      <View style={styles.row} onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}>
         {reserves.map((position, index) => {
           const player = position.player;
 

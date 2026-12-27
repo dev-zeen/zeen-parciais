@@ -16,7 +16,7 @@ import {
 import { useTokens } from '@/hooks/useTokens';
 import { useGetScoredPlayers } from '@/queries/stats.query';
 import { numberToString } from '@/utils/parseTo';
-import { fontFor, radius } from '@/styles/tokens';
+import { contentWidth, fontFor, radius } from '@/styles/tokens';
 import { CAPTAIN_MULTIPLIER } from '@/utils/scoring';
 
 /** Altura da NavigationBar do Material 3 e da barra de abas clássica do iOS (< 26). */
@@ -231,14 +231,23 @@ export function LivePartialFloating() {
   if (USES_NATIVE_BOTTOM_ACCESSORY || !isRoundLive) return null;
 
   const tabBarHeight =
-    Platform.OS === 'android' ? ANDROID_NAV_BAR_HEIGHT : IOS_LEGACY_TAB_BAR_HEIGHT;
+    Platform.OS === 'android'
+      ? ANDROID_NAV_BAR_HEIGHT
+      : // No iPad com iOS 18 ou mais novo a barra de abas fica no topo
+        Platform.OS === 'ios' && Platform.isPad
+        ? 0
+        : IOS_LEGACY_TAB_BAR_HEIGHT;
 
   return (
     <View
       pointerEvents="box-none"
       style={[styles.floatingWrap, { bottom: bottom + tabBarHeight + FLOATING_GAP }]}>
       <View
-        style={[styles.floating, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[
+          contentWidth.form,
+          styles.floating,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}>
         <LivePartialContent />
       </View>
     </View>

@@ -12,10 +12,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MODAL_ORIENTATIONS } from '@/constants/Modal';
+import { useResponsive } from '@/hooks/useResponsive';
+import { contentWidth } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 
 const DRAG_CLOSE_DISTANCE = 80;
 const DRAG_CLOSE_VELOCITY = 0.8;
+
+/** Maior área segura inferior do iPhone (sem barra de abas). */
+const IOS_HOME_INDICATOR = 34;
 
 type BottomSheetProps = {
   children: React.ReactNode;
@@ -50,7 +56,13 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
   ({ children, onClose, onDismissed, size = 'large' }, ref) => {
     const { colors, radius } = useTokens();
     const insets = useSafeAreaInsets();
+    // Dentro de uma aba, a área segura do iOS soma a barra de abas, que o sheet já cobre.
+    const bottomInset =
+      Platform.OS === 'ios' ? Math.min(insets.bottom, IOS_HOME_INDICATOR) : insets.bottom;
     const { height: windowHeight } = useWindowDimensions();
+    const { isWide, isShort } = useResponsive();
+    // Com espaço sobrando (iPad), o menu curto vira um cartão no centro da tela.
+    const isDialog = size === 'compact' && isWide && !isShort;
     const [visible, setVisible] = useState(false);
     const progress = useRef(new Animated.Value(0)).current;
     const dragY = useRef(new Animated.Value(0)).current;
@@ -154,9 +166,19 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
           animationType="slide"
           presentationStyle="pageSheet"
           visible={visible}
+          supportedOrientations={MODAL_ORIENTATIONS}
           onRequestClose={handleClose}
           onDismiss={onDismissed}>
-          <View style={[styles.page, { backgroundColor: colors.background }]}>
+          <View
+            style={[
+              styles.page,
+              {
+                backgroundColor: colors.background,
+                // Celular deitado: o sheet ocupa a tela toda, inclusive ao lado da câmera
+                paddingLeft: insets.left,
+                paddingRight: insets.right,
+              },
+            ]}>
             {handle}
             {children}
           </View>
@@ -169,10 +191,11 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         animationType="none"
         transparent
         visible={visible}
+        supportedOrientations={MODAL_ORIENTATIONS}
         statusBarTranslucent
         onRequestClose={handleClose}
         onDismiss={onDismissed}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, isDialog && styles.overlayDialog]}>
           <Animated.View
             pointerEvents="none"
             style={[
@@ -197,8 +220,10 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
                 borderTopRightRadius: radius.lg,
                 // Sem escurecer o fundo: a borda e a sombra separam o painel da tela.
                 borderColor: colors.border,
-                paddingBottom: insets.bottom,
+                paddingBottom: isDialog ? 0 : bottomInset,
               },
+              isWide && contentWidth.form,
+              isDialog && { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
             ]}>
             {draggableHandle}
             {children}
@@ -218,6 +243,9 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
+  },
+  overlayDialog: {
+    justifyContent: 'center',
   },
   container: {
     height: '90%',

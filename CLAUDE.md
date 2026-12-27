@@ -51,6 +51,7 @@ Expo SDK 58 · RN 0.88 · React 19 · TS 6 · Expo Router · TanStack Query 5 ·
   - **Fonte:** Satoshi, a única do app, em arquivos estáticos (`assets/fonts/Satoshi-{Regular,Medium,Bold}.ttf`). Regular é o padrão; Medium para rótulos, títulos de card e botões; Bold só para títulos de tela (`heading`/`display`) e destaques pontuais (pontuação, patrimônio). Não existe peso acima de 700. O peso vem da família, não do `fontWeight`: use `weight` no `AppText` ou `fontFamilies`/`fontFor(peso)` de `src/styles/tokens.ts`, e nunca passe `fontWeight` junto (o Android engrossa de novo). Não use a fonte variável: o padrão dela é o peso 900 e no aparelho o `fontWeight` não troca o peso. O painel admin continua com Nunito.
   - **Escudos:** só da API, via `getClubShield(url)`. Não adicione escudos ao bundle.
   - **Campeonato:** nada fixo de um campeonato (nome, zonas, número de clubes). Tudo vem da temporada ativa na API.
+  - **iPad e orientação:** o iOS gira em iPhone e iPad. Toda tela nova usa `useResponsive()`, `contentWidth` e `Columns` (seção "Telas largas e orientação" do design system).
   - **Tutorial:** ao criar, renomear ou reorganizar uma aba ou tela principal, atualize `src/features/onboarding/steps.ts`.
   - **Navegação:** o login fica em `/auth`, fora das abas. As pilhas usam `fullScreenGestureEnabled` (voltar arrastando de qualquer ponto); o mercado abre como sheet (`presentation: 'modal'`).
 - **Dados:**

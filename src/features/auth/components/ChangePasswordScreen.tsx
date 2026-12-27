@@ -9,6 +9,8 @@ import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import { apiErrorCode } from '@/lib/http';
 
@@ -19,6 +21,7 @@ import { passwordProblem } from '../utils/password';
 
 export function ChangePasswordScreen() {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const { signIn } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -65,7 +68,12 @@ export function ChangePasswordScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
+          contentContainerStyle={{
+            ...contentWidth.form,
+            padding: spacing.md,
+            paddingBottom: contentBottom,
+            gap: spacing.md,
+          }}>
           <AppText color="textSecondary">
             Ao trocar a senha, os outros aparelhos saem da sua conta.
           </AppText>

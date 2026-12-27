@@ -9,6 +9,8 @@ import { Card } from '@/components/ui/Card';
 import { FormError } from '@/components/ui/FormError';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import { apiErrorCode } from '@/lib/http';
 
@@ -24,6 +26,7 @@ const CONSEQUENCES = [
 
 export function DeleteAccountScreen() {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const { signOut } = useAuth();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,7 +67,12 @@ export function DeleteAccountScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
+          contentContainerStyle={{
+            ...contentWidth.form,
+            padding: spacing.md,
+            paddingBottom: contentBottom,
+            gap: spacing.md,
+          }}>
           <Card style={{ gap: spacing.xs }}>
             <AppText variant="body" weight="medium">
               O que acontece ao excluir

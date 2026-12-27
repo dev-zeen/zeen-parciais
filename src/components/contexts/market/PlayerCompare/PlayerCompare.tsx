@@ -194,7 +194,7 @@ export function PlayerCompare({ players, clubs, onClose }: PlayerCompareProps) {
         {summary}
       </AppText>
 
-      <ScrollView style={{ maxHeight: 440 }} contentContainerStyle={{ gap: spacing.md }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.md }}>
         {groups.map((group) => (
           <View key={group.title} style={{ gap: spacing.xs }}>
             <AppText variant="caption" weight="medium" color="textSecondary">

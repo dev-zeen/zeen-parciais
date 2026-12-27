@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Pressable } from '@/components/ui/Pressable';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useTokens } from '@/hooks/useTokens';
 import type { LuxuryAction } from '@/utils/playerSheet';
 
@@ -45,6 +46,8 @@ export function PlayerActions({
 }: PlayerActionsProps) {
   const { colors, spacing, radius, minTouch } = useTokens();
 
+  const { isShort } = useResponsive();
+
   return (
     <View
       style={[
@@ -75,67 +78,70 @@ export function PlayerActions({
         />
       ) : null}
 
-      {canBeCaptain ? (
-        <View style={[styles.row, { gap: spacing.xs }]}>
-          <ToggleChip
-            icon="award"
-            label="Capitão"
-            hint="Pontua em dobro"
-            selected={isCaptain}
-            onPress={onCaptain}
-          />
-          <ToggleChip
-            icon="shield"
-            label="Vice"
-            hint="Herda a braçadeira"
-            selected={isViceCaptain}
-            onPress={onViceCaptain}
-          />
-        </View>
-      ) : null}
+      {/* Celular deitado: tudo em uma linha, para sobrar altura para os números */}
+      <View style={[{ gap: spacing.xs }, isShort && styles.row]}>
+        {canBeCaptain ? (
+          <View style={[styles.row, { gap: spacing.xs }, isShort && styles.half]}>
+            <ToggleChip
+              icon="award"
+              label="Capitão"
+              hint="Pontua em dobro"
+              selected={isCaptain}
+              onPress={onCaptain}
+            />
+            <ToggleChip
+              icon="shield"
+              label="Vice"
+              hint="Herda a braçadeira"
+              selected={isViceCaptain}
+              onPress={onViceCaptain}
+            />
+          </View>
+        ) : null}
 
-      <View style={[styles.row, { gap: spacing.xs }]}>
-        <Pressable
-          onPress={onSell}
-          accessibilityRole="button"
-          accessibilityLabel={isReservePlayer ? 'Tirar do banco' : 'Vender jogador'}
-          style={({ pressed }) => [
-            styles.button,
-            {
-              flex: 1,
-              minHeight: minTouch,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: colors.dangerSubtle,
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}>
-          <Feather name="trash-2" size={16} color={colors.dangerText} />
-          <AppText variant="body" weight="medium" color="dangerText" numberOfLines={1}>
-            {isReservePlayer ? 'Tirar do banco' : 'Vender'}
-          </AppText>
-        </Pressable>
-        {onReplace && !isReservePlayer ? (
+        <View style={[styles.row, { gap: spacing.xs }, isShort && styles.half]}>
           <Pressable
-            onPress={onReplace}
+            onPress={onSell}
             accessibilityRole="button"
-            accessibilityLabel="Trocar jogador no mercado"
+            accessibilityLabel={isReservePlayer ? 'Tirar do banco' : 'Vender jogador'}
             style={({ pressed }) => [
               styles.button,
               {
-                flex: 2,
+                flex: 1,
                 minHeight: minTouch,
                 borderRadius: radius.md,
-                backgroundColor: colors.primary,
-                opacity: pressed ? 0.8 : 1,
+                borderWidth: 1,
+                borderColor: colors.dangerSubtle,
+                opacity: pressed ? 0.7 : 1,
               },
             ]}>
-            <Feather name="repeat" size={16} color={colors.primaryForeground} />
-            <AppText variant="body" weight="medium" color="primaryForeground" numberOfLines={1}>
-              Trocar
+            <Feather name="trash-2" size={16} color={colors.dangerText} />
+            <AppText variant="body" weight="medium" color="dangerText" numberOfLines={1}>
+              {isReservePlayer ? 'Tirar do banco' : 'Vender'}
             </AppText>
           </Pressable>
-        ) : null}
+          {onReplace && !isReservePlayer ? (
+            <Pressable
+              onPress={onReplace}
+              accessibilityRole="button"
+              accessibilityLabel="Trocar jogador no mercado"
+              style={({ pressed }) => [
+                styles.button,
+                {
+                  flex: 2,
+                  minHeight: minTouch,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.primary,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}>
+              <Feather name="repeat" size={16} color={colors.primaryForeground} />
+              <AppText variant="body" weight="medium" color="primaryForeground" numberOfLines={1}>
+                Trocar
+              </AppText>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -285,6 +291,10 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+  },
+  half: {
+    width: '50%',
+    flexShrink: 1,
   },
   button: {
     flexDirection: 'row',

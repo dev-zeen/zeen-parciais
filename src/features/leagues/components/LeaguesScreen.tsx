@@ -11,6 +11,8 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StateView } from '@/components/ui/StateView';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { Columns } from '@/components/structure/Columns';
+import { contentWidth } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 
 import { useMyInvitations, useMyLeagues } from '../hooks/useLeagues';
@@ -55,6 +57,7 @@ export function LeaguesScreen() {
         style={{ backgroundColor: colors.background }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
+          ...contentWidth.wide,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.xs,
           paddingBottom: tabBarSpacing.contentBottom,
@@ -138,37 +141,41 @@ export function LeaguesScreen() {
           />
         ) : null}
 
-        {leagues.isLoading ? (
-          <AppText color="textSecondary">Carregando…</AppText>
-        ) : leagues.isError ? (
-          <StateView
-            icon="wifi-off"
-            title="Não deu para carregar suas ligas"
-            message={leagueErrorMessage(leagues.error)}
-            actionLabel="Tentar de novo"
-            onAction={() => leagues.refetch()}
-          />
-        ) : all.length === 0 ? (
-          <StateView
-            icon="award"
-            title="Você ainda não está em nenhuma liga"
-            message="Crie uma liga abaixo e convide os amigos, ou aguarde um convite."
-          />
-        ) : groups.length === 0 ? (
-          <AppText color="textSecondary">Nenhuma das suas ligas tem esse nome.</AppText>
-        ) : (
-          groups.map((group) => (
-            <LeagueGroup key={group.format} format={group.format} leagues={group.leagues} />
-          ))
-        )}
-
-        <View style={{ gap: spacing.sm }}>
-          <SectionHeader
-            title="Criar uma liga"
-            subtitle="Você vira o presidente e convida quem quiser"
-          />
-          <CreateLeagueCard />
-        </View>
+        <Columns
+          gap={spacing.lg}
+          aside={
+            <View style={{ gap: spacing.sm }}>
+              <SectionHeader
+                title="Criar uma liga"
+                subtitle="Você vira o presidente e convida quem quiser"
+              />
+              <CreateLeagueCard />
+            </View>
+          }>
+          {leagues.isLoading ? (
+            <AppText color="textSecondary">Carregando…</AppText>
+          ) : leagues.isError ? (
+            <StateView
+              icon="wifi-off"
+              title="Não deu para carregar suas ligas"
+              message={leagueErrorMessage(leagues.error)}
+              actionLabel="Tentar de novo"
+              onAction={() => leagues.refetch()}
+            />
+          ) : all.length === 0 ? (
+            <StateView
+              icon="award"
+              title="Você ainda não está em nenhuma liga"
+              message="Crie uma liga abaixo e convide os amigos, ou aguarde um convite."
+            />
+          ) : groups.length === 0 ? (
+            <AppText color="textSecondary">Nenhuma das suas ligas tem esse nome.</AppText>
+          ) : (
+            groups.map((group) => (
+              <LeagueGroup key={group.format} format={group.format} leagues={group.leagues} />
+            ))
+          )}
+        </Columns>
       </ScrollView>
     </SafeAreaViewContainer>
   );

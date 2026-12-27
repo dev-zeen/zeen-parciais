@@ -18,6 +18,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
 import { Pressable } from '@/components/ui/Pressable';
 import { StateView } from '@/components/ui/StateView';
+import { Columns } from '@/components/structure/Columns';
 import { useTokens } from '@/hooks/useTokens';
 import type { FullPlayer } from '@/models/Stats';
 import { fetchRoundMatches, gameApi, type FantasyRoundCalendarEntry } from '@/features/game';
@@ -196,116 +197,127 @@ export function RoundCalendar({
         onScrollToIndexFailed={() => undefined}
       />
 
-      {round && phase ? (
-        <View
-          style={[
-            styles.summary,
-            {
-              backgroundColor: colors.surface,
-              borderRadius: radius.md,
-              padding: spacing.md,
-              gap: spacing.sm,
-            },
-          ]}>
-          <View style={[styles.row, { gap: spacing.sm }]}>
-            <AppText variant="heading" weight="bold" style={styles.flex} accessibilityRole="header">
-              Rodada {round.number}
-            </AppText>
-            <Badge label={ROUND_PHASE_LABEL[phase]} tone={phaseTone[phase]} />
-          </View>
-          <View style={[styles.row, { gap: spacing.xs }]}>
-            <Feather name="calendar" size={14} color={colors.textSecondary} />
-            <AppText variant="label" color="textSecondary">
-              {round.firstKickoffAt && round.lastKickoffAt
-                ? formatShort(round.firstKickoffAt) === formatShort(round.lastKickoffAt)
-                  ? formatDay(round.firstKickoffAt)
-                  : `${formatDay(round.firstKickoffAt)} a ${formatDay(round.lastKickoffAt)}`
-                : 'Datas a definir'}
-            </AppText>
-          </View>
-          {round.marketClosesAt && (phase === 'open' || phase === 'scheduled') ? (
-            <View style={[styles.row, { gap: spacing.xs }]}>
-              <Feather name="lock" size={14} color={colors.textSecondary} />
-              <AppText variant="label" color="textSecondary">
-                Mercado fecha{' '}
-                {format(new Date(round.marketClosesAt), "EEE, dd/MM 'às' HH:mm", { locale: ptBR })}
+      <Columns
+        gap={spacing.md}
+        aside={
+          <>
+            {showDifficulty ? (
+              <FixtureTicker scrollEnabled={false} />
+            ) : matches.isLoading ? (
+              <AppText variant="body" color="textSecondary" align="center">
+                Carregando os jogos...
               </AppText>
-            </View>
-          ) : null}
-          {round.matchCount ? (
-            <View style={{ gap: spacing.xxs }}>
-              <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
-                <View
-                  style={[
-                    styles.track,
-                    { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.primary },
-                  ]}
-                />
-              </View>
-              <AppText variant="caption" color="textSecondary">
-                {round.finishedCount} de {round.matchCount} jogos encerrados
-                {round.liveCount ? ` · ${round.liveCount} ao vivo` : ''}
-              </AppText>
-            </View>
-          ) : null}
-          <Pressable
-            onPress={() => setShowDifficulty((value) => !value)}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.row,
-              styles.link,
-              { gap: spacing.xs, opacity: pressed ? 0.6 : 1 },
-            ]}>
-            <Feather name="bar-chart-2" size={14} color={colors.primaryText} />
-            <AppText variant="label" weight="medium" color="primaryText" style={styles.flex}>
-              {showDifficulty ? 'Ver os jogos da rodada' : 'Dificuldade dos próximos confrontos'}
-            </AppText>
-            <Feather
-              name={showDifficulty ? 'chevron-up' : 'chevron-right'}
-              size={16}
-              color={colors.primaryText}
-            />
-          </Pressable>
-        </View>
-      ) : null}
-
-      {!showDifficulty ? header : null}
-
-      {showDifficulty ? (
-        <FixtureTicker scrollEnabled={false} />
-      ) : matches.isLoading ? (
-        <AppText variant="body" color="textSecondary" align="center">
-          Carregando os jogos...
-        </AppText>
-      ) : days.length ? (
-        days.map((group) => (
-          <View key={group.day} style={{ gap: spacing.xs }}>
-            <AppText variant="label" weight="medium" color="textSecondary">
-              {formatDay(group.items[0].partida_data)}
-            </AppText>
-            {group.items.map((match) => (
-              <MatchCard
-                key={match.partida_id}
-                match={match}
-                homeClub={matches.data?.clubes[match.clube_casa_id]}
-                awayClub={matches.data?.clubes[match.clube_visitante_id]}
-                players={selected === current ? players : undefined}
-                isDisabled={
-                  !canOpenMatches ||
-                  !match.valida ||
-                  (selected !== current && match.status_transmissao_tr === 'CRIADA')
-                }
+            ) : days.length ? (
+              days.map((group) => (
+                <View key={group.day} style={{ gap: spacing.xs }}>
+                  <AppText variant="label" weight="medium" color="textSecondary">
+                    {formatDay(group.items[0].partida_data)}
+                  </AppText>
+                  {group.items.map((match) => (
+                    <MatchCard
+                      key={match.partida_id}
+                      match={match}
+                      homeClub={matches.data?.clubes[match.clube_casa_id]}
+                      awayClub={matches.data?.clubes[match.clube_visitante_id]}
+                      players={selected === current ? players : undefined}
+                      isDisabled={
+                        !canOpenMatches ||
+                        !match.valida ||
+                        (selected !== current && match.status_transmissao_tr === 'CRIADA')
+                      }
+                    />
+                  ))}
+                </View>
+              ))
+            ) : round ? (
+              <StateView
+                icon="calendar"
+                title="Sem jogos ainda"
+                message="Os jogos desta rodada ainda não foram divulgados."
               />
-            ))}
+            ) : null}
+          </>
+        }>
+        {round && phase ? (
+          <View
+            style={[
+              styles.summary,
+              {
+                backgroundColor: colors.surface,
+                borderRadius: radius.md,
+                padding: spacing.md,
+                gap: spacing.sm,
+              },
+            ]}>
+            <View style={[styles.row, { gap: spacing.sm }]}>
+              <AppText
+                variant="heading"
+                weight="bold"
+                style={styles.flex}
+                accessibilityRole="header">
+                Rodada {round.number}
+              </AppText>
+              <Badge label={ROUND_PHASE_LABEL[phase]} tone={phaseTone[phase]} />
+            </View>
+            <View style={[styles.row, { gap: spacing.xs }]}>
+              <Feather name="calendar" size={14} color={colors.textSecondary} />
+              <AppText variant="label" color="textSecondary">
+                {round.firstKickoffAt && round.lastKickoffAt
+                  ? formatShort(round.firstKickoffAt) === formatShort(round.lastKickoffAt)
+                    ? formatDay(round.firstKickoffAt)
+                    : `${formatDay(round.firstKickoffAt)} a ${formatDay(round.lastKickoffAt)}`
+                  : 'Datas a definir'}
+              </AppText>
+            </View>
+            {round.marketClosesAt && (phase === 'open' || phase === 'scheduled') ? (
+              <View style={[styles.row, { gap: spacing.xs }]}>
+                <Feather name="lock" size={14} color={colors.textSecondary} />
+                <AppText variant="label" color="textSecondary">
+                  Mercado fecha{' '}
+                  {format(new Date(round.marketClosesAt), "EEE, dd/MM 'às' HH:mm", {
+                    locale: ptBR,
+                  })}
+                </AppText>
+              </View>
+            ) : null}
+            {round.matchCount ? (
+              <View style={{ gap: spacing.xxs }}>
+                <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
+                  <View
+                    style={[
+                      styles.track,
+                      { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.primary },
+                    ]}
+                  />
+                </View>
+                <AppText variant="caption" color="textSecondary">
+                  {round.finishedCount} de {round.matchCount} jogos encerrados
+                  {round.liveCount ? ` · ${round.liveCount} ao vivo` : ''}
+                </AppText>
+              </View>
+            ) : null}
+            <Pressable
+              onPress={() => setShowDifficulty((value) => !value)}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.row,
+                styles.link,
+                { gap: spacing.xs, opacity: pressed ? 0.6 : 1 },
+              ]}>
+              <Feather name="bar-chart-2" size={14} color={colors.primaryText} />
+              <AppText variant="label" weight="medium" color="primaryText" style={styles.flex}>
+                {showDifficulty ? 'Ver os jogos da rodada' : 'Dificuldade dos próximos confrontos'}
+              </AppText>
+              <Feather
+                name={showDifficulty ? 'chevron-up' : 'chevron-right'}
+                size={16}
+                color={colors.primaryText}
+              />
+            </Pressable>
           </View>
-        ))
-      ) : round ? (
-        <StateView
-          icon="calendar"
-          title="Sem jogos ainda"
-          message="Os jogos desta rodada ainda não foram divulgados."
-        />
-      ) : null}
+        ) : null}
+        {!showDifficulty ? header : null}
+      </Columns>
     </ScrollView>
   );
 }

@@ -24,13 +24,14 @@ import usePartialScore from '@/hooks/usePartialScore';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import useTeam from '@/hooks/useTeam';
 import { useTeamSeason } from '@/hooks/useTeamSeason';
+import { Columns } from '@/components/structure/Columns';
+import { contentWidth, Palette } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 import useValorization from '@/hooks/useValorization';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { FullPlayer } from '@/models/Stats';
 import { useGetHistoricMyClub, useGetMatchSubstitutions, useGetMyClub } from '@/queries/club.query';
 import { useGetScoredPlayers } from '@/queries/stats.query';
-import { Palette } from '@/styles/tokens';
 import { onGetEffectiveCaptain, onUpdateTeamWithSubstitutedPlayers } from '@/utils/partials';
 import { compareLineups } from '@/utils/rivals';
 
@@ -204,253 +205,260 @@ export default function ClubScreen() {
         refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          ...contentWidth.wide,
           gap: spacing.sm,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.xs,
           paddingBottom: tabBarSpacing.contentBottom,
         }}>
-        {/* Rodada em andamento: a parcial é o que importa agora */}
-        {isLiveRound ? (
-          <LeagueSummaryCard
-            title={`Rodada ${round} · ao vivo`}
-            stats={[
-              { label: 'Parcial', value: formatPoints(partial.partialScore), tone: 'primaryText' },
-              { label: 'Pontuados', value: `${partial.playersHaveAlreadyPlayed ?? 0}/12` },
-              { label: 'Acumulado', value: formatPoints(partial.totalPartialScore) },
-            ]}
-          />
-        ) : null}
-
-        {/* Temporada: acumulado, média e histórico juntos */}
-        {marketRound > 1 ? (
-          <Card padding={spacing.md} style={{ gap: spacing.md }}>
-            <AppText
-              variant="label"
-              weight="medium"
-              color="textSecondary"
-              accessibilityRole="header">
-              TEMPORADA
-            </AppText>
-            {season.isLoading && season.played.length === 0 ? (
-              <AppText variant="body" color="textSecondary">
-                Carregando as rodadas...
-              </AppText>
-            ) : season.played.length === 0 ? (
-              <AppText variant="body" color="textSecondary">
-                Este time ainda não pontuou em nenhuma rodada encerrada.
-              </AppText>
-            ) : (
-              <>
-                <View style={styles.row}>
-                  <Metric
-                    label="Acumulado"
-                    value={formatPoints(season.total)}
-                    hint={`${season.played.length} rodadas`}
-                    large
-                  />
-                  <Metric
-                    label="Média"
-                    value={formatPoints(season.average)}
-                    hint={
-                      trend != null
-                        ? `${trend >= 0 ? '▲' : '▼'} últimas 5: ${formatPoints(season.recentAverage)}`
-                        : 'por rodada'
-                    }
-                    hintTone={toneOf(trend)}
-                    large
-                  />
-                </View>
-
-                <RoundBars
-                  rounds={season.rounds}
-                  selected={round}
-                  bestRound={season.best?.round}
-                  average={season.average}
-                  live={
-                    isMarketClose
-                      ? { round: marketRound, points: partial.partialScore ?? 0 }
-                      : undefined
-                  }
-                  onSelect={setSelectedRound}
+        <Columns
+          gap={spacing.sm}
+          aside={
+            <>
+              {/* Escalação da rodada escolhida */}
+              <View
+                style={[styles.row, { justifyContent: 'space-between', marginTop: spacing.xs }]}>
+                <RoundStep
+                  icon="chevron-left"
+                  label="Rodada anterior"
+                  disabled={round <= 1}
+                  onPress={() => setSelectedRound(round - 1)}
                 />
-
-                {/* Rodada escolhida, sempre comparada com a média e com a anterior */}
-                <View
-                  style={[
-                    styles.selected,
-                    { gap: spacing.xs, paddingTop: spacing.sm, borderTopColor: colors.border },
-                  ]}>
-                  <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                    <View style={[styles.row, { gap: spacing.xs }]}>
-                      <AppText variant="title" weight="medium">
-                        Rodada {round}
-                      </AppText>
-                      {round === latestRound ? (
-                        <Badge label={isLiveRound ? 'Ao vivo' : 'Mais recente'} tone="primary" />
-                      ) : null}
-                      {isBest ? <Badge label="Melhor" tone="success" /> : null}
-                    </View>
-                    <AppText variant="title" weight="medium">
-                      {isLiveRound
-                        ? formatPoints(partial.partialScore)
-                        : roundPoints != null
-                          ? formatPoints(roundPoints)
-                          : 'Não escalou'}
-                    </AppText>
-                  </View>
-                  {!isLiveRound && roundPoints != null ? (
-                    <View style={[styles.row, styles.wrap, { columnGap: spacing.sm }]}>
-                      {vsAverage != null ? (
-                        <AppText variant="label" color={toneOf(vsAverage)}>
-                          {signed(vsAverage)} vs média
-                        </AppText>
-                      ) : null}
-                      {vsPrevious != null ? (
-                        <AppText variant="label" color={toneOf(vsPrevious)}>
-                          {signed(vsPrevious)} vs rodada {round - 1}
-                        </AppText>
-                      ) : null}
-                      <AppText variant="label" color="textSecondary">
-                        acumulado {formatPoints(selected?.cumulative)}
-                      </AppText>
-                    </View>
-                  ) : null}
-                </View>
-
-                <View style={[styles.row, { gap: spacing.md }]}>
-                  <AppText variant="caption" color="textSecondary">
-                    Melhor{' '}
-                    <AppText variant="caption" weight="medium" color="successText">
-                      {formatPoints(season.best?.points)}
-                    </AppText>{' '}
-                    (rodada {season.best?.round})
+                <View style={{ alignItems: 'center' }}>
+                  <AppText variant="caption" weight="medium" color="textSecondary">
+                    ESCALAÇÃO
                   </AppText>
-                  <AppText variant="caption" color="textSecondary">
-                    Pior{' '}
-                    <AppText variant="caption" weight="medium">
-                      {formatPoints(season.worst?.points)}
-                    </AppText>{' '}
-                    (rodada {season.worst?.round})
+                  <AppText variant="title" weight="medium">
+                    Rodada {round}
                   </AppText>
                 </View>
-              </>
-            )}
-          </Card>
-        ) : null}
-
-        {/* Confronto direto com o seu time */}
-        {headToHead ? (
-          <Card padding={spacing.md} style={{ gap: spacing.sm }}>
-            <AppText
-              variant="label"
-              weight="medium"
-              color="textSecondary"
-              accessibilityRole="header">
-              VOCÊ × ESTE TIME
-            </AppText>
-            <AppText variant="body">
-              {headToHead.myTotal === headToHead.theirTotal ? (
-                `Empatados em ${headToHead.rounds} rodadas.`
+                <RoundStep
+                  icon="chevron-right"
+                  label="Próxima rodada"
+                  disabled={round >= latestRound}
+                  onPress={() => setSelectedRound(round + 1)}
+                />
+              </View>
+              {team.atletas?.length ? (
+                <View style={{ gap: spacing.sm }}>
+                  <SoccerField
+                    lineup={lineup}
+                    substitutions={substitutions}
+                    captain={captain}
+                    round={round}
+                    isViewOnly
+                    onOpenMarket={() => {}}
+                  />
+                  <ListReservePlayers
+                    lineup={lineup}
+                    luxuryReserve={team?.reserva_luxo_id}
+                    captain={captain}
+                    substitutions={substitutions}
+                    round={round}
+                    isViewOnly
+                    onOpenMarket={() => {}}
+                  />
+                </View>
+              ) : (
+                <Card padding={spacing.md} style={[styles.row, { gap: spacing.sm }]}>
+                  <Feather name="slash" size={18} color={colors.textSecondary} />
+                  <AppText variant="body" color="textSecondary" style={{ flex: 1 }}>
+                    O time não escalou na rodada {round}.
+                  </AppText>
+                </Card>
+              )}
+              {!isLiveRound && team.patrimonio != null ? (
+                <AppText variant="caption" color="textSecondary" align="center">
+                  Patrimônio na rodada {round}: Z$ {formatPoints(team.patrimonio)}
+                </AppText>
+              ) : null}
+            </>
+          }>
+          {/* Rodada em andamento: a parcial é o que importa agora */}
+          {isLiveRound ? (
+            <LeagueSummaryCard
+              title={`Rodada ${round} · ao vivo`}
+              stats={[
+                {
+                  label: 'Parcial',
+                  value: formatPoints(partial.partialScore),
+                  tone: 'primaryText',
+                },
+                { label: 'Pontuados', value: `${partial.playersHaveAlreadyPlayed ?? 0}/12` },
+                { label: 'Acumulado', value: formatPoints(partial.totalPartialScore) },
+              ]}
+            />
+          ) : null}
+          {/* Temporada: acumulado, média e histórico juntos */}
+          {marketRound > 1 ? (
+            <Card padding={spacing.md} style={{ gap: spacing.md }}>
+              <AppText
+                variant="label"
+                weight="medium"
+                color="textSecondary"
+                accessibilityRole="header">
+                TEMPORADA
+              </AppText>
+              {season.isLoading && season.played.length === 0 ? (
+                <AppText variant="body" color="textSecondary">
+                  Carregando as rodadas...
+                </AppText>
+              ) : season.played.length === 0 ? (
+                <AppText variant="body" color="textSecondary">
+                  Este time ainda não pontuou em nenhuma rodada encerrada.
+                </AppText>
               ) : (
                 <>
-                  Você está{' '}
-                  <AppText
-                    variant="body"
-                    weight="medium"
-                    color={
-                      headToHead.myTotal > headToHead.theirTotal ? 'successText' : 'dangerText'
-                    }>
-                    {formatPoints(Math.abs(headToHead.myTotal - headToHead.theirTotal))}{' '}
-                    {headToHead.myTotal > headToHead.theirTotal ? 'à frente' : 'atrás'}
-                  </AppText>{' '}
-                  nas {headToHead.rounds} rodadas em que os dois jogaram.
+                  <View style={styles.row}>
+                    <Metric
+                      label="Acumulado"
+                      value={formatPoints(season.total)}
+                      hint={`${season.played.length} rodadas`}
+                      large
+                    />
+                    <Metric
+                      label="Média"
+                      value={formatPoints(season.average)}
+                      hint={
+                        trend != null
+                          ? `${trend >= 0 ? '▲' : '▼'} últimas 5: ${formatPoints(season.recentAverage)}`
+                          : 'por rodada'
+                      }
+                      hintTone={toneOf(trend)}
+                      large
+                    />
+                  </View>
+
+                  <RoundBars
+                    rounds={season.rounds}
+                    selected={round}
+                    bestRound={season.best?.round}
+                    average={season.average}
+                    live={
+                      isMarketClose
+                        ? { round: marketRound, points: partial.partialScore ?? 0 }
+                        : undefined
+                    }
+                    onSelect={setSelectedRound}
+                  />
+
+                  {/* Rodada escolhida, sempre comparada com a média e com a anterior */}
+                  <View
+                    style={[
+                      styles.selected,
+                      { gap: spacing.xs, paddingTop: spacing.sm, borderTopColor: colors.border },
+                    ]}>
+                    <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                      <View style={[styles.row, { gap: spacing.xs }]}>
+                        <AppText variant="title" weight="medium">
+                          Rodada {round}
+                        </AppText>
+                        {round === latestRound ? (
+                          <Badge label={isLiveRound ? 'Ao vivo' : 'Mais recente'} tone="primary" />
+                        ) : null}
+                        {isBest ? <Badge label="Melhor" tone="success" /> : null}
+                      </View>
+                      <AppText variant="title" weight="medium">
+                        {isLiveRound
+                          ? formatPoints(partial.partialScore)
+                          : roundPoints != null
+                            ? formatPoints(roundPoints)
+                            : 'Não escalou'}
+                      </AppText>
+                    </View>
+                    {!isLiveRound && roundPoints != null ? (
+                      <View style={[styles.row, styles.wrap, { columnGap: spacing.sm }]}>
+                        {vsAverage != null ? (
+                          <AppText variant="label" color={toneOf(vsAverage)}>
+                            {signed(vsAverage)} vs média
+                          </AppText>
+                        ) : null}
+                        {vsPrevious != null ? (
+                          <AppText variant="label" color={toneOf(vsPrevious)}>
+                            {signed(vsPrevious)} vs rodada {round - 1}
+                          </AppText>
+                        ) : null}
+                        <AppText variant="label" color="textSecondary">
+                          acumulado {formatPoints(selected?.cumulative)}
+                        </AppText>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <View style={[styles.row, { gap: spacing.md }]}>
+                    <AppText variant="caption" color="textSecondary">
+                      Melhor{' '}
+                      <AppText variant="caption" weight="medium" color="successText">
+                        {formatPoints(season.best?.points)}
+                      </AppText>{' '}
+                      (rodada {season.best?.round})
+                    </AppText>
+                    <AppText variant="caption" color="textSecondary">
+                      Pior{' '}
+                      <AppText variant="caption" weight="medium">
+                        {formatPoints(season.worst?.points)}
+                      </AppText>{' '}
+                      (rodada {season.worst?.round})
+                    </AppText>
+                  </View>
                 </>
               )}
-            </AppText>
-            <View style={styles.row}>
-              <Metric
-                label="Rodadas"
-                value={`${headToHead.myWins} × ${headToHead.theirWins}`}
-                hint="vencidas: você × ele"
-              />
-              <Metric
-                label="Sua média"
-                value={formatPoints(headToHead.myAverage)}
-                hint={`${signed(headToHead.myAverage - headToHead.theirAverage)} que ele`}
-                hintTone={toneOf(headToHead.myAverage - headToHead.theirAverage)}
-              />
-              {!isLiveRound && roundPoints != null && myRoundPoints != null ? (
+            </Card>
+          ) : null}
+          {/* Confronto direto com o seu time */}
+          {headToHead ? (
+            <Card padding={spacing.md} style={{ gap: spacing.sm }}>
+              <AppText
+                variant="label"
+                weight="medium"
+                color="textSecondary"
+                accessibilityRole="header">
+                VOCÊ × ESTE TIME
+              </AppText>
+              <AppText variant="body">
+                {headToHead.myTotal === headToHead.theirTotal ? (
+                  `Empatados em ${headToHead.rounds} rodadas.`
+                ) : (
+                  <>
+                    Você está{' '}
+                    <AppText
+                      variant="body"
+                      weight="medium"
+                      color={
+                        headToHead.myTotal > headToHead.theirTotal ? 'successText' : 'dangerText'
+                      }>
+                      {formatPoints(Math.abs(headToHead.myTotal - headToHead.theirTotal))}{' '}
+                      {headToHead.myTotal > headToHead.theirTotal ? 'à frente' : 'atrás'}
+                    </AppText>{' '}
+                    nas {headToHead.rounds} rodadas em que os dois jogaram.
+                  </>
+                )}
+              </AppText>
+              <View style={styles.row}>
                 <Metric
-                  label={`Você na rodada ${round}`}
-                  value={formatPoints(myRoundPoints)}
-                  hint={`${signed(myRoundPoints - roundPoints)} que ele`}
-                  hintTone={toneOf(myRoundPoints - roundPoints)}
+                  label="Rodadas"
+                  value={`${headToHead.myWins} × ${headToHead.theirWins}`}
+                  hint="vencidas: você × ele"
                 />
-              ) : null}
-            </View>
-          </Card>
-        ) : null}
-
-        {comparison ? <RivalDiffCard round={round} comparison={comparison} /> : null}
-
-        {/* Escalação da rodada escolhida */}
-        <View style={[styles.row, { justifyContent: 'space-between', marginTop: spacing.xs }]}>
-          <RoundStep
-            icon="chevron-left"
-            label="Rodada anterior"
-            disabled={round <= 1}
-            onPress={() => setSelectedRound(round - 1)}
-          />
-          <View style={{ alignItems: 'center' }}>
-            <AppText variant="caption" weight="medium" color="textSecondary">
-              ESCALAÇÃO
-            </AppText>
-            <AppText variant="title" weight="medium">
-              Rodada {round}
-            </AppText>
-          </View>
-          <RoundStep
-            icon="chevron-right"
-            label="Próxima rodada"
-            disabled={round >= latestRound}
-            onPress={() => setSelectedRound(round + 1)}
-          />
-        </View>
-
-        {team.atletas?.length ? (
-          <View style={{ gap: spacing.sm }}>
-            <SoccerField
-              lineup={lineup}
-              substitutions={substitutions}
-              captain={captain}
-              round={round}
-              isViewOnly
-              onOpenMarket={() => {}}
-            />
-            <ListReservePlayers
-              lineup={lineup}
-              luxuryReserve={team?.reserva_luxo_id}
-              captain={captain}
-              substitutions={substitutions}
-              round={round}
-              isViewOnly
-              onOpenMarket={() => {}}
-            />
-          </View>
-        ) : (
-          <Card padding={spacing.md} style={[styles.row, { gap: spacing.sm }]}>
-            <Feather name="slash" size={18} color={colors.textSecondary} />
-            <AppText variant="body" color="textSecondary" style={{ flex: 1 }}>
-              O time não escalou na rodada {round}.
-            </AppText>
-          </Card>
-        )}
-
-        {!isLiveRound && team.patrimonio != null ? (
-          <AppText variant="caption" color="textSecondary" align="center">
-            Patrimônio na rodada {round}: Z$ {formatPoints(team.patrimonio)}
-          </AppText>
-        ) : null}
+                <Metric
+                  label="Sua média"
+                  value={formatPoints(headToHead.myAverage)}
+                  hint={`${signed(headToHead.myAverage - headToHead.theirAverage)} que ele`}
+                  hintTone={toneOf(headToHead.myAverage - headToHead.theirAverage)}
+                />
+                {!isLiveRound && roundPoints != null && myRoundPoints != null ? (
+                  <Metric
+                    label={`Você na rodada ${round}`}
+                    value={formatPoints(myRoundPoints)}
+                    hint={`${signed(myRoundPoints - roundPoints)} que ele`}
+                    hintTone={toneOf(myRoundPoints - roundPoints)}
+                  />
+                ) : null}
+              </View>
+            </Card>
+          ) : null}
+          {comparison ? <RivalDiffCard round={round} comparison={comparison} /> : null}
+        </Columns>
       </ScrollView>
     </SafeAreaViewContainer>
   );

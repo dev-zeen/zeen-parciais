@@ -1,12 +1,14 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { Pressable } from '@/components/ui/Pressable';
+import { MODAL_ORIENTATIONS } from '@/constants/Modal';
+import { contentWidth } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 import { useAuth } from '@/features/auth';
 import useRoundTabStore from '@/store/useRoundTabStore';
@@ -54,19 +56,33 @@ export function AppTour({ ready }: AppTourProps) {
   const back = () => (step > 0 ? goTo(step - 1) : close());
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={back}>
-      <View style={[styles.overlay, { backgroundColor: colors.scrim }]}>
+    <Modal
+      visible
+      transparent
+      supportedOrientations={MODAL_ORIENTATIONS}
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={back}>
+      <View
+        style={[
+          styles.overlay,
+          {
+            backgroundColor: colors.scrim,
+            paddingTop: insets.top + spacing.xs,
+            paddingHorizontal: spacing.md,
+          },
+        ]}>
         <View
           accessibilityViewIsModal
           style={[
             styles.card,
+            contentWidth.form,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               borderRadius: radius.lg,
               padding: spacing.lg,
               gap: spacing.md,
-              marginHorizontal: spacing.md,
               marginBottom: insets.bottom + spacing.md,
             },
           ]}>
@@ -86,14 +102,18 @@ export function AppTour({ ready }: AppTourProps) {
             </AppText>
           </View>
 
-          <View style={{ gap: spacing.xs }}>
+          {/* Em tela baixa o texto rola e os botões continuam visíveis */}
+          <ScrollView
+            style={styles.body}
+            bounces={false}
+            contentContainerStyle={{ gap: spacing.xs }}>
             <AppText variant="title" weight="medium" accessibilityRole="header">
               {current.title}
             </AppText>
             <AppText variant="body" color="textSecondary">
               {current.body}
             </AppText>
-          </View>
+          </ScrollView>
 
           <View
             style={[styles.dots, { gap: spacing.xxs }]}
@@ -154,7 +174,8 @@ export function AppTour({ ready }: AppTourProps) {
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
-  card: { borderWidth: StyleSheet.hairlineWidth },
+  card: { borderWidth: StyleSheet.hairlineWidth, flexShrink: 1 },
+  body: { flexGrow: 0, flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

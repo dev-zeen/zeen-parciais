@@ -68,6 +68,19 @@ O raio geral do app é **8px**: `radius.sm`, `radius.md` e `radius.lg` valem 8 (
 - `radius.full` só para o que é redondo por natureza: avatar, ponto, selo, chip, badge e botão só de ícone.
 - Trilhas, barras de gráfico e etiquetas pequenas (até 4px de raio) seguem a própria altura.
 
+## Telas largas e orientação
+
+No iOS o app gira em iPhone e iPad (`infoPlist` do `app.json`); o Android continua só na vertical. O layout depende da **largura disponível**, nunca do modelo do aparelho.
+
+- `useResponsive()`: `isWide` (largura útil a partir de `breakpoints.wide`, 700) e `isShort` (altura abaixo de `breakpoints.short`, 500: iPhone deitado). Não use `Dimensions.get`.
+- `contentWidth` (`src/styles/tokens.ts`): largura máxima do conteúdo, no `contentContainerStyle`. `form` para formulários, `reading` para listas e textos, `wide` para telas em duas colunas.
+- `<Columns aside={...}>`: duas colunas na tela larga, empilhadas na estreita, com a mesma árvore (girar não perde estado). Em listas virtualizadas, use `chunkRows` com `<CardRow>`.
+- Dimensão que depende da coluna (campo, gráfico) vem do `onLayout`, não da janela.
+- Coluna usa `width: '50%'` com `flexShrink: 1`, não `flex: 1`: ao girar, o Yoga reaproveita o tamanho antigo e corta o conteúdo.
+- Todo `<Modal>` recebe `supportedOrientations={MODAL_ORIENTATIONS}`; sem isso o iOS o prende na vertical.
+- Todo scroll dentro das abas termina com o `contentBottom` de `useTabBarSpacing()`; com o iPhone deitado, a barra cobre boa parte da tela.
+- As laterais seguras e a folga dos botões de janela do iPadOS já vêm do `SafeAreaViewContainer`.
+
 ## Pendências conhecidas
 
 - Logo, ícone do app e splash nativo ainda usam o laranja antigo `#FF8A00` (arte da marca; trocar exige novos assets e build).

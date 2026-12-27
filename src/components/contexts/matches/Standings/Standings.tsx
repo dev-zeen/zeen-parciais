@@ -11,6 +11,7 @@ import {
 import { AppText } from '@/components/ui/AppText';
 import { StateView } from '@/components/ui/StateView';
 import { getClubShield } from '@/constants/ClubShields';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useTokens } from '@/hooks/useTokens';
 import { IClub } from '@/models/Club';
 import { Matches } from '@/models/Matches';
@@ -25,6 +26,8 @@ import { zoneLabel } from '@/utils/standingZones';
 const POSITION_COLUMN = 26;
 const STAT_COLUMN = 28;
 const FORM_DOT = 8;
+const HEADERS = ['P', 'J', 'V', 'SG'];
+const WIDE_HEADERS = ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG'];
 
 const keyExtractor = (item: StandingRow) => String(item.clubId);
 
@@ -41,6 +44,8 @@ type StandingsProps = {
  */
 export function Standings({ current, contentContainerStyle }: StandingsProps) {
   const { colors, spacing, radius } = useTokens();
+  // Com largura sobrando, a tabela mostra também empates, derrotas e gols.
+  const { isWide } = useResponsive();
 
   const rounds = useMemo(() => {
     const last = (current?.rodada ?? 1) - 1;
@@ -152,6 +157,18 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
         <AppText variant="label" color="textSecondary" align="center" style={styles.stat}>
           {item.wins}
         </AppText>
+        {isWide
+          ? [item.draws, item.losses, item.goalsFor, item.goalsAgainst].map((value, column) => (
+              <AppText
+                key={column}
+                variant="label"
+                color="textSecondary"
+                align="center"
+                style={styles.stat}>
+                {value}
+              </AppText>
+            ))
+          : null}
         <AppText variant="label" color="textSecondary" align="center" style={styles.stat}>
           {item.goalDiff > 0 ? `+${item.goalDiff}` : item.goalDiff}
         </AppText>
@@ -188,7 +205,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
         <AppText variant="caption" weight="medium" color="textSecondary" style={styles.flex}>
           Clube
         </AppText>
-        {['P', 'J', 'V', 'SG'].map((label) => (
+        {(isWide ? WIDE_HEADERS : HEADERS).map((label) => (
           <AppText
             key={label}
             variant="caption"
@@ -241,7 +258,7 @@ export function Standings({ current, contentContainerStyle }: StandingsProps) {
       data={isLoading ? [] : rows}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
-      extraData={clubs}
+      extraData={[clubs, isWide]}
       contentContainerStyle={contentContainerStyle}
       initialNumToRender={20}
       refreshControl={

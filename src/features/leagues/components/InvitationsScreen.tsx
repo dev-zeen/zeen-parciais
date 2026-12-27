@@ -9,6 +9,8 @@ import { FormError } from '@/components/ui/FormError';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StateView } from '@/components/ui/StateView';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 
 import { useInvitationActions, useMyInvitations } from '../hooks/useLeagues';
@@ -16,6 +18,7 @@ import { leagueErrorMessage } from '../utils/leagueErrors';
 
 export function InvitationsScreen() {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const invitations = useMyInvitations(true);
   const actions = useInvitationActions();
   const error = actions.accept.error ?? actions.decline.error;
@@ -23,7 +26,13 @@ export function InvitationsScreen() {
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScreenHeader title="Convites" />
-      <ScrollView contentContainerStyle={{ padding: spacing.sm, gap: spacing.md }}>
+      <ScrollView
+        contentContainerStyle={{
+          ...contentWidth.reading,
+          padding: spacing.sm,
+          paddingBottom: contentBottom,
+          gap: spacing.md,
+        }}>
         <EmailVerificationCard reason="Confirme seu e-mail para aceitar convites." />
         <FormError message={error ? leagueErrorMessage(error) : null} />
         <SectionHeader title="Convites recebidos" />

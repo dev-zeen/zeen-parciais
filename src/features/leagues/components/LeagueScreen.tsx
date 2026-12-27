@@ -15,6 +15,9 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StateView } from '@/components/ui/StateView';
 import { TextField } from '@/components/ui/TextField';
+import { Columns } from '@/components/structure/Columns';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 
 import {
@@ -390,6 +393,7 @@ function PresidentPanel({ league }: { league: League }) {
 
 export function LeagueScreen({ id }: { id: number }) {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const league = useLeague(id);
   const actions = useLeagueActions(id);
   const [tab, setTab] = useState<Tab>('table');
@@ -429,6 +433,18 @@ export function LeagueScreen({ id }: { id: number }) {
     { value: 'members' as const, label: `Membros (${data.members.length})` },
   ];
 
+  const content = (
+    <>
+      {data.finished ? <LeagueFinishedCard league={data} /> : null}
+      {data.description ? <AppText color="textSecondary">{data.description}</AppText> : null}
+      <SegmentedControl options={options} value={tab} onChange={setTab} />
+      {tab === 'table' ? <Classification league={data} /> : null}
+      {tab === 'fixtures' ? <Fixtures league={data} /> : null}
+      {tab === 'bracket' ? <BracketTab league={data} /> : null}
+      {tab === 'members' ? <Members league={data} /> : null}
+    </>
+  );
+
   return (
     <SafeAreaViewContainer edges={['top']}>
       <ScreenHeader
@@ -436,7 +452,14 @@ export function LeagueScreen({ id }: { id: number }) {
         subtitle={`${FORMAT_LABEL[data.format]} · presidente @${data.owner.handle}`}
       />
       <ScrollView
-        contentContainerStyle={{ padding: spacing.sm, gap: spacing.md, paddingBottom: spacing.xl }}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          ...(data.viewerIsOwner ? contentWidth.wide : contentWidth.reading),
+          padding: spacing.sm,
+          gap: spacing.md,
+          paddingBottom: contentBottom,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={league.isRefetching}
@@ -445,17 +468,13 @@ export function LeagueScreen({ id }: { id: number }) {
             }}
           />
         }>
-        {data.finished ? <LeagueFinishedCard league={data} /> : null}
-        {data.description ? <AppText color="textSecondary">{data.description}</AppText> : null}
-        <SegmentedControl options={options} value={tab} onChange={setTab} />
-        {tab === 'table' ? <Classification league={data} /> : null}
-        {tab === 'fixtures' ? <Fixtures league={data} /> : null}
-        {tab === 'bracket' ? <BracketTab league={data} /> : null}
-        {tab === 'members' ? <Members league={data} /> : null}
         {data.viewerIsOwner ? (
-          <PresidentPanel league={data} />
+          <Columns gap={spacing.md} aside={<PresidentPanel league={data} />}>
+            {content}
+          </Columns>
         ) : (
           <>
+            {content}
             <FormError
               message={actions.leave.error ? leagueErrorMessage(actions.leave.error) : null}
             />

@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -10,16 +10,23 @@ import { TextField } from '@/components/ui/TextField';
 import { useTokens } from '@/hooks/useTokens';
 
 import { authApi } from '../api/authApi';
+import { useAccountPendings } from '../hooks/useAccountPendings';
 import { useAuth } from '../hooks/useAuth';
 import { authErrorMessage } from '../utils/errorMessages';
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN = 60;
 
-type EmailVerificationCardProps = { reason?: string };
+export type EmailVerificationHandle = {
+  /** Envia o código, se ainda não foi enviado. */
+  start: () => void;
+};
 
-export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
+type EmailVerificationCardProps = { reason?: string; ref?: Ref<EmailVerificationHandle> };
+
+export function EmailVerificationCard({ reason, ref }: EmailVerificationCardProps) {
   const { user, reloadUser } = useAuth();
+  const pendings = useAccountPendings();
   const { colors, spacing, radius, minTouch } = useTokens();
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -34,8 +41,6 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
     const timer = setTimeout(() => setCooldown((value) => value - 1), 1000);
     return () => clearTimeout(timer);
   }, [cooldown]);
-
-  if (!user || user.emailVerified) return null;
 
   const send = async () => {
     if (sending || cooldown > 0) return;
@@ -52,6 +57,12 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
       setSending(false);
     }
   };
+
+  useImperativeHandle(ref, () => ({
+    start: () => {
+      if (!sent) send();
+    },
+  }));
 
   const confirm = async (value = code) => {
     if (submitting.current || value.length !== CODE_LENGTH) return;
@@ -76,13 +87,15 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
     if (digits.length === CODE_LENGTH) confirm(digits);
   };
 
+  if (!user || !pendings.includes('EMAIL_UNVERIFIED')) return null;
+
   return (
     <View
       style={[
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderColor: colors.border,
+          borderColor: colors.warning,
           borderRadius: radius.md,
           padding: spacing.md,
           gap: spacing.md,
@@ -92,9 +105,9 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
         <View
           style={[
             styles.icon,
-            { backgroundColor: colors.surfaceSecondary, borderRadius: radius.full },
+            { backgroundColor: colors.warningSubtle, borderRadius: radius.full },
           ]}>
-          <Feather name="mail" size={18} color={colors.textPrimary} />
+          <Feather name="alert-circle" size={18} color={colors.warningText} />
         </View>
         <View style={styles.flex}>
           <AppText variant="body" weight="medium">
@@ -103,7 +116,7 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
           <AppText variant="label" color="textSecondary">
             {sent
               ? `Enviamos um código de 6 dígitos para ${user.email}. Ele vale por 15 minutos.`
-              : (reason ?? 'Com o e-mail confirmado você pode criar ligas e aceitar convites.')}
+              : (reason ?? 'Sem isso, você não consegue criar ligas nem aceitar convites.')}
           </AppText>
         </View>
       </View>
@@ -156,7 +169,7 @@ export function EmailVerificationCard({ reason }: EmailVerificationCardProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth },
+  card: { borderWidth: 1 },
   header: { flexDirection: 'row', alignItems: 'flex-start' },
   icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

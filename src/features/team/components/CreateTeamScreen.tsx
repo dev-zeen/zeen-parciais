@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { AppText } from '@/components/ui/AppText';
@@ -8,6 +8,8 @@ import { FormError } from '@/components/ui/FormError';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { TextField } from '@/components/ui/TextField';
 import { GET_MY_CLUB } from '@/constants/QueryKeys';
+import { contentWidth } from '@/styles/tokens';
+import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
 import { useTokens } from '@/hooks/useTokens';
 import { apiErrorCode, isNetworkError } from '@/lib/http';
 
@@ -27,6 +29,7 @@ function errorMessage(error: unknown) {
 
 export function CreateTeamScreen() {
   const { spacing } = useTokens();
+  const { contentBottom } = useTabBarSpacing();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,7 +53,17 @@ export function CreateTeamScreen() {
 
   return (
     <SafeAreaViewContainer edges={['top']}>
-      <View style={{ flex: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.md }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{
+          ...contentWidth.form,
+          flexGrow: 1,
+          justifyContent: 'center',
+          padding: spacing.lg,
+          paddingBottom: contentBottom,
+          gap: spacing.md,
+        }}>
         <AppText variant="title" weight="medium">
           Crie seu time
         </AppText>
@@ -75,7 +88,7 @@ export function CreateTeamScreen() {
           disabled={name.trim().length < 3}
           onPress={onCreate}
         />
-      </View>
+      </ScrollView>
     </SafeAreaViewContainer>
   );
 }

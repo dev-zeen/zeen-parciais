@@ -6,6 +6,8 @@ import { CaptainCard } from '@/components/contexts/utils/CaptainCard';
 import { InvitesAlert } from '@/components/contexts/utils/InvitesAlert';
 import { SafeAreaViewContainer } from '@/components/structure/SafeAreaViewContainer';
 import { useTabBarSpacing } from '@/hooks/useTabBarSpacing';
+import { Columns } from '@/components/structure/Columns';
+import { contentWidth } from '@/styles/tokens';
 import { useTokens } from '@/hooks/useTokens';
 import type { FullClubInfo } from '@/models/Club';
 
@@ -62,6 +64,7 @@ export function HomeScreen({
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
         contentContainerStyle={{
+          ...contentWidth.wide,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.md,
           paddingBottom: tabBarSpacing.contentBottom,
@@ -75,48 +78,49 @@ export function HomeScreen({
 
         <InvitesAlert />
 
-        {isSeasonOver ? (
-          <SeasonSummaryCard />
-        ) : phase ? (
-          <View style={{ gap: spacing.sm }}>
-            <RoundHero
-              team={team}
-              overview={overview}
-              competition={seasonLabel}
-              phase={phase}
-              progress={progress}
+        <Columns
+          gap={spacing.lg}
+          aside={
+            <>
+              {!isSeasonOver ? <LeaguesSummaryCard roundInProgress={following} /> : null}
+              {preparing && escalated ? <CaptainCard /> : null}
+              <QuickLinks />
+              {overview.playedRounds > 0 ? (
+                <ScoreHistoryCard
+                  points={overview.chart.points}
+                  labels={overview.chart.labels}
+                  playedRounds={overview.playedRounds}
+                />
+              ) : null}
+              {!isSeasonOver ? <PlayerHighlightsCarousel /> : null}
+            </>
+          }>
+          {isSeasonOver ? (
+            <SeasonSummaryCard />
+          ) : phase ? (
+            <View style={{ gap: spacing.sm }}>
+              <RoundHero
+                team={team}
+                overview={overview}
+                competition={seasonLabel}
+                phase={phase}
+                progress={progress}
+              />
+              {phase !== 'open' ? <MarketClosedCard phase={phase} progress={progress} /> : null}
+              {preparing || !escalated ? <LineupCard team={team} /> : null}
+              {preparing && escalated ? (
+                <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
+              ) : null}
+            </View>
+          ) : null}
+          {following && escalated ? (
+            <PlayersPerformanceCard
+              live={overview.live}
+              matches={matches}
+              ended={phase === 'finished' || phase === 'updating'}
             />
-            {phase !== 'open' ? <MarketClosedCard phase={phase} progress={progress} /> : null}
-            {preparing || !escalated ? <LineupCard team={team} /> : null}
-            {preparing && escalated ? (
-              <AlertsCard players={players} hasNoCaptain={!team.capitao_id} />
-            ) : null}
-          </View>
-        ) : null}
-
-        {following && escalated ? (
-          <PlayersPerformanceCard
-            live={overview.live}
-            matches={matches}
-            ended={phase === 'finished' || phase === 'updating'}
-          />
-        ) : null}
-
-        {!isSeasonOver ? <LeaguesSummaryCard roundInProgress={following} /> : null}
-
-        {preparing && escalated ? <CaptainCard /> : null}
-
-        <QuickLinks />
-
-        {overview.playedRounds > 0 ? (
-          <ScoreHistoryCard
-            points={overview.chart.points}
-            labels={overview.chart.labels}
-            playedRounds={overview.playedRounds}
-          />
-        ) : null}
-
-        {!isSeasonOver ? <PlayerHighlightsCarousel /> : null}
+          ) : null}
+        </Columns>
       </ScrollView>
     </SafeAreaViewContainer>
   );

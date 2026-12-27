@@ -26,6 +26,7 @@ function Row({
   right,
   tone = 'textPrimary',
   onPress,
+  accessibilityLabel = title,
 }: {
   icon: keyof typeof Feather.glyphMap;
   title: string;
@@ -33,6 +34,7 @@ function Row({
   right?: ReactNode;
   tone?: 'textPrimary' | 'dangerText';
   onPress?: () => void;
+  accessibilityLabel?: string;
 }) {
   const { colors, radius, spacing, minTouch } = useTokens();
   const content = (
@@ -66,7 +68,7 @@ function Row({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
       {content}
     </Pressable>
@@ -102,9 +104,16 @@ type SettingsListProps = {
   emailVerified: boolean;
   leagues: { classic: number; knockout: number };
   onSignOut: () => void;
+  onConfirmEmail: () => void;
 };
 
-export function SettingsList({ email, emailVerified, leagues, onSignOut }: SettingsListProps) {
+export function SettingsList({
+  email,
+  emailVerified,
+  leagues,
+  onSignOut,
+  onConfirmEmail,
+}: SettingsListProps) {
   const { colors, radius, spacing, minTouch } = useTokens();
   const { themeMode, setThemeMode } = useTheme();
   const marketReminders = useSettingsStore((state) => state.marketReminders);
@@ -148,10 +157,18 @@ export function SettingsList({ email, emailVerified, leagues, onSignOut }: Setti
           title="E-mail"
           subtitle={email}
           right={
-            <Badge
-              label={emailVerified ? 'Confirmado' : 'Não confirmado'}
-              tone={emailVerified ? 'success' : 'warning'}
-            />
+            emailVerified ? (
+              <Badge label="Confirmado" tone="success" />
+            ) : (
+              <View style={[styles.row, { gap: spacing.xxs }]}>
+                <Badge label="Não confirmado" tone="warning" />
+                {chevron}
+              </View>
+            )
+          }
+          onPress={emailVerified ? undefined : onConfirmEmail}
+          accessibilityLabel={
+            emailVerified ? undefined : 'E-mail não confirmado. Enviar código de confirmação'
           }
         />
         {divider}
