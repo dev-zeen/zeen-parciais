@@ -1,5 +1,5 @@
 import { FontAwesome } from '@expo/vector-icons';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { Pressable } from '@/components/ui/Pressable';
 
@@ -19,10 +19,11 @@ type ButtonSpec = {
   icon: keyof typeof FontAwesome.glyphMap;
 };
 
-const BUTTONS: ButtonSpec[] = [
-  { provider: 'apple', title: 'Continuar com Apple', icon: 'apple' },
-  { provider: 'google', title: 'Continuar com Google', icon: 'google' },
-];
+const APPLE: ButtonSpec = { provider: 'apple', title: 'Continuar com Apple', icon: 'apple' };
+const GOOGLE: ButtonSpec = { provider: 'google', title: 'Continuar com Google', icon: 'google' };
+
+// O login com Apple é nativo do iOS; no Android o botão nunca funcionaria.
+const BUTTONS = Platform.OS === 'android' ? [GOOGLE] : [APPLE, GOOGLE];
 
 export function SocialButtons({ busy, onPress }: SocialButtonsProps) {
   const { colors, radius, minTouch, spacing, isDark } = useTokens();

@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Pressable } from '@/components/ui/Pressable';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -83,7 +84,7 @@ export function PlayerActions({
         {canBeCaptain ? (
           <View style={[styles.row, { gap: spacing.xs }, isShort && styles.half]}>
             <ToggleChip
-              icon="award"
+              icon="captain"
               label="Capitão"
               hint="Pontua em dobro"
               selected={isCaptain}
@@ -179,9 +180,10 @@ function LuxuryRow({ action, currentLuxuryName, onSet, onRemove }: LuxuryRowProp
             borderRadius: radius.full,
           },
         ]}>
-        <Feather
-          name="star"
-          size={16}
+        <AppIcon
+          name="luxury-bench"
+          size={18}
+          filled={isLuxury}
           color={isLuxury ? colors.secondaryForeground : colors.secondaryText}
         />
       </View>
@@ -242,7 +244,7 @@ function LuxuryRow({ action, currentLuxuryName, onSet, onRemove }: LuxuryRowProp
 }
 
 type ToggleChipProps = {
-  icon: keyof typeof Feather.glyphMap;
+  icon: AppIconName;
   label: string;
   hint: string;
   selected: boolean;
@@ -272,7 +274,7 @@ function ToggleChip({ icon, label, hint, selected, onPress }: ToggleChipProps) {
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
-      <Feather name={selected ? 'check' : icon} size={16} color={colors.textPrimary} />
+      <AppIcon name={selected ? 'check' : icon} size={18} color={colors.textPrimary} />
       <AppText variant="body" weight="medium" numberOfLines={1}>
         {label}
       </AppText>

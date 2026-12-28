@@ -83,7 +83,7 @@ export function CreateTeamScreen() {
         <FormError message={error} />
         <PrimaryAction
           title="Criar time"
-          icon="shield"
+          icon="jersey"
           busy={busy}
           disabled={name.trim().length < 3}
           onPress={onCreate}

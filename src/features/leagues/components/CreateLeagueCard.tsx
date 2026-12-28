@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { Pressable } from '@/components/ui/Pressable';
@@ -59,7 +60,7 @@ export function CreateLeagueCard() {
                 styles.icon,
                 { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md },
               ]}>
-              <Feather name={FORMAT_ICON[option.format]} size={18} color={colors.textPrimary} />
+              <AppIcon name={FORMAT_ICON[option.format]} size={20} color={colors.textPrimary} />
             </View>
             <View style={styles.flex}>
               <AppText variant="body" weight="medium">

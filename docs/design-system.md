@@ -13,7 +13,7 @@ O contraste de todos os pares é conferido por `node scripts/check-contrast.mjs`
 
 | Papel     | Hex       | Uso                                             |
 | --------- | --------- | ----------------------------------------------- |
-| Primary   | `#F28C28` | Identidade, ação principal, destaque da rodada  |
+| Primary   | `#FF8A00` | Identidade, ação principal, destaque da rodada  |
 | Success   | `#36CFA0` | Valorização e resultado positivo                |
 | Info      | `#55A7F7` | Informação e dado complementar                  |
 | Secondary | `#A78BFA` | Indicador e destaque secundário                 |
@@ -61,6 +61,15 @@ A fonte variável não é usada: o padrão dela é o peso 900 e no aparelho o `f
 - Números que mudam (parciais, preço) usam `fontVariant: ['tabular-nums']` (a Satoshi tem `tnum`).
 - Escala: caption 11/14, label 12/16, body 14/20, title 16/22, heading 20/26, display 28/34.
 
+## Ícones
+
+Use `<AppIcon name size color filled />` (`src/components/ui/AppIcon.tsx`). O nome pode ser um ícone próprio (`src/components/ui/gameIcons.ts`) ou do Feather; os dois têm grade 24 e traço 2.
+
+- **Um desenho, um significado.** Ligas são pessoas: `league`, `league-create`, `league-invite`, `my-leagues`, `ranking` (clássica), `versus` (pontos corridos), `bracket` (mata-mata), `president`. O jogo são objetos: `jersey` (time), `pitch` (escalação), `player-card` (mercado), `scoreboard` (pontuação), `captain`, `value-up`/`value-down`, `round-live` (parciais), `luxury-bench` (reserva de luxo).
+- `award` (medalha) fica só para campeão e campeonato; `repeat`, só para trocar jogador; o envelope, só para convites recebidos e e-mail.
+- Contorno = inativo ou neutro; `filled` = ativo ou em destaque. Tamanho mínimo dos próprios: 18 (setas de valorização e selos podem usar 14 a 16).
+- As abas Time e Ligas usam PNG em `assets/images/tabs/` (contorno e cheio, @1x a @3x), tingido pelo sistema.
+
 ## Raio
 
 O raio geral do app é **8px**: `radius.sm`, `radius.md` e `radius.lg` valem 8 (use `radius.md` em código novo; `rounded-lg` nas telas em NativeWind). Vale para card, botão, campo, segmento, sheet, modal e toast.
@@ -83,5 +92,5 @@ No iOS o app gira em iPhone e iPad (`infoPlist` do `app.json`); o Android contin
 
 ## Pendências conhecidas
 
-- Logo, ícone do app e splash nativo ainda usam o laranja antigo `#FF8A00` (arte da marca; trocar exige novos assets e build).
+- O logo da tela de login (`src/components/structure/Logo.tsx`) ainda usa o símbolo antigo de três cápsulas; ícone, splash e banner já usam o F com BR em `#FF8A00`.
 - `src/styles/theme/index.ts` é código morto com cores antigas (nenhum import).

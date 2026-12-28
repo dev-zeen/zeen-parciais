@@ -6,6 +6,7 @@ import { apiErrorCode } from '@/lib/http';
 
 import { authApi } from '../api/authApi';
 import { forgetAppleProfile, rememberAppleProfile } from '../utils/appleProfile';
+import { GoogleSignInError } from '../utils/googleSignInError';
 import type { AuthSession, SocialProvider } from '../types';
 
 export type ProviderCredential = {
@@ -70,12 +71,19 @@ async function appleCredential(apple: AppleModule): Promise<ProviderCredential |
   }
 }
 
+async function requestGoogleSignIn(google: GoogleModule) {
+  try {
+    if (Platform.OS === 'android') await google.GoogleSignin.hasPlayServices();
+    return await google.GoogleSignin.signIn();
+  } catch (error) {
+    const code = (error as { code?: string }).code ?? 'desconhecido';
+    if (code === google.statusCodes.SIGN_IN_CANCELLED) return null;
+    throw new GoogleSignInError(code);
+  }
+}
+
 async function googleCredential(google: GoogleModule): Promise<ProviderCredential | null> {
-  if (Platform.OS === 'android') await google.GoogleSignin.hasPlayServices();
-  const response = await google.GoogleSignin.signIn().catch((error: { code?: string }) => {
-    if (error.code === google.statusCodes.SIGN_IN_CANCELLED) return null;
-    throw error;
-  });
+  const response = await requestGoogleSignIn(google);
   if (!response) return null;
   if (response.type !== 'success' || !response.data.idToken) return null;
   return {

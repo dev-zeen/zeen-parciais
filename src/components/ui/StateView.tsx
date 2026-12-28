@@ -1,13 +1,13 @@
-import { Feather } from '@expo/vector-icons';
 import { View } from 'react-native';
 
+import { AppIcon, type AppIconName } from './AppIcon';
 import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';
 
 type StateViewProps = {
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: AppIconName;
   title: string;
   message?: string;
   actionLabel?: string;
@@ -26,7 +26,7 @@ export function StateView({
 
   return (
     <View style={{ alignItems: 'center', padding: spacing.lg, gap: spacing.xs }}>
-      <Feather name={icon} size={32} color={colors.textSecondary} />
+      <AppIcon name={icon} size={32} color={colors.textSecondary} />
       <AppText variant="title" weight="medium" align="center">
         {title}
       </AppText>

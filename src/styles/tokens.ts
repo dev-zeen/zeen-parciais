@@ -109,7 +109,7 @@ export type Palette = {
 
 /** Paleta base da marca (referência). Use os tokens semânticos de `palette` nos componentes. */
 export const brandColors = {
-  orange: '#F28C28',
+  orange: '#FF8A00',
   emerald: '#36CFA0',
   blue: '#55A7F7',
   purple: '#A78BFA',

@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { useTourStore } from '@/features/onboarding';
 import { router } from 'expo-router';
 import { useCallback, type ReactNode } from 'react';
@@ -28,7 +29,7 @@ function Row({
   onPress,
   accessibilityLabel = title,
 }: {
-  icon: keyof typeof Feather.glyphMap;
+  icon: AppIconName;
   title: string;
   subtitle?: string;
   right?: ReactNode;
@@ -48,7 +49,7 @@ function Row({
           styles.icon,
           { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md },
         ]}>
-        <Feather name={icon} size={18} color={colors[tone]} />
+        <AppIcon name={icon} size={18} color={colors[tone]} />
       </View>
       <View style={styles.flex}>
         <AppText variant="body" weight="medium" color={tone}>
@@ -183,7 +184,7 @@ export function SettingsList({
 
       <Group title="Jogo">
         <Row
-          icon="award"
+          icon="my-leagues"
           title="Minhas ligas"
           subtitle={
             totalLeagues === 0

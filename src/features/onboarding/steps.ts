@@ -1,13 +1,12 @@
 import type { Href } from 'expo-router';
-import type { ComponentProps } from 'react';
-import type { Feather } from '@expo/vector-icons';
 
+import type { AppIconName } from '@/components/ui/AppIcon';
 import type { RoundTab } from '@/store/useRoundTabStore';
 
 export type TourStep = {
   route: Href;
   roundTab?: RoundTab;
-  icon: ComponentProps<typeof Feather>['name'];
+  icon: AppIconName;
   area: string;
   title: string;
   body: string;
@@ -23,14 +22,14 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     route: '/(tabs)/team',
-    icon: 'shield',
+    icon: 'jersey',
     area: 'Time',
     title: 'Monte a sua escalação',
     body: 'Escolha a formação e preencha o campinho com 11 jogadores e um técnico. Toque num jogador para torná-lo capitão (pontos x2) ou vice, que herda a braçadeira se o capitão não entrar em campo.',
   },
   {
     route: '/(tabs)/team',
-    icon: 'shopping-cart',
+    icon: 'player-card',
     area: 'Mercado',
     title: 'Compre e venda no mercado',
     body: 'Toque num círculo com "+" para abrir o mercado daquela posição. Filtre por status, preço e clube, ordene por média ou preço e compare dois jogadores. O mercado fecha 5 minutos antes do primeiro jogo.',
@@ -61,7 +60,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     route: '/(tabs)/leagues',
-    icon: 'award',
+    icon: 'league',
     area: 'Ligas',
     title: 'Dispute com os amigos',
     body: 'Crie ligas de pontos corridos, de confronto ou mata-mata e convide quem já joga. Quem cria a liga vira o presidente.',

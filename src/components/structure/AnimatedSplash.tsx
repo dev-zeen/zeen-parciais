@@ -1,56 +1,43 @@
 import { SplashScreen } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions } from 'react-native';
+import Svg, { Ellipse, Path } from 'react-native-svg';
+
 import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+  SPLASH_GROUND,
+  SPLASH_GROUND_BOX,
+  SPLASH_MARK,
+  SPLASH_MARK_BOX,
+} from '@/constants/SplashArt';
 
-import { fontFor } from '@/styles/tokens';
-
-import { SPLASH_MARK, SPLASH_PILLS, SPLASH_VIEWBOX } from '@/constants/SplashArt';
-
-/** Cores da arte (as mesmas do splash nativo em app.json). */
-const SPLASH_BACKGROUND = '#F8F9FA';
-const SPLASH_ORANGE = '#FF8A00';
-const SPLASH_TEXT = '#1A1C1E';
-const MARK_BOX = { x: 167, y: 390, width: 59.1, height: 26.3 };
-const MARK_SCALE = 1.2;
-
-/**
- * Direção do eixo das cápsulas, do topo arredondado para a cauda (vetor 3-4-5,
- * a mesma inclinação do símbolo do logo). Elas entram deslizando ao longo dele.
- */
-const AXIS = { x: -0.6, y: 0.8 };
-/** Distância percorrida na entrada, suficiente para começarem fora da tela. */
-const TRAVEL = 650;
-/** Atraso de cada cápsula, na ordem de SPLASH_PILLS. */
-const PILL_DELAYS = [0, 90, 180];
+/** Cores da arte (as mesmas do ícone e do splash nativo em app.json). */
+const SPLASH_BACKGROUND = '#FF8A00';
+const SPLASH_GROUND_FILL = '#E67300';
+const SPLASH_GROUND_LINE = '#FFA53D';
+const SPLASH_MARK_FILL = '#FFFFFF';
+/** Largura do símbolo em pontos: igual a `imageWidth` do expo-splash-screen em app.json. */
+const MARK_WIDTH = 160;
+const MARK_HEIGHT = (MARK_WIDTH * SPLASH_MARK_BOX.height) / SPLASH_MARK_BOX.width;
 
 type AnimatedSplashProps = {
   onFinish: () => void;
 };
 
 /**
- * Splash animada desenhada a partir de assets/images/splashscreen.svg.
+ * Splash animada desenhada a partir do ícone do app.
  *
- * O primeiro quadro é igual ao splash nativo (fundo claro + logo no centro, mesmo
+ * O primeiro quadro é igual ao splash nativo (fundo laranja + símbolo no centro, mesmo
  * tamanho), então a troca não aparece: o nativo só some depois do layout desta tela.
- * Em seguida as cápsulas entram em diagonal, o logo pulsa e a tela some revelando o app.
- * Com "Reduzir movimento" ligado, as cápsulas já aparecem no lugar e a tela só esmaece.
+ * Em seguida o gramado sobe pela base, o símbolo pulsa e a tela some revelando o app.
+ * Com "Reduzir movimento" ligado, o gramado já aparece no lugar e a tela só esmaece.
  */
 export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
-  const { width, height } = useWindowDimensions();
-  // Cobre a tela inteira, como `preserveAspectRatio="xMidYMid slice"`.
-  const scale = Math.max(width / SPLASH_VIEWBOX.width, height / SPLASH_VIEWBOX.height);
+  const { width } = useWindowDimensions();
+  const groundHeight = (width * SPLASH_GROUND_BOX.height) / SPLASH_GROUND_BOX.width;
 
   // Valores animados estáveis entre renders (useState com inicializador, sem ler ref no render).
-  const [progress] = useState(() => SPLASH_PILLS.map(() => new Animated.Value(TRAVEL)));
+  // 1 = gramado escondido abaixo da tela, 0 = no lugar.
+  const [groundOffset] = useState(() => new Animated.Value(1));
   const [logoScale] = useState(() => new Animated.Value(1));
   const [opacity] = useState(() => new Animated.Value(1));
   const started = useRef(false);
@@ -70,25 +57,20 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
     });
 
     if (reduceMotion) {
-      progress.forEach((value) => value.setValue(0));
+      groundOffset.setValue(0);
       Animated.sequence([Animated.delay(500), fadeOut]).start(() => onFinish());
       return;
     }
 
-    const pillsIn = Animated.parallel(
-      progress.map((value, index) =>
-        Animated.timing(value, {
-          toValue: 0,
-          duration: 700,
-          delay: PILL_DELAYS[index] ?? 0,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        })
-      )
-    );
+    const groundIn = Animated.timing(groundOffset, {
+      toValue: 0,
+      duration: 650,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
 
     const logoPulse = Animated.sequence([
-      Animated.delay(450),
+      Animated.delay(400),
       Animated.timing(logoScale, {
         toValue: 1.06,
         duration: 220,
@@ -113,10 +95,10 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
       }),
     ]);
 
-    Animated.sequence([Animated.parallel([pillsIn, logoPulse]), Animated.delay(350), exit]).start(
+    Animated.sequence([Animated.parallel([groundIn, logoPulse]), Animated.delay(350), exit]).start(
       () => onFinish()
     );
-  }, [logoScale, onFinish, opacity, progress]);
+  }, [groundOffset, logoScale, onFinish, opacity]);
 
   // Garantia: se o layout não disparar, a splash não prende o usuário.
   useEffect(() => {
@@ -124,68 +106,57 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
     return () => clearTimeout(timer);
   }, [start]);
 
+  const { field, sideline, centerCircle, centerSpot, halfwayLine, lineWidth } = SPLASH_GROUND;
+
   return (
     <Animated.View
       accessible
       accessibilityLabel="Fantasy BR"
       onLayout={start}
       style={[StyleSheet.absoluteFill, styles.container, { opacity }]}>
-      {/* Cápsulas: arte de 393x852 escalada para cobrir a tela */}
-      <View
-        style={{
-          position: 'absolute',
-          width: SPLASH_VIEWBOX.width,
-          height: SPLASH_VIEWBOX.height,
-          left: (width - SPLASH_VIEWBOX.width) / 2,
-          top: (height - SPLASH_VIEWBOX.height) / 2,
-          transform: [{ scale }],
-        }}>
-        {SPLASH_PILLS.map((d, index) => (
-          <Animated.View
-            key={index}
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                transform: [
-                  { translateX: Animated.multiply(progress[index], AXIS.x) },
-                  { translateY: Animated.multiply(progress[index], AXIS.y) },
-                ],
-              },
-            ]}>
-            <Svg
-              width={SPLASH_VIEWBOX.width}
-              height={SPLASH_VIEWBOX.height}
-              viewBox={`0 0 ${SPLASH_VIEWBOX.width} ${SPLASH_VIEWBOX.height}`}>
-              <Path d={d} fill={SPLASH_ORANGE} />
-            </Svg>
-          </Animated.View>
-        ))}
-      </View>
-
-      {/* Logo fora da escala da arte: mesmo tamanho e posição do splash nativo */}
-      <Animated.View style={[styles.logo, { transform: [{ scale: logoScale }] }]}>
+      {/* Gramado: faixa de baixo do ícone, na largura da tela, subindo pela base */}
+      <Animated.View
+        style={[
+          styles.ground,
+          {
+            height: groundHeight,
+            transform: [{ translateY: Animated.multiply(groundOffset, groundHeight) }],
+          },
+        ]}>
         <Svg
-          width={MARK_BOX.width * MARK_SCALE}
-          height={MARK_BOX.height * MARK_SCALE}
-          viewBox={`${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${MARK_BOX.height}`}>
+          width={width}
+          height={groundHeight}
+          viewBox={`${SPLASH_GROUND_BOX.x} ${SPLASH_GROUND_BOX.y} ${SPLASH_GROUND_BOX.width} ${SPLASH_GROUND_BOX.height}`}>
+          <Ellipse {...field} fill={SPLASH_GROUND_FILL} />
+          <Ellipse {...sideline} fill="none" stroke={SPLASH_GROUND_LINE} strokeWidth={lineWidth} />
+          <Ellipse
+            {...centerCircle}
+            fill="none"
+            stroke={SPLASH_GROUND_LINE}
+            strokeWidth={lineWidth}
+          />
+          <Path d={halfwayLine} fill={SPLASH_GROUND_LINE} />
+          <Ellipse {...centerSpot} fill={SPLASH_GROUND_LINE} />
+        </Svg>
+      </Animated.View>
+
+      {/* Símbolo no centro: mesmo tamanho e posição do splash nativo */}
+      <Animated.View style={{ transform: [{ scale: logoScale }] }}>
+        <Svg
+          width={MARK_WIDTH}
+          height={MARK_HEIGHT}
+          viewBox={`${SPLASH_MARK_BOX.x} ${SPLASH_MARK_BOX.y} ${SPLASH_MARK_BOX.width} ${SPLASH_MARK_BOX.height}`}>
           {SPLASH_MARK.map((d, index) => (
-            <Path key={`mark-${index}`} d={d} fill={SPLASH_ORANGE} />
+            <Path key={`mark-${index}`} d={d} fill={SPLASH_MARK_FILL} />
           ))}
         </Svg>
-        <Text style={styles.wordmark}>Fantasy BR</Text>
       </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  logo: { alignItems: 'center', gap: 8 },
-  wordmark: {
-    fontFamily: fontFor('700'),
-    fontSize: 31,
-    letterSpacing: -0.5,
-    color: SPLASH_TEXT,
-  },
+  ground: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   container: {
     backgroundColor: SPLASH_BACKGROUND,
     alignItems: 'center',

@@ -1,22 +1,22 @@
-import { Feather } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Pressable } from '@/components/ui/Pressable';
 import { useTokens } from '@/hooks/useTokens';
 
-type Link = { icon: keyof typeof Feather.glyphMap; title: string; subtitle: string; href: Href };
+type Link = { icon: AppIconName; title: string; subtitle: string; href: Href };
 
 const LINKS: Link[] = [
   {
-    icon: 'shopping-bag',
+    icon: 'player-card',
     title: 'Mercado',
     subtitle: 'Compre e venda',
     href: '/(tabs)/team/market',
   },
-  { icon: 'activity', title: 'Rodada', subtitle: 'Parciais e jogos', href: '/(tabs)/rodada' },
-  { icon: 'award', title: 'Ligas', subtitle: 'Suas disputas', href: '/(tabs)/leagues' },
+  { icon: 'scoreboard', title: 'Rodada', subtitle: 'Parciais e jogos', href: '/(tabs)/rodada' },
+  { icon: 'league', title: 'Ligas', subtitle: 'Suas disputas', href: '/(tabs)/leagues' },
 ];
 
 export function QuickLinks() {
@@ -40,7 +40,7 @@ export function QuickLinks() {
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <Feather name={link.icon} size={18} color={colors.primaryText} />
+          <AppIcon name={link.icon} size={20} color={colors.primaryText} />
           <AppText variant="body" weight="medium" numberOfLines={1}>
             {link.title}
           </AppText>

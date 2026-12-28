@@ -22,7 +22,7 @@ module.exports = {
       borderRadius: { lg: '8px' },
       // Espelho da paleta de src/styles/tokens.ts para as telas antigas em NativeWind.
       colors: {
-        primary: { DEFAULT: '#F28C28' },
+        primary: { DEFAULT: '#FF8A00' },
         secondary: { DEFAULT: '#A78BFA' },
         success: { DEFAULT: '#36CFA0' },
         info: { DEFAULT: '#55A7F7' },

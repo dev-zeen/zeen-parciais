@@ -1,6 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
+import { AppIcon, type AppIconName } from './AppIcon';
 import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
@@ -9,7 +9,7 @@ import { useTokens } from '@/hooks/useTokens';
 type PrimaryActionProps = {
   title: string;
   onPress: () => void;
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: AppIconName;
   busy?: boolean;
   disabled?: boolean;
   tone?: 'primary' | 'neutral';
@@ -53,7 +53,7 @@ export function PrimaryAction({
       {busy ? (
         <ActivityIndicator color={colors[foreground]} size="small" />
       ) : icon ? (
-        <Feather name={icon} size={20} color={colors[foreground]} />
+        <AppIcon name={icon} size={20} color={colors[foreground]} filled />
       ) : null}
       <AppText variant="title" weight="medium" color={foreground}>
         {title}

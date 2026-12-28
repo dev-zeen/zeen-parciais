@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { Pressable } from '@/components/ui/Pressable';
 
 import { Text, View } from '@/components/Themed';
@@ -20,7 +21,7 @@ type Alert = {
   type: 'warning' | 'error' | 'info';
   title: string;
   message: string;
-  icon: keyof typeof Feather.glyphMap;
+  icon: AppIconName;
 };
 
 type AlertsCardProps = {
@@ -62,7 +63,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
           type: 'error',
           title: 'Time sem capitão',
           message: 'O capitão pontua em dobro. Escolha um antes do fechamento.',
-          icon: 'award',
+          icon: 'captain',
         });
       }
 
@@ -148,7 +149,7 @@ export function AlertsCard({ players, hasNoCaptain }: AlertsCardProps) {
                 gap: 10,
                 opacity: pressed ? 0.85 : 1,
               })}>
-              <Feather name={alert.icon} size={18} color={colors.accent} />
+              <AppIcon name={alert.icon} size={18} color={colors.accent} />
               <View style={{ flex: 1, backgroundColor: 'transparent' }}>
                 <Text style={{ fontWeight: '500', fontSize: 14, color: tokens.colors.textPrimary }}>
                   {alert.title}

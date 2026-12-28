@@ -68,7 +68,7 @@ export function CreateLeagueScreen({ format }: { format: LeagueFormat }) {
         <FormError message={create.error ? leagueErrorMessage(create.error) : null} />
         <PrimaryAction
           title="Criar liga"
-          icon="award"
+          icon="league-create"
           busy={create.isPending}
           disabled={name.trim().length < 3}
           onPress={() =>

@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { Pressable } from '@/components/ui/Pressable';
@@ -80,7 +81,7 @@ function FeaturedLeague({ league }: { league: LeagueSummary }) {
       <View style={[styles.row, { gap: spacing.sm }]}>
         <View
           style={[styles.icon, { backgroundColor: colors.primarySubtle, borderRadius: radius.md }]}>
-          <Feather name="award" size={18} color={colors.textPrimary} />
+          <AppIcon name="my-leagues" size={20} color={colors.primaryText} filled />
         </View>
         <View style={styles.flex}>
           <AppText variant="title" weight="medium" numberOfLines={1}>
