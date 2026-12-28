@@ -146,6 +146,7 @@ export function LeaguesScreen() {
           aside={
             <View style={{ gap: spacing.sm }}>
               <SectionHeader
+                icon="league-create"
                 title="Criar uma liga"
                 subtitle="Você vira o presidente e convida quem quiser"
               />
@@ -164,7 +165,7 @@ export function LeaguesScreen() {
             />
           ) : all.length === 0 ? (
             <StateView
-              icon="award"
+              icon="league"
               title="Você ainda não está em nenhuma liga"
               message="Crie uma liga abaixo e convide os amigos, ou aguarde um convite."
             />

@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { useTokens } from '@/hooks/useTokens';
 
@@ -12,10 +12,11 @@ export function HeroVariation({ value, text }: { value: number; text: string }) 
   const up = value > 0;
   return (
     <View style={styles.row}>
-      <Feather
-        name={up ? 'arrow-up' : 'arrow-down'}
-        size={11}
+      <AppIcon
+        name={up ? 'value-up' : 'value-down'}
+        size={14}
         color={up ? colors.successText : colors.dangerText}
+        filled
       />
       <AppText variant="caption" weight="medium" color={up ? 'successText' : 'dangerText'}>
         {text}

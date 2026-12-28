@@ -1,6 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { BouncingBall } from '@/components/contexts/scoring/BouncingBall';
 import { CaptainDemo } from '@/components/contexts/scoring/CaptainDemo';
 import { ScoringReplay } from '@/components/contexts/scoring/ScoringReplay';
@@ -13,9 +13,9 @@ import { Columns } from '@/components/structure/Columns';
 import { useTokens } from '@/hooks/useTokens';
 import { contentWidth, field } from '@/styles/tokens';
 
-const TEAM_RULES: { icon: keyof typeof Feather.glyphMap; title: string; text: string }[] = [
+const TEAM_RULES: { icon: AppIconName; title: string; text: string }[] = [
   {
-    icon: 'users',
+    icon: 'scoreboard',
     title: 'Parcial do time',
     text: 'É a soma dos pontos dos titulares que entraram em campo, com o capitão valendo ×2. Se o capitão não entrar em campo, o vice herda a braçadeira.',
   },
@@ -25,7 +25,7 @@ const TEAM_RULES: { icon: keyof typeof Feather.glyphMap; title: string; text: st
     text: 'Jogador que não entra em campo não pontua. O reserva da mesma posição entra no lugar dele.',
   },
   {
-    icon: 'star',
+    icon: 'luxury-bench',
     title: 'Reserva de luxo',
     text: 'Escolha um dos reservas. Se todos os titulares da posição jogarem, ele entra no lugar do que pontuou menos, desde que tenha pontuado mais. O dono da braçadeira nunca sai.',
   },
@@ -77,7 +77,7 @@ export default function ScoringScreen() {
                         styles.ruleIcon,
                         { borderRadius: radius.sm, backgroundColor: colors.primarySubtle },
                       ]}>
-                      <Feather name={rule.icon} size={20} color={colors.primaryText} />
+                      <AppIcon name={rule.icon} size={20} color={colors.primaryText} filled />
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <AppText variant="body" weight="medium">

@@ -1,9 +1,9 @@
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
 import { Pressable } from '@/components/ui/Pressable';
@@ -92,7 +92,7 @@ export function AppTour({ ready }: AppTourProps) {
                 styles.icon,
                 { backgroundColor: colors.primarySubtle, borderRadius: radius.full },
               ]}>
-              <Feather name={current.icon} size={18} color={colors.primaryText} />
+              <AppIcon name={current.icon} size={18} color={colors.primaryText} filled />
             </View>
             <AppText variant="label" weight="medium" color="primaryText" style={styles.flex}>
               {current.area}

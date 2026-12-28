@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Pressable } from '@/components/ui/Pressable';
 
 import { AppText } from '@/components/ui/AppText';
@@ -89,7 +90,7 @@ export function LineupInsightsCard({ lineup, captain, onReplace }: LineupInsight
             styles.alertRow,
             { backgroundColor: colors.primarySubtle, borderRadius: radius.md },
           ]}>
-          <Feather name="award" size={16} color={colors.primaryText} />
+          <AppIcon name="captain" size={18} color={colors.primaryText} filled />
           <View style={{ flex: 1 }}>
             <AppText variant="body" weight="medium" numberOfLines={1}>
               {isSuggestedCaptain ? 'Capitão certo' : 'Capitão sugerido'}:{' '}

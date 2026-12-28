@@ -1,7 +1,10 @@
 import { apiErrorCode, isNetworkError } from '@/lib/http';
 
+import { GoogleSignInError, googleSignInMessage } from './googleSignInError';
+
 const MESSAGES: Record<string, string> = {
-  invalid_credentials: 'E-mail ou senha incorretos.',
+  invalid_credentials:
+    'E-mail ou senha incorretos. Se ainda não tem conta, toque em "Criar conta".',
   invalid_code: 'Código inválido. Confira e tente de novo.',
   login_challenge_expired: 'O tempo para digitar o código acabou. Entre de novo.',
   account_blocked: 'Sua conta está bloqueada. Fale com o suporte.',
@@ -16,7 +19,7 @@ const MESSAGES: Record<string, string> = {
   provider_not_configured: 'Esse login ainda não está disponível.',
   invalid_identity_token: 'Não deu para confirmar o login. Tente de novo.',
   email_required: 'Compartilhe o seu e-mail para criar a conta.',
-  validation_failed: 'Confira os campos e tente de novo.',
+  validation: 'Confira os campos e tente de novo.',
   password_reused: 'A nova senha precisa ser diferente da senha inicial.',
   invalid_cpf: 'CPF inválido. Confira os números.',
   cpf_taken: 'Já existe uma conta com esse CPF.',
@@ -31,6 +34,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 export function authErrorMessage(error: unknown): string {
+  if (error instanceof GoogleSignInError) return googleSignInMessage(error.code);
   if (isNetworkError(error)) return 'Sem conexão com o Fantasy BR. Verifique a internet.';
   const code = apiErrorCode(error);
   return (code && MESSAGES[code]) ?? 'Algo deu errado. Tente de novo em instantes.';

@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useMemo } from 'react';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Text, View } from '@/components/Themed';
 import { BarChart } from '@/components/charts/BarChart';
 import { AnimatedCard } from '@/components/structure/AnimatedCard';
@@ -141,7 +142,7 @@ export function PlayerStatsView({ stats, isLoading }: PlayerStatsViewProps) {
                 <Text className="text-xs font-medium" style={{ color: tk.primaryText }}>
                   Total
                 </Text>
-                <Feather name="award" size={14} color={tk.primaryText} />
+                <AppIcon name="scoreboard" size={16} color={tk.primaryText} />
               </View>
               <Text
                 className="text-xl font-bold mt-1"

@@ -416,7 +416,7 @@ export default ({ position, handleCloseMarketModal, playerLowestPrice }: MarketP
             />
           ) : (
             <StateView
-              icon="users"
+              icon="player-card"
               title="Nenhum jogador disponível"
               message={
                 playerLowestPrice

@@ -102,7 +102,7 @@ function Classification({ league }: { league: League }) {
   if ((ranking.data ?? []).length === 0) {
     return (
       <StateView
-        icon="bar-chart-2"
+        icon="ranking"
         title="Ainda sem pontos"
         message="A classificação aparece depois da primeira rodada."
       />
@@ -186,7 +186,7 @@ function BracketTab({ league }: { league: League }) {
   if (!league.startedAt || (bracket.data && !bracket.data.started)) {
     return (
       <StateView
-        icon="git-merge"
+        icon="bracket"
         title="Chaveamento ainda não sorteado"
         message="O presidente sorteia o chaveamento ao começar a liga."
       />
@@ -336,7 +336,7 @@ function PresidentPanel({ league }: { league: League }) {
     actions.start.error;
   return (
     <View style={{ gap: spacing.sm }}>
-      <SectionHeader title="Presidência" subtitle="Só você vê esta parte" />
+      <SectionHeader icon="president" title="Presidência" subtitle="Só você vê esta parte" />
       <FormError message={error ? leagueErrorMessage(error) : null} />
       <Card style={{ gap: spacing.xs }}>
         <TextField
@@ -347,7 +347,7 @@ function PresidentPanel({ league }: { league: League }) {
         />
         <PrimaryAction
           title="Enviar convite"
-          icon="send"
+          icon="league-invite"
           busy={actions.invite.isPending}
           disabled={invitee.trim().length < 3}
           onPress={() => actions.invite.mutate(invitee.trim(), { onSuccess: () => setInvitee('') })}

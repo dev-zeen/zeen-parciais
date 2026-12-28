@@ -23,6 +23,16 @@ const manualInsets = Platform.OS === 'ios';
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
+/** Ícones próprios das abas Time e Ligas: PNG de 24 pt tingido pelo sistema nas duas plataformas. */
+const timeIcon = {
+  default: require('@/assets/images/tabs/time-outline.png'),
+  selected: require('@/assets/images/tabs/time-filled.png'),
+};
+const ligasIcon = {
+  default: require('@/assets/images/tabs/ligas-outline.png'),
+  selected: require('@/assets/images/tabs/ligas-filled.png'),
+};
+
 /** Android: contorno quando inativo, preenchido quando ativo (Material 3). */
 function androidIcon(outline: IconName, filled: IconName) {
   return {
@@ -79,10 +89,7 @@ export default function TabLayout() {
         </Trigger>
 
         <Trigger name="team" disableAutomaticContentInsets={manualInsets}>
-          <Icon
-            sf={{ default: 'shield', selected: 'shield.fill' }}
-            src={androidIcon('shield-outline', 'shield')}
-          />
+          <Icon src={timeIcon} renderingMode="template" />
           <Label>Time</Label>
           {/* Alterações na escalação ainda não salvas */}
           {hasUnsavedLineup ? <Badge>1</Badge> : null}
@@ -98,10 +105,7 @@ export default function TabLayout() {
         </Trigger>
 
         <Trigger name="leagues" disableAutomaticContentInsets={manualInsets}>
-          <Icon
-            sf={{ default: 'trophy', selected: 'trophy.fill' }}
-            src={androidIcon('trophy-outline', 'trophy')}
-          />
+          <Icon src={ligasIcon} renderingMode="template" />
           <Label>Ligas</Label>
           {invitesCount > 0 ? <Badge>{String(invitesCount)}</Badge> : null}
         </Trigger>

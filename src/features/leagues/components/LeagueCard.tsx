@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Pressable } from '@/components/ui/Pressable';
 import { useTokens } from '@/hooks/useTokens';
@@ -8,10 +9,10 @@ import { useTokens } from '@/hooks/useTokens';
 import type { LeagueFormat, LeagueSummary } from '../types';
 import { FORMAT_LABEL } from '../utils/leagueErrors';
 
-export const FORMAT_ICON: Record<LeagueFormat, keyof typeof Feather.glyphMap> = {
-  CLASSIC: 'award',
-  HEAD_TO_HEAD: 'repeat',
-  KNOCKOUT: 'git-merge',
+export const FORMAT_ICON: Record<LeagueFormat, AppIconName> = {
+  CLASSIC: 'ranking',
+  HEAD_TO_HEAD: 'versus',
+  KNOCKOUT: 'bracket',
 };
 
 const formatPoints = (league: LeagueSummary) =>
@@ -55,10 +56,11 @@ export function LeagueCard({ league, onPress }: LeagueCardProps) {
       ]}>
       <View
         style={[styles.icon, { backgroundColor: colors.primarySubtle, borderRadius: radius.md }]}>
-        <Feather
+        <AppIcon
           name={league.champion ? 'award' : FORMAT_ICON[league.format]}
-          size={18}
+          size={20}
           color={colors.primaryText}
+          filled
         />
       </View>
       <View style={styles.flex}>

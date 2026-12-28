@@ -4,6 +4,7 @@ import { ptBR } from 'date-fns/locale';
 import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { PrimaryAction } from '@/components/ui/PrimaryAction';
@@ -86,8 +87,8 @@ export function LineupCard({ team }: { team: FullClubInfo }) {
                   : colors.surfaceSecondary,
             },
           ]}>
-          <Feather
-            name={escalated ? 'check' : needsLineup ? 'alert-circle' : 'slash'}
+          <AppIcon
+            name={escalated ? 'check' : needsLineup ? 'pitch' : 'slash'}
             size={18}
             color={
               escalated
@@ -161,7 +162,7 @@ export function LineupCard({ team }: { team: FullClubInfo }) {
       {needsLineup ? (
         <PrimaryAction
           title="Escalar meu time"
-          icon="users"
+          icon="pitch"
           onPress={() => router.push('/(tabs)/team')}
         />
       ) : null}

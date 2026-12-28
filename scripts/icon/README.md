@@ -1,5 +1,7 @@
 # Ícone do app
 
+> Os SVGs desta pasta (`icon.svg`, `adaptive.svg`, `mono.svg`) são a arte atual: F com BR sobre o campinho, em `#FF8A00`. O `gen.py` ainda desenha o ícone antigo (barras com ponto); não rode sem antes portar a arte nova para ele.
+
 Fonte do ícone em SVG, gerada por `gen.py`. Os PNGs são renderizados pelo `qlmanage` (macOS), sem dependências.
 
 ```bash

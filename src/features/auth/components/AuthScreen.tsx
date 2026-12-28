@@ -4,6 +4,7 @@ import { type ComponentRef, useCallback, useMemo, useRef, useState } from 'react
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppIcon, type AppIconName } from '@/components/ui/AppIcon';
 import { Logo } from '@/components/structure/Logo';
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
@@ -34,10 +35,10 @@ type Mode =
   | { name: 'password'; challengeId: string }
   | { name: 'code'; challengeId: string };
 
-const FEATURES: { icon: keyof typeof Feather.glyphMap; label: string }[] = [
-  { icon: 'users', label: 'Escale seu time' },
-  { icon: 'activity', label: 'Parciais ao vivo' },
-  { icon: 'award', label: 'Ligas e mata-mata' },
+const FEATURES: { icon: AppIconName; label: string }[] = [
+  { icon: 'pitch', label: 'Escale seu time' },
+  { icon: 'round-live', label: 'Parciais ao vivo' },
+  { icon: 'league', label: 'Ligas e mata-mata' },
 ];
 
 const PROVIDER_NAME: Record<SocialProvider, string> = { apple: 'Apple', google: 'Google' };
@@ -135,9 +136,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
       return;
     }
     if (provider === 'google' && !social.googleAvailable) {
-      setSocialError(
-        'O login com Google ainda não está disponível nesta versão. Use a Apple ou o e-mail.'
-      );
+      setSocialError('O login com Google ainda não está disponível nesta versão. Use o e-mail.');
       return;
     }
     setSocialBusy(provider);
@@ -306,7 +305,7 @@ export function AuthScreen({ reason }: { reason?: string }) {
                               backgroundColor: colors.heroChip,
                             },
                           ]}>
-                          <Feather name={feature.icon} size={14} color={colors.heroAccent} />
+                          <AppIcon name={feature.icon} size={16} color={colors.heroAccent} filled />
                           <AppText variant="label" weight="medium" color="onHero">
                             {feature.label}
                           </AppText>
